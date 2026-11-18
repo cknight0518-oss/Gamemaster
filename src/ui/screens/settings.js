@@ -40,7 +40,7 @@ export function settingsScreen(app, params, host) {
       row('Learning session length', seg([[20, '20'], [40, '40'], [60, '60']], sl.learning || 20, v => setSL('learning', v), 'Learning session length')),
       row('Fast mode', sw(P.fastMode, v => { app.setPref('fastMode', v); redraw(); }, 'Fast mode'), 'Skip the demonstration after a correct answer'),
       row('Break nudge', sw(P.breakNudge, v => { app.setPref('breakNudge', v); redraw(); }, 'Break nudge'), 'A reminder every 25 minutes'),
-      row('Show tutorials again', sw(app.tutorial.enabled(), v => { app.tutorial.setEnabled(v); redraw(); }, 'Show tutorials again'), 'A short explainer the first time you open Rush, Placement, a quick session or Review a game')));
+      row('Tour', h('button', { class: 'btn small', onClick: () => { app.tutorial.setEnabled(true); app.toast('The tour will show again.'); } }, 'Show the tour again'), 'The short explainers for Home, Rush, Placement, a quick session and Review a game, each the next time it opens')));
     if (game.id === 'chess' || (gs.settings && gs.settings.puzzleBand)) {
       wrap.append(h('div', { class: 'card', style: { marginTop: '12px' } },
         row('Puzzle band', h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, bandIn('min'), '–', bandIn('max')), (gs.placement && gs.placement.done && gs.placement.estimate ? `Placement estimate ${gs.placement.estimate}. ` : '') + 'Puzzle ratings used in sessions and Rush'),

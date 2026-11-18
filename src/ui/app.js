@@ -161,7 +161,7 @@ export function createApp({ root, store, hooks = {} }) {
   };
   app.go = (name, params = {}) => {
     if (app.cleanup) { try { app.cleanup(); } catch (e) { /* ignore */ } app.cleanup = null; }
-    app.screen = name; app.params = params;
+    app.screen = name; app.params = params; app.holdRefresh = false;
     clear(main);
     drawNav();
     try { app.cleanup = SCREENS[name](app, params, main) || null; }
@@ -174,7 +174,9 @@ export function createApp({ root, store, hooks = {} }) {
       tutorial.withTutorial(app, 'review', () => {});
     }
   };
-  app.refresh = () => { if (app.screen && LIVE_SCREENS.has(app.screen)) app.go(app.screen, app.params); else drawNav(); };
+  // A screen can hold off background redraws while the user is mid-task on it (Home's in-place board); go() clears it.
+  app.holdRefresh = false;
+  app.refresh = () => { if (app.screen && LIVE_SCREENS.has(app.screen) && !app.holdRefresh) app.go(app.screen, app.params); else drawNav(); };
   app.refreshAlways = () => app.go(app.screen || 'home', app.params);
   app.backBar = (title, to = 'home') => h('div', { class: 'homebar', style: { justifyContent: 'flex-start', gap: '10px' } },
     h('button', { class: 'iconbtn', 'aria-label': 'Back', onClick: () => app.go(to) }, h('span', { html: icon.back })),

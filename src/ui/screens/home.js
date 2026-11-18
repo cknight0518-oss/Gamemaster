@@ -95,6 +95,7 @@ export function homeScreen(app, params, host) {
       }
     } else {
       try {
+        app.holdRefresh = true; // a background redraw would reset the board mid-attempt or wipe the result line
         handle = playInPlace(app, game, at, boardHost, out => { clear(slot); slot.append(resultLine(app, game, at, out)); });
       } catch (e) { console.error(e); boardHost.remove(); }
     }

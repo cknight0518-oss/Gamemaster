@@ -257,6 +257,11 @@ kbd{font:600 12px var(--display);border:1px solid var(--line);border-bottom-widt
 .rowbar .bar{margin:0}
 .rowbar .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 
+/* progress */
+.progress .facts{margin:0;font-size:16px;color:var(--ink2)}
+.progress .maphint{font-size:13px;margin:8px 0 0}
+.mod .best{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+
 /* lesson */
 .lesson{max-width:760px;margin:0 auto}
 .lesson p{font-size:16px}
