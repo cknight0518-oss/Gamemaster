@@ -513,27 +513,28 @@ def run_theme_hidden(browser, vp):
     read = r"""()=>{const a=window.__gm.app,d=a.session.current(),g=a.game(),m=g.modules.find(x=>x.id===d.moduleId);
       const ps=String(m.lessonCard.body).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
       const w=document.querySelector('.why p');
-      return {crumb:document.querySelector('.crumb').textContent,tag:d.tags[0],why:w?w.textContent:'',p0:ps[0],status:document.querySelector('.sess-title').textContent}}"""
+      const th=document.querySelector('.feedback:not([hidden]) .fb-theme');
+      return {crumb:document.querySelector('.crumb').textContent,theme:th?th.textContent:'',tag:d.tags[0],why:w?w.textContent:'',p0:ps[0],status:document.querySelector('.sess-title').textContent}}"""
     for mod, word in (('m1', 'Tactics'), ('m2', 'Checkmate')):
         page.evaluate(f"window.__gm.app.go('session',{{kind:'quick',moduleId:'{mod}',length:3}})"); page.wait_for_selector('.sess .crumb')
         before = page.evaluate(read)
-        check(P + f'{word} module session: crumb shows only the module before the attempt', before['crumb'] == word, str(before)[:200])
+        check(P + f'{word} module session: crumb is the item noun, never the theme', before['crumb'] == 'Puzzle' and before['theme'] == '', str(before)[:200])
         check(P + f'{word}: why box shows the lesson opening, not the pattern paragraph, before the attempt', before['why'] == before['p0'], before['why'][:80])
         check(P + f'{word}: title line does not name the theme', 'back-rank' not in before['status'].lower() and 'smothered' not in before['status'].lower() and 'fork' not in before['status'].lower(), before['status'])
         page.evaluate("window.__answer(false)"); page.wait_for_selector('.feedback:not([hidden])')
         after = page.evaluate(read)
-        check(P + f'{word}: crumb reveals the theme once the result is in', after['crumb'].startswith(word + ' · ') and len(after['crumb']) > len(word) + 3, str(after)[:200])
+        check(P + f'{word}: theme named in the feedback after the attempt, crumb unchanged', after['theme'].startswith('Theme: ') and len(after['theme']) > 9 and after['crumb'] == 'Puzzle', str(after)[:200])
         page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(150)
         nxt = page.evaluate(read)
-        check(P + f'{word}: the next item hides its theme again', nxt['crumb'] == word, nxt['crumb'])
+        check(P + f'{word}: the next item hides its theme again', nxt['crumb'] == 'Puzzle' and nxt['theme'] == '', str(nxt)[:160])
         page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
-    # pattern practice: the user chose the theme, so it stays in the crumb
+    # pattern practice: the user chose the theme; the crumb is still the item noun, the feedback names it
     page.evaluate("window.__gm.app.startQuick('m1',{tag:'fork',length:3})"); page.wait_for_selector('.sess .crumb')
     c = page.locator('.crumb').inner_text()
-    check(P + 'pattern practice keeps the theme in the crumb before the attempt', c == 'Tactics · Fork', c)
+    check(P + 'pattern practice crumb is the item noun', c == 'Puzzle', c)
     page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
-    c = page.locator('.crumb').inner_text()
-    check(P + 'pattern practice crumb unchanged after the result', c == 'Tactics · Fork', c)
+    c = page.locator('.crumb').inner_text(); th = page.locator('.feedback .fb-theme').inner_text()
+    check(P + 'pattern practice: feedback names the theme, crumb unchanged', c == 'Puzzle' and th == 'Theme: Fork.', f'{c} / {th}')
     page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
     # rush: just 'Rush', before and after
     page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
@@ -846,7 +847,7 @@ def run_c_features(browser, vp):
     info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,g=a.game(),gs=window.__gm.store.gameState('chess');const b=gs.settings.puzzleBand;
       const avail=g.drills.filter(d=>d.moduleId==='m1'&&d.tags.includes('fork')&&g.eligible(d,gs.settings)).length;
       return {total:s.total,avail,tags:s.current().tags,crumb:document.querySelector('.crumb').textContent}}""")
-    check(P + 'Practice this pattern starts a tag session of 10 (or what exists)', info['total'] == min(10, info['avail']) and 'fork' in info['tags'] and 'Fork' in info['crumb'], str(info))
+    check(P + 'Practice this pattern starts a tag session of 10 (or what exists)', info['total'] == min(10, info['avail']) and 'fork' in info['tags'] and info['crumb'] == 'Puzzle', str(info))
     # miss -> tip + link
     wrong_move(page, mobile)
     fb = page.locator('.feedback.no').inner_text()
@@ -1094,7 +1095,7 @@ def run_own_drills(browser, vp):
     acc = r['accepted'][0]
     play_own(page, mobile, acc)
     page.wait_for_selector('.feedback.ok:not([hidden])', timeout=6000)
-    check(P + 'header reveals the theme after the attempt', page.locator('.crumb').inner_text() == 'Your games · Back rank mate', page.locator('.crumb').inner_text())
+    check(P + 'feedback names the theme after the attempt, header unchanged', page.locator('.crumb').inner_text() == 'Your games' and page.locator('.feedback .fb-theme').inner_text() == 'Theme: Back rank mate.', page.locator('.crumb').inner_text() + ' / ' + page.locator('.feedback .fb-theme').inner_text())
     ft = page.locator('.feedback').inner_text()
     check(P + 'correct answer: engine line, game move, note, game info and theme after the attempt',
           'Engine line:' in ft and 'In the game, Black played 3... Nf6' in ft and 'Your note: missed the threat on f7' in ft and 'Chris vs Opp' in ft and 'Theme: Back-rank mate' in ft, ft.replace('\n', ' | ')[:400])
@@ -1157,6 +1158,27 @@ def run_park(browser, vp, scheme):
     check(P + 'card surface and text colours', (cbg, cfg) == want, f'{cbg} / {cfg}')
     check(P + 'settings: no sideways scroll', no_sideways(page))
     check(P + 'Settings has no Subtle texture row', page.locator('.setrow', has_text='Subtle texture').count() == 0)
+    # session screen: segments, feedback card, Replay (scripted answers)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:10})"); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    check(P + 'session: no sideways scroll', no_sideways(page))
+    check(P + 'progress segments: one per item before any answer', page.locator('.sess-bar .segs i').count() == 10, str(page.locator('.sess-bar .segs i').count()))
+    wrong_move(page, vp == 'phone')
+    ic = page.locator('.feedback.no .ic').inner_text()
+    check(P + 'a miss shows the big red ?', ic.strip() == '?', ic)
+    rp = page.locator('.sess-actions .btn', has_text='Replay')
+    check(P + 'Replay button appears after a miss', rp.count() == 1 and rp.is_visible())
+    sqs = "[...document.querySelectorAll('.sess .gm-board g.pieces g[data-piece]')].map(g=>g.getAttribute('data-square')).sort().join()"
+    page.wait_for_timeout(4500); f_end = page.evaluate(sqs)
+    rp.click(); seen = set()
+    for _ in range(12): page.wait_for_timeout(150); seen.add(page.evaluate(sqs))
+    page.wait_for_function('([s,e])=>eval(s)===e', arg=[sqs, f_end], timeout=10000)
+    check(P + 'Replay plays the solution again', len(seen - {f_end}) >= 1 and page.evaluate(sqs) == f_end, f'{len(seen)} positions seen')
+    page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(600)
+    segs = page.evaluate("[...document.querySelectorAll('.sess-bar .segs i')].map(i=>i.className)")
+    check(P + 'progress segments: first is red after the miss', len(segs) == 10 and segs[0] == 'no' and segs[1] == '', str(segs))
+    check(P + 'header reads Puzzle with the count', page.locator('.crumb').inner_text() == 'Puzzle' and page.locator('.count').inner_text().startswith('2 of'), page.locator('.sess-head').inner_text())
+    page.evaluate("window.__gm.app.go('home')")
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
 

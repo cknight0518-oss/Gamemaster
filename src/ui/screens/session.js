@@ -79,20 +79,25 @@ export function sessionScreen(app, params, host) {
   const helpBtn = (kind === 'quick' || kind === 'placement') ? app.tutorial.button(kind, 'iconbtn flat') : null; // no "?" in Rush: the clock is running
   const head = h('div', { class: 'sess-head' }, backBtn, crumb, count, flipBtn, helpBtn, soundBtn, kind === 'placement' ? null : pill);
   const barFill = h('i', { style: { width: '0%' } });
+  // Ten segments (one per planned item) when the session is short enough; a plain bar for long and open-ended ones.
+  const segs = h('div', { class: 'segs', 'aria-hidden': 'true' });
+  const useSegs = () => kind !== 'rush' && !meta.openEnded && (session.planned || 0) > 0 && session.planned <= 20;
   const bar = h('div', { class: 'sess-bar' }, h('div', { class: 'bar' }, barFill));
   const status = h('h1', null, '');
   const prompt = h('p', null, '');
   const title = h('div', { class: 'sess-title' }, status, prompt);
   const boardHost = h('div', { class: 'boardwrap' });
   const board = h('div', { class: 'sess-board' }, boardHost);
-  const fbIcon = h('div', { class: 'ic' }), fbTitle = h('div', { class: 'ft' }), fbText = h('div', { class: 'fx' });
-  const feedback = h('div', { class: 'feedback', hidden: true, 'aria-live': 'polite' }, fbIcon, h('div', null, fbTitle, fbText));
+  const fbIcon = h('div', { class: 'ic', 'aria-hidden': 'true' }), fbTitle = h('div', { class: 'ft' }), fbText = h('div', { class: 'fx' });
+  const feedback = h('div', { class: 'feedback card', hidden: true, 'aria-live': 'polite' }, fbIcon, h('div', { class: 'fb-body' }, fbTitle, fbText));
   const noteHost = h('div');
   const why = h('div', { class: 'why card' });
   const keys = h('div', { class: 'keys' }, h('kbd', null, 'H'), ' hint  ', h('kbd', null, 'F'), ' flip  ', h('kbd', null, 'N'), '/', h('kbd', null, 'Enter'), ' next  ', h('kbd', null, 'Esc'), ' leave  ', h('kbd', null, '1'), '–', h('kbd', null, '5'), ' answers');
   const side = h('div', { class: 'sess-side' }, noteHost, feedback, why, keys);
-  const hintBtn = h('button', { class: 'btn', onClick: doHint }, h('span', { html: icon.hint }), 'Hint');
-  const nextBtn = h('button', { class: 'btn primary', disabled: true, onClick: onNext }, 'Next');
+  const hintBtn = h('button', { class: 'btn', onClick: () => (answered ? doReplay() : doHint()) });
+  const drawHintBtn = replay => { clear(hintBtn); if (replay) hintBtn.append('Replay'); else hintBtn.append(h('span', { html: icon.hint }), 'Hint'); };
+  drawHintBtn(false);
+  const nextBtn = h('button', { class: 'btn primary', disabled: true, onClick: onNext }, 'Next puzzle');
   const actions = h('div', { class: 'sess-actions' }, kind === 'rush' ? null : hintBtn, kind === 'rush' ? null : nextBtn);
   if (kind === 'rush') actions.style.display = 'none';
 
@@ -128,11 +133,19 @@ export function sessionScreen(app, params, host) {
     // 'ownGame' only says where the drill came from, which the module name already shows
     return revealed ? (drill.tags || []).filter(t => t !== 'ownGame')[0] || null : null;
   }
-  function drawCrumb(drill, revealed) {
+  // The header never names the theme (it gives the answer away); the feedback names it after the attempt.
+  function drawCrumb(drill) {
     const m = app.module(game, drill.moduleId);
-    const first = m ? moduleShort(m) : game.name;
-    const tag = shownTag(drill, revealed);
-    crumb.textContent = kind === 'placement' ? 'Placement' : kind === 'rush' ? 'Rush' : `${first}${tag ? ' · ' + humanize(tag) : ''}`;
+    crumb.textContent = kind === 'placement' ? 'Placement' : kind === 'rush' ? 'Rush' : (m && m.standalone) ? moduleShort(m) : (game.itemNoun || 'Item');
+  }
+  function drawSegs() {
+    if (!useSegs()) { segs.remove(); return; }
+    if (!segs.isConnected) { bar.replaceChildren(segs); }
+    const firsts = (session.results || []).filter(x => !x.retry);
+    const n = session.planned;
+    if (segs.children.length !== n) { clear(segs); for (let i = 0; i < n; i++) segs.append(h('i')); }
+    [...segs.children].forEach((el, i) => { el.className = i < firsts.length ? (firsts[i].correct ? 'ok' : 'no') : ''; });
+    bar.setAttribute('aria-label', `${firsts.filter(x => x.correct).length} right, ${firsts.filter(x => !x.correct).length} missed, ${Math.max(0, n - firsts.length)} to go`);
   }
   function drawWhy(drill, revealed) {
     const w = kind === 'rush' ? null : whyText(game, drill, shownTag(drill, revealed));
@@ -141,12 +154,13 @@ export function sessionScreen(app, params, host) {
     why.style.display = w ? '' : 'none';
   }
   function updateHeader(drill) {
-    drawCrumb(drill, false);
+    drawCrumb(drill);
+    drawSegs();
     if (kind === 'rush') count.textContent = '';
     else if (meta.openEnded) count.textContent = `${(meta.carried || 0) + session.index} done`;
     else count.textContent = `${Math.min(session.index + 1, total())} of ${total()}`;
     barFill.style.width = (kind === 'rush' ? 0 : Math.min(100, (session.index / Math.max(1, total())) * 100)) + '%';
-    streakNum.textContent = String(session.streak || 0);
+    streakNum.textContent = String(session.streak || 0); pill.classList.toggle('zero', !session.streak);
     prompt.textContent = PROMPTS[drill.type] || '';
     drawWhy(drill, false);
   }
@@ -156,6 +170,7 @@ export function sessionScreen(app, params, host) {
     const drill = session.current();
     if (!drill) return finish();
     answered = false;
+    drawHintBtn(false);
     if (handle) { try { handle.destroy && handle.destroy(); } catch (e) { /* */ } handle = null; }
     clear(boardHost); feedback.hidden = true; nextBtn.disabled = true; status.textContent = '';
     updateHeader(drill);
@@ -182,14 +197,15 @@ export function sessionScreen(app, params, host) {
     outcomeEnded = !!r.ended;
     play(res.correct ? 'good' : 'bad');
     const d = res.detail || {};
-    streakNum.textContent = String(session.streak || 0);
+    streakNum.textContent = String(session.streak || 0); pill.classList.toggle('zero', !session.streak);
     if (res.correct && [3, 5, 10].includes(session.streak) && !app.prefs().calm) {
       pill.classList.remove('shimmer', 'quiet'); void pill.offsetWidth;
       pill.classList.add('shimmer'); if (shimmers++ > 0) pill.classList.add('quiet');
     }
     barFill.style.width = Math.min(100, ((session.index + 1) / Math.max(1, total())) * 100) + '%';
+    drawSegs();
     const drill = session.current() || {};
-    if (answeredDrill) { drawCrumb(answeredDrill, true); drawWhy(answeredDrill, true); } // the result is in: name the theme
+    if (answeredDrill) drawWhy(answeredDrill, true); // the result is in: the why box may name the theme
     const fb = d.feedback || null;
     let body = [];
     if (fb && Array.isArray(fb.body)) body = fb.body.slice();
@@ -201,10 +217,12 @@ export function sessionScreen(app, params, host) {
     fbTitle.textContent = (fb && fb.title) || (res.correct ? 'Correct' : 'Not quite');
     clear(fbText);
     body.forEach(t => t && fbText.append(h('p', null, t)));
+    const revealed = answeredDrill ? shownTag(answeredDrill, true) : null;
+    if (revealed) fbText.append(h('p', { class: 'fb-theme' }, `Theme: ${humanize(revealed)}.`));
     if (fb && fb.fine) fbText.append(h('div', { class: 'fine' }, fb.fine));
     if (!res.correct && kind !== 'rush') addMissTeaching(drill);
-    fbIcon.innerHTML = res.correct ? icon.check : icon.cross;
-    feedback.className = 'feedback ' + (res.correct ? 'ok' : 'no'); feedback.hidden = false;
+    fbIcon.textContent = res.correct ? '!' : '?';
+    feedback.className = 'feedback card ' + (res.correct ? 'ok' : 'no'); feedback.hidden = false;
     if (kind === 'rush') {
       if (res.correct) score++; else { misses++; [...pipsEl.children].forEach((p, i) => p.classList.toggle('on', i < misses)); }
       scoreEl.textContent = 'Score ' + score;
@@ -213,7 +231,9 @@ export function sessionScreen(app, params, host) {
       return;
     }
     nextBtn.disabled = false;
-    nextBtn.textContent = r.ended ? 'Finish' : 'Next';
+    nextBtn.textContent = r.ended ? 'Finish' : 'Next puzzle';
+    const canReplay = !!(handle && handle.canReplay && handle.canReplay());
+    drawHintBtn(canReplay); hintBtn.hidden = !canReplay;
     if (!app.prefs().calm || !res.correct) { try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* */ } }
     if (kind === 'learning' && !fatigueDismissed && session.index + 1 >= 20) {
       let tired = false; try { tired = session.fatigue(); } catch (e) { /* */ }
@@ -261,6 +281,7 @@ export function sessionScreen(app, params, host) {
     core_next();
   }
   function doHint() { if (handle && handle.hint && !answered) handle.hint(); }
+  function doReplay() { if (handle && handle.replay && answered) handle.replay(); }
 
   function finish() {
     if (finished) return;

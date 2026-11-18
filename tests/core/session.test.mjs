@@ -316,3 +316,15 @@ test('record without a sheet stores none', () => {
   assert.equal('sheet' in s.results[0], false);
   assert.equal('sheet' in s.results[1], false);
 });
+
+test('planned stays the first-attempt count when a miss is re-queued', () => {
+  const game = makeGame({ perModule: 30 });
+  const { store, clock } = makeStore();
+  const gs = store.gameState('chess');
+  gs.settings.puzzleBand = { min: 0, max: 5000 };
+  const queue = buildQueue({ game, gameState: gs, now: clock.t, length: 6, seed: 5 });
+  const s = createSession({ game, store, kind: 'quick', queue, now: clock.t });
+  s.record({ correct: false, timeMs: 1000 });
+  assert.equal(s.total, queue.length + 1);
+  assert.equal(s.planned, queue.length);
+});

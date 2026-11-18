@@ -101,6 +101,8 @@ function build(game, store, state, clock) {
     get moduleId() { return state.moduleId; },
     get index() { return pos; },
     get total() { return state.queue.length; },
+    /** First-attempt items planned at the start (re-queued repeats not counted). */
+    get planned() { return state.planned || state.queue.filter((_, i) => !state.retry[i]).length; },
     get streak() { return state.streak; },
     get bestStreak() { return state.bestStreak; },
     get results() { return state.results; },

@@ -91,6 +91,8 @@ export function createChessGame(content) {
 
     render(drill, container, onResult, ctx) { return renderDrill(game, drill, container, onResult, ctx); },
     renderLesson(card, container, ctx) { return renderLesson(game, card, container, ctx); },
+    /** What the session header calls one item ("Puzzle 3 of 10"). */
+    itemNoun: 'Puzzle',
     /** Display helpers for the shell: a SAN move or a numbered line in figurine notation. */
     formatMove: san => figurine(san),
     formatLine: line => figurineLine(line),
