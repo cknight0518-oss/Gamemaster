@@ -294,6 +294,10 @@ FAKE = """(script)=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.
   const t=setTimeout(()=>onResult({correct:ok,timeMs:1500,detail:{feedback:{title:ok?'Correct':'Not quite',body:[ok?'Scripted correct.':'Scripted miss.']}}}),30);
   return {destroy(){clearTimeout(t);}};};}"""
 RESTORE = "()=>{const g=window.__gm.core.getGame('chess'); if(g.__orig) g.render=g.__orig;}"
+# like HOLD, with scoresheet data: a miss played Nf6+ where the book move was Ne7+
+SHEET_HOLD = """()=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.__orig=g.render;
+ g.render=(drill,container,onResult,ctx)=>{ctx.onStatus&&ctx.onStatus('White to move'); const b=document.createElement('div'); b.textContent='fake board'; b.style.height='160px'; container.appendChild(b);
+  window.__answer=ok=>onResult({correct:ok,timeMs:ok?4000:21000,detail:{sheet:ok?{your:'Ne7+',book:'Ne7+'}:{your:'Nf6+',book:'Ne7+'},feedback:{title:ok?'Correct':'Not quite',body:['Scripted.']}}}); return {destroy(){}};};}"""
 
 def fresh_home(browser, vp, scheme, clock=False):
     errors = []
@@ -329,11 +333,12 @@ def run_learning(browser, vp, scheme):
     page.wait_for_selector('.summary', timeout=8000)
     page.evaluate(RESTORE)
     txt = page.locator('.summary').inner_text()
-    check(P + 'learning summary: full breakdown headings', all(k in txt for k in ['Accuracy by block of 10', 'Module mastery', 'Weak spots from this session', 'Missed items', 'Average time']), txt[:60].replace('\n', ' '))
+    check(P + 'learning summary: full breakdown headings', all(k in txt for k in ['Accuracy by block of 10', 'Coming back', 'Missed items', 'Average time', 'mastered']), txt[:60].replace('\n', ' '))
     check(P + 'learning summary: accuracy blocks chart', page.locator('.blocks .col').count() >= 2, str(page.locator('.blocks .col').count()))
     check(P + 'learning summary: fatigue note beside chart', 'dropped late' in txt)
-    check(P + 'learning summary: weak spots list return dates', 'returns' in txt)
-    check(P + 'learning summary: mastery change shown', '→' in page.locator('.summary .two-col').inner_text(), page.locator('.summary .two-col').inner_text().replace('\n', ' ')[-60:])
+    check(P + 'learning summary: Coming back lists return days', page.locator('.sumcard .coming li .when').count() >= 1, page.locator('.sumcard').inner_text()[:200])
+    check(P + 'learning summary: mastery change shown', '% to ' in page.locator('.sumcard .mastery').inner_text(), page.locator('.sumcard').inner_text().replace('\n', ' ')[-120:])
+    check(P + 'learning summary: scoresheet on a clipboard', page.locator('.clipboard .scoresheet tr.sheet-row').count() >= 10)
     minis = page.locator('.missed button')
     check(P + 'learning summary: missed items on mini boards', minis.count() >= 1 and page.locator('.missed .mini svg').count() >= 1, str(minis.count()))
     page.wait_for_timeout(400)
@@ -359,11 +364,12 @@ def run_rush_end(browser, vp, mode):
         page.wait_for_selector('.summary', timeout=8000)
         check(P + 'clock was running before expiry', t0 != '', t0)
     h1 = page.locator('.summary h1').inner_text()
-    check(P + 'ends and shows a new record', h1 == 'New rush record', h1)
+    check(P + 'ends and shows a new record', h1 == 'New rush record.', h1)
     check(P + 'trophy moment appears on new record', page.locator('.trophy').count() == 1)
     page.wait_for_timeout(300); shot(page, f'rush-end-{vp}-{mode}-trophy')
     page.get_by_role('button', name='Nice').click(); page.wait_for_timeout(200)
-    score = page.locator('.stat b').first.inner_text()
+    score = page.locator('.rush-end').get_attribute('data-score')
+    check(P + 'rush end has no stat tiles', page.locator('.summary .stat').count() == 0)
     check(P + 'score on summary', score == ('2' if mode == 'misses' else score) and int(score) >= 2, score)
     shot(page, f'rush-end-{vp}-{mode}')
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
@@ -1218,6 +1224,45 @@ def run_park(browser, vp, scheme):
     check(P + 'header reads Puzzle with the count', page.locator('.crumb').inner_text() == 'Puzzle' and page.locator('.count').inner_text().startswith('2 of'), page.locator('.sess-head').inner_text())
     page.evaluate("window.__gm.app.go('home')")
     page.wait_for_selector('.home')
+    # summary: the clipboard scoresheet and the summary card (scripted answers, with and without scoresheet data)
+    page.evaluate(SHEET_HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:3})"); page.wait_for_selector('.sess')
+    for ok in (False, True, True, True):
+        if page.locator('.summary').count(): break
+        page.evaluate(f"window.__answer({'true' if ok else 'false'})"); page.wait_for_selector('.feedback:not([hidden])')
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(250)
+    page.wait_for_selector('.summary .scoresheet')
+    sh = page.evaluate("""()=>[...document.querySelectorAll('.scoresheet tr.sheet-row')].map(r=>({cells:[...r.cells].map(c=>c.textContent.trim()),struck:!!r.querySelector('.struck')}))""")
+    misses = [r for r in sh if r['cells'][-1] == '?']
+    check(P + 'quick summary: scoresheet rows match answers', len(sh) == 4 and len(misses) == 1 and misses[0]['struck'] and misses[0]['cells'][2] == '♘f6+' and misses[0]['cells'][3] == '♘e7+' and 'again' in sh[-1]['cells'][1], str(sh)[:300])
+    h1 = page.locator('.sumcard h1').inner_text()
+    check(P + 'summary headline in words', h1 == 'Two of three.', h1)
+    fields = page.locator('.scoresheet .fields').inner_text()
+    check(P + 'scoresheet fields: event, date, round, result 2–1', 'Quick session' in fields and 'Round' in fields and '2–1' in fields, fields.replace('\n', ' | '))
+    check(P + 'Coming back lists the missed theme', page.locator('.sumcard .coming li').count() >= 1, page.locator('.sumcard').inner_text()[:160])
+    check(P + 'summary: no sideways scroll', no_sideways(page))
+    # an older session, saved before moves were kept: dashes, no errors
+    page.evaluate(HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:2})"); page.wait_for_selector('.sess')
+    for _ in range(2):
+        page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(250)
+    page.wait_for_selector('.summary .scoresheet')
+    cells = page.evaluate("[...document.querySelectorAll('.scoresheet tr.sheet-row')].map(r=>r.cells[2].textContent.trim())")
+    check(P + 'older session without sheet shows dashes', cells == ['–', '–'], str(cells))
+    # twenty rows on a 390px phone: nothing scrolls sideways
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.evaluate(SHEET_HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:20})"); page.wait_for_selector('.sess')
+    for _ in range(25):
+        if page.locator('.summary').count(): break
+        page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(120)
+    page.wait_for_selector('.summary .scoresheet')
+    check(P + 'no sideways scroll at 390px with 20 rows', no_sideways(page) and page.locator('.scoresheet tr.sheet-row').count() == 20, str(page.locator('.scoresheet tr.sheet-row').count()))
+    page.set_viewport_size(VIEWPORTS[vp]['viewport'])
+    page.evaluate(RESTORE)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     # rush: the digital chess clock
     page.evaluate("window.__gm.app.go('session',{kind:'rush'})"); page.wait_for_selector('.rushclock .clock', timeout=8000)
     ck = page.evaluate("""()=>({faces:document.querySelectorAll('.rushclock .lcd').length,lights:document.querySelectorAll('.rushclock .pips i').length,

@@ -71,3 +71,8 @@ export async function copyText(text, fallbackTextarea) {
 }
 /** Short module name for headers and cards: the module's `short` if set, else the first word of its title. */
 export function moduleShort(m) { return m ? (m.short || String(m.title || '').split(/[ :]/)[0]) : ''; }
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/** "seven" for 7, up to twenty; digits after that. */
+export function numberWord(n) { return NUMBER_WORDS[n] || String(n); }
+/** First letter in capitals. */
+export function cap(s) { s = String(s == null ? '' : s); return s.charAt(0).toUpperCase() + s.slice(1); }
