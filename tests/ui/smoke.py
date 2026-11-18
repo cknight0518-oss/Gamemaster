@@ -825,6 +825,17 @@ def run_c_features(browser, vp):
 
     # ---- motif lessons (fixture), practice by tag, teaching after a miss
     ctx, page, errors = c_home(browser, vp, 'fixture')
+    # Train lists the pattern lessons, so a single pattern is one tap away (not only after a session)
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.train-patterns')
+    names = page.evaluate("[...document.querySelectorAll('.train-patterns .motifrow .mt')].map(e=>e.textContent)")
+    check(P + 'Train lists the pattern lessons by module', names == ['The fork', 'The pin'] and 'Tactics' in page.locator('.train-patterns').inner_text(), str(names))
+    page.locator('.train-patterns .motifrow', has_text='The pin').click(); page.wait_for_selector('.motif')
+    check(P + 'a pattern on Train opens its lesson', page.locator('.motif h1').inner_text() == 'The pin')
+    # phones have the Back button; desktop hides it and uses the top nav (Train is marked current there)
+    if mobile: page.get_by_role('button', name='Back').first.click()
+    else: page.locator('.topnav button', has_text='Train').click()
+    page.wait_for_selector('.train-patterns')
+    check(P + 'back from a pattern lesson returns to Train', page.locator('.train-patterns').count() == 1)
     page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
     page.wait_for_timeout(600)
     check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('Lesson card') and page.locator('.lessonboard svg').count() >= 1)
@@ -1238,6 +1249,9 @@ def run_park(browser, vp, scheme):
     check(P + 'quick summary: scoresheet rows match answers', len(sh) == 4 and len(misses) == 1 and misses[0]['struck'] and misses[0]['cells'][2] == '♘f6+' and misses[0]['cells'][3] == '♘e7+' and 'again' in sh[-1]['cells'][1], str(sh)[:300])
     h1 = page.locator('.sumcard h1').inner_text()
     check(P + 'summary headline in words', h1 == 'Two of three.', h1)
+    ft = page.locator('.sumcard .firsts').inner_text() if page.locator('.sumcard .firsts').count() else ''
+    check(P + 'summary says it counts first tries and names the retry solves', ft == 'Counted on first tries. You solved one more when it came back.', ft)
+    check(P + 'the scoresheet lists every attempt, retries included', len(sh) == 4 and page.locator('.scoresheet .linkbtn').count() == 0, str(len(sh)))
     vs = page.locator('.sumcard .vs').inner_text()
     check(P + 'comparison with a legacy percent-accuracy session reads sensibly', vs.startswith('The same as last time.'), vs)
     check(P + 'no new-best claim for a streak under the threshold', 'new best' not in vs.lower(), vs)
@@ -1258,12 +1272,12 @@ def run_park(browser, vp, scheme):
     page.set_viewport_size({'width': 390, 'height': 844})
     page.evaluate(SHEET_HOLD)
     page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:20})"); page.wait_for_selector('.sess')
-    for _ in range(25):
+    for i in range(30):
         if page.locator('.summary').count(): break
-        page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+        page.evaluate(f"window.__answer({'false' if i < 3 else 'true'})"); page.wait_for_selector('.feedback:not([hidden])')
         page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(120)
     page.wait_for_selector('.summary .scoresheet')
-    check(P + 'no sideways scroll at 390px with 20 rows', no_sideways(page) and page.locator('.scoresheet tr.sheet-row').count() == 20, str(page.locator('.scoresheet tr.sheet-row').count()))
+    check(P + 'all 23 attempts listed, no sideways scroll at 390px', no_sideways(page) and page.locator('.scoresheet tr.sheet-row').count() == 23, str(page.locator('.scoresheet tr.sheet-row').count()))
     page.set_viewport_size(VIEWPORTS[vp]['viewport'])
     page.evaluate(RESTORE)
     page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')

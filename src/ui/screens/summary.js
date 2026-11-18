@@ -87,6 +87,11 @@ export function summaryScreen(app, params, host) {
     const d = Math.round(acc * 100) - Math.round(lastAcc * 100);
     vs = d === 0 ? 'The same accuracy as last time.' : `Accuracy ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} points from last time.`;
   }
+  // The headline counts first tries only; say so, and name the misses solved when they came back (retries).
+  const retrySolved = results.filter(r => r.retry && r.correct).length;
+  const firsts = retrySolved
+    ? `Counted on first tries. You solved ${numberWord(retrySolved)} more when ${retrySolved === 1 ? 'it' : 'they'} came back.`
+    : 'Counted on first tries.';
   const runLine = [bestStreak >= 2 ? `Best run: ${numberWord(bestStreak)} in a row.` : '', Object.keys(S.newBests || {}).length && bestStreak >= app.core.SCHED.newBestMinStreak ? 'A new best for this module.' : '',
     S.avgTimeMs ? `Average time ${fmtSeconds(S.avgTimeMs)} per item.` : ''].filter(Boolean).join(' ');
 
@@ -124,7 +129,7 @@ export function summaryScreen(app, params, host) {
       h('button', { class: 'linkbtn', onClick: () => app.openMotif(mo.id, { from: 'home' }) }, lessonLinkLabel(mo.title)))))) : null;
 
   const sum = card(
-    h('div', { class: 'sec head' }, h('h1', null, `${cap(numberWord(correct))} of ${numberWord(served)}.`), h('p', { class: 'vs' }, vs + (runLine ? ' ' + runLine : ''))),
+    h('div', { class: 'sec head' }, h('h1', null, `${cap(numberWord(correct))} of ${numberWord(served)}.`), h('p', { class: 'firsts' }, firsts), h('p', { class: 'vs' }, vs + (runLine ? ' ' + runLine : ''))),
     coming, mastery, lessons, buttons());
   wrap.append(h('div', { class: 'sum-grid' }, sheet, sum));
 
