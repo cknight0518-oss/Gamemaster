@@ -231,7 +231,7 @@ kbd{font:600 12px var(--display);border:1px solid var(--line);border-bottom-widt
 .dialog .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .dialog .row .btn{flex:1}
 .trophy{text-align:center;color:var(--accentInk)}
-.trophy svg{filter:drop-shadow(0 0 10px rgba(207,164,90,.6))}
+.trophy svg{filter:drop-shadow(0 0 10px rgba(244,210,62,.7))}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:99px;font-size:14px;font-weight:600;z-index:60;max-width:90vw;box-shadow:var(--shadow-soft)}
 
 /* summary (ParkSummary): the clipboard scoresheet and the summary card */
@@ -333,14 +333,8 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .msg.err{color:var(--bad)}
 
 /* help buttons, tutorials, home line */
-.helpbtn{font-weight:700;font-size:17px;color:var(--accentInk);flex:none}
+.helpbtn{font-weight:800;font-size:17px;color:var(--link);flex:none}
 .helprow{display:flex;justify-content:flex-end;align-items:center;gap:8px;max-width:900px;margin:0 auto 6px;font-size:14px}
-.warm small{display:block}
-.ledebar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
-.ledebar .lede{margin:0}
-.withhelp{display:flex;gap:8px;align-items:stretch}
-.withhelp>.btn{flex:1;min-width:0}
-.withhelp>.iconbtn{height:auto;min-height:48px}
 .dialog.tutorial p{font-size:16px}
 .linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--link);font-weight:700;font-size:14px;text-decoration:underline;text-align:left}
 .misstip{color:var(--ink)}
@@ -348,25 +342,26 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 
 /* motif lessons */
 .motiflist{padding-bottom:6px}
-.motifrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;min-height:56px}
-.motifrow .mt{display:block;font-family:var(--serif);font-size:19px;line-height:1.2}
+.motifrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;min-height:56px;color:var(--ink)}
+.motifrow:hover .mt{color:var(--link)}
+.motifrow .mt{display:block;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2}
 .motifrow .ms{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .motifrow .ma{display:block;color:var(--accentInk);font-size:13px;font-weight:600;margin-top:4px}
 .routine-steps{margin:8px 0 0;padding-left:22px}
 .routine-steps li{margin-bottom:8px}
-details.routine>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:var(--serif);font-size:18px}
+details.routine>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:var(--display);font-weight:700;font-size:18px}
 .spotlist{margin:0;padding-left:20px}
 .spotlist li{margin-bottom:6px}
 .accline{margin:0;font-size:14px;color:var(--accentInk);font-weight:600}
 .exnav{display:flex;gap:8px;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
 .motifboard{max-width:520px}
-.gm-motif .gm-look{margin:10px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--pillBg);border-radius:0 12px 12px 0}
+.gm-motif .gm-look{margin:10px 0;padding:12px 16px;border-left:4px solid var(--chalk);background:var(--surface);border-radius:0 14px 14px 0;box-shadow:var(--shadow-soft)}
 .gm-motif .gm-look p{margin:0;font-size:15px}
-.gm-motif .gm-look-h{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accentInk);margin-bottom:2px}
+.gm-motif .gm-look-h{font-size:12px;font-stretch:75%;letter-spacing:.2px;font-weight:600;color:var(--muted);margin-bottom:2px}
 .gm-motif .gm-stepbox:empty{display:none}
-.gm-motif .gm-stepbox{margin:8px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gm-motif .gm-stepbox{margin:8px 0 0;padding:12px 16px;border:0;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-soft)}
 .gm-motif .gm-stepbox p{margin:4px 0 0;font-size:15px}
-.gm-motif .gm-step-san{font-weight:700;font-variant-numeric:tabular-nums}
+.gm-motif .gm-step-san{font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--display),var(--sym)}
 .coachcard{padding:14px}
 
 /* pages with tools (review) */

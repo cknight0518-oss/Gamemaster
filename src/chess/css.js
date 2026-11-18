@@ -88,16 +88,16 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 
 /* ===== drill components ===== */
 .gm-statusline{margin:10px 2px 0;min-height:20px;font-size:14px;line-height:1.4;color:${t.muted}}
-.gm-moves{margin:10px 2px 0;font-size:15px;line-height:1.55;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:${t.ink};word-spacing:.1em}
+.gm-moves{margin:10px 2px 0;font-family:${FIG};font-size:15px;line-height:1.55;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:${t.ink};word-spacing:.1em}
 .gm-moves .gm-last{color:${t.accentInk}}
 .gm-ask{margin-top:14px}
 .gm-ask-title{margin:0 2px 8px;font-size:15px;font-weight:700;color:${t.ink}}
 .gm-opts{display:grid;gap:8px;grid-template-columns:1fr}
 .gm-opts.gm-two{grid-template-columns:1fr 1fr}
 .gm-opt{appearance:none;-webkit-appearance:none;min-height:48px;padding:10px 14px;text-align:left;font:600 15px/1.3 ${FONT};
-  color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:14px;cursor:pointer;touch-action:manipulation}
+  color:${t.ink};background:${t.surface};border:1.5px solid transparent;border-radius:14px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}
 .gm-opt:hover:not(:disabled){border-color:${t.accent}}
-.gm-opt:focus-visible,.gm-btn:focus-visible,.gm-mv:focus-visible,.gm-chess textarea:focus-visible,.gm-chess input:focus-visible{outline:3px solid ${t.accent};outline-offset:2px}
+.gm-opt:focus-visible,.gm-btn:focus-visible,.gm-mv:focus-visible,.gm-chess textarea:focus-visible,.gm-chess input:focus-visible{outline:3px solid ${t.chalk};outline-offset:2px}
 .gm-opt:disabled{cursor:default}
 .gm-opt.sel{border-color:${t.accent};background:${t.pillBg}}
 .gm-opt.good{background:${t.good};border-color:${t.good};color:${t.goodInk}}
@@ -108,9 +108,7 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-opt-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid ${t.accent};font-size:11px;font-weight:600;letter-spacing:.02em;color:${t.accentInk};vertical-align:1px}
 .gm-ask-note{font-weight:500;font-size:13px;color:${t.muted}}
 .gm-opt .gm-key{display:inline-block;min-width:1.4em;margin-right:6px;opacity:.6;font-weight:700}
-.gm-explain{margin-top:14px;padding:14px 16px;border-radius:16px;background:${t.surface};border:1.5px solid ${t.line}}
-.gm-explain.good{border-color:${t.goodLine}}
-.gm-explain.bad{border-color:${t.badLine}}
+.gm-explain{margin-top:14px;padding:14px 16px;border-radius:18px;background:${t.surface};border:0;box-shadow:${t.shadowCard};font-family:${FIG}}
 .gm-explain h4{margin:0 0 6px;font:800 20px/1.2 ${FONT};font-stretch:112%;color:${t.ink}}
 .gm-explain.good h4{color:${t.good}}
 .gm-explain.bad h4{color:${t.bad}}
@@ -122,10 +120,11 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 /* ===== buttons, lesson, review ===== */
 .gm-ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .gm-btn{appearance:none;-webkit-appearance:none;min-height:44px;min-width:44px;padding:8px 16px;font:600 15px/1.2 ${FONT};
-  color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:12px;cursor:pointer;touch-action:manipulation}
-.gm-btn:hover:not(:disabled){border-color:${t.accent}}
+  color:${t.ink};background:${t.surface};border:0;border-radius:999px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}
+.gm-btn:hover:not(:disabled){color:${t.accentInk}}
 .gm-btn:disabled{opacity:.45;cursor:default}
-.gm-btn.primary{background:${t.btnBg};border-color:${t.btnBg};color:${t.btnInk}}
+.gm-btn.primary{background:${t.btnBg};color:${t.btnInk};font-weight:800}
+.gm-btn.primary:hover:not(:disabled){color:${t.btnInk}}
 .gm-lesson .gm-lesson-title{margin:0 0 10px;font:800 24px/1.15 ${FONT};font-stretch:125%;letter-spacing:-.4px}
 .gm-lesson p{margin:0 0 .85em;font-size:16px;line-height:1.6}
 .gm-lesson .gm-caption{margin:10px 2px 0;font-size:14px;line-height:1.5;color:${t.muted}}
@@ -146,7 +145,7 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-mv.marked{box-shadow:inset 0 -3px 0 ${t.hint}}
 .gm-comment{margin:8px 2px;padding:8px 12px;border-left:3px solid ${t.line};font-size:14px;line-height:1.5;color:${t.muted};font-style:italic}
 .gm-marks{list-style:none;margin:10px 0;padding:0}
-.gm-marks li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border:1.5px solid ${t.line};border-radius:12px;background:${t.surface};font-size:14px;line-height:1.45}
+.gm-marks li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border:0;border-radius:14px;background:${t.surface};box-shadow:${t.shadowSoft};font-size:14px;line-height:1.45}
 .gm-marks li .gm-mk-text{flex:1;min-width:0;word-break:break-word}
 .gm-marks li .gm-mk-move{font-weight:700}
 .gm-marks li button{flex:none}
