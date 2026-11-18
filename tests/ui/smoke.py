@@ -927,7 +927,7 @@ def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        browser = p.chromium.launch(executable_path=os.environ.get('GM_CHROME') or None, args=['--no-sandbox'])
         for vp in ('phone', 'desktop'):
             for fn, args in ((run_functional, ()), (run_cdn_blocked, ())):
                 if only not in ('all', fn.__name__): continue

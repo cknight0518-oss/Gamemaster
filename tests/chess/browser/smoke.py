@@ -1,10 +1,10 @@
 """Real-browser smoke test for the chess module. Run: node tests/chess/browser/build.mjs && python3 tests/chess/browser/smoke.py
 Uses the system Chrome; libraries come from node_modules via the bundle (the shell loads them from the CDN)."""
-import json, sys, os, time
+import json, sys, os, time, pathlib
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-URL = 'file://' + os.path.join(HERE, 'out', 'index.html')
+URL = pathlib.Path(HERE, 'out', 'index.html').as_uri()  # a valid file:// URL on Windows too
 SHOTS = os.path.join(HERE, 'out', 'shots'); os.makedirs(SHOTS, exist_ok=True)
 fails = []
 def check(cond, msg):
@@ -53,7 +53,7 @@ def first_drill(page, pred_js):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        browser = p.chromium.launch(executable_path=os.environ.get('GM_CHROME') or None, args=['--no-sandbox'])
         ctx = browser.new_context(viewport={'width': 412, 'height': 900}, has_touch=True, is_mobile=True, device_scale_factor=2)
         page = ctx.new_page()
         errors = []

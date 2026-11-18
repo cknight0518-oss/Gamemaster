@@ -245,7 +245,9 @@ for j in jobs:
     out.append({"ok": ok, "err": err, "sans": sans, "mate": ok and p.is_checkmate()})
 print(json.dumps(out))
 `;
-  const res = execFileSync('python3', ['-I', '-c', code], { input: JSON.stringify(miniJobs.map(j => ({ fen: j.fen, moves: j.moves }))), encoding: 'utf8' });
+  // Windows installs Python as `python`, not `python3`
+  const py = process.platform === 'win32' ? 'python' : 'python3';
+  const res = execFileSync(py, ['-I', '-c', code], { input: JSON.stringify(miniJobs.map(j => ({ fen: j.fen, moves: j.moves }))), encoding: 'utf8' });
   return JSON.parse(res);
 }
 

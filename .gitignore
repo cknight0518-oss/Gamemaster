@@ -3,3 +3,4 @@ dist/
 shots/
 tests/chess/browser/out/
 __pycache__/
+.venv/

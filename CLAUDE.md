@@ -4,17 +4,26 @@ A chess trainer (puzzles, lessons, motifs, endgames, openings, game review with 
 published as a Claude artifact: https://claude.ai/artifact/JT58VCKni5LTiWRFoMo7BR
 
 This folder is the only place Gamemaster is edited. It was moved here from Cowork on
-2026-11-17; Cowork no longer publishes to the artifact.
+2026-11-17; Cowork no longer publishes to the artifact. It lives outside OneDrive on purpose
+(OneDrive sync locked files in node_modules and .venv); Git is the version history.
 
 ## Commands
 
 - `npm ci`: install packages (exact versions from package-lock.json)
 - `npm run build`: writes `dist/gamemaster.html` and `dist/engine/stockfish.{js,wasm}`
 - `npm test`: unit tests for core and chess logic (node:test)
-- `npm run check`: validates every bundled chess position and line. `check_motifs.mjs`
-  also needs Python 3 on the PATH as `python3`.
-- `tests/ui/smoke.py`, `tests/chess/browser/smoke.py`: browser smoke tests, need Python + Playwright
-  (not set up on this machine yet).
+- `npm run check`: validates every bundled chess position and line (`check_motifs.mjs` calls
+  `python` on Windows, `python3` elsewhere)
+
+Browser smoke tests use Playwright from the project's `.venv` (Python 3.14, Playwright 1.65.2,
+Playwright's own Chromium; set `GM_CHROME` to use another browser). Run them after a build:
+
+- `.venv/Scripts/python.exe tests/ui/smoke.py` (whole app; serves `dist/` on port 8765)
+- `node tests/chess/browser/build.mjs` then `.venv/Scripts/python.exe tests/chess/browser/smoke.py`
+
+Set `PYTHONIOENCODING=utf-8` so the output's chess symbols print on Windows. Known failures as
+of 2026-11-17: 8 checks in `tests/ui/smoke.py` around open-ended sessions (the length choice
+"Open" is lost and a 20-item session starts). Not yet investigated.
 
 ## Publishing
 
