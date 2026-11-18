@@ -19,6 +19,9 @@ export const SCHED = {
   newBestMinStreak: 3, // record() reports newBest only for streaks of at least this length
   maxAttempts: 5000,
   maxSessions: 300,
+  // drills the user made (e.g. from mistakes in their own games): live ones beyond `max` are dropped oldest first
+  // when two devices' lists merge; deletion markers (tombstones) are kept for the newest `maxTombstones` deletions.
+  userDrills: { max: 300, maxTombstones: 1000 },
   defaultLength: { quick: 10, learning: 20 },
   defaultBand: { min: 1000, max: 1600 },
   placement: { count: 15, lo: 800, hi: 2000, bandPad: 300, bandFloor: 800, bandCeil: 2200, roundTo: 50, modules: 2 },

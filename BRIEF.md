@@ -63,6 +63,7 @@ data/users/<uid>/gm-<pkey>-<gameId>-core         {schema, modules, settings, pre
                                                   placement, sessions(last 300), activeSession}
 data/users/<uid>/gm-<pkey>-<gameId>-items-<0..3> items sharded by hash(drillId) % 4
 data/users/<uid>/gm-<pkey>-<gameId>-att-<0..7>   attempts sharded by hash(attemptId) % 8
+data/users/<uid>/gm-<pkey>-<gameId>-udrills-<0..3> user drills sharded by hash(drillId) % 4 (added 2026-11-18)
 ```
 `pkey` = profile name lowercased, non `[a-z0-9]` -> `_` (store real name in meta).
 Write only shards whose serialized content changed since the last successful write; one write at
@@ -91,7 +92,10 @@ Logical record (in memory and in localStorage) — schema 1:
         bests:   { <moduleId>: bestStreak },      // personal best streak per module
         rush:    { high, at },                    // rush-mode high score
         placement: { done, estimate, at },
-        activeSession: { ...see session runner..., updatedAt } | null
+        activeSession: { ...see session runner..., updatedAt } | null,
+        userDrills: { <drillId>: {id, moduleId, type, tags, difficulty, payload, at, updatedAt}
+                    | {deleted:true, updatedAt} }  // optional, added 2026-11-18: drills the user made
+                    // (chess: from mistakes in reviewed games). Tombstone wins on merge; see src/core/userdrills.js
      } } } } }
 ```
 `at`, `due`, `updatedAt` are epoch ms. Attempt id = `${Date.now().toString(36)}-${random}`.

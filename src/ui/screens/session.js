@@ -3,7 +3,7 @@ import { icon } from '../icons.js';
 import { play } from '../sound.js';
 import { lessonLinkLabel } from './motifutil.js';
 
-const PROMPTS = { tactic: 'Find the best move.', mate: 'Find the checkmate.', endgame: 'Play the best move.', openingRecognition: 'Watch the moves, then name the family and the player type.', openingIntent: 'Read the position, then choose the best answer.', repertoire: 'Play your line from memory.' };
+const PROMPTS = { tactic: 'Find the best move.', mate: 'Find the checkmate.', endgame: 'Play the best move.', openingRecognition: 'Watch the moves, then name the family and the player type.', openingIntent: 'Read the position, then choose the best answer.', repertoire: 'Play your line from memory.', ownGame: 'Find the best move.' };
 const META_KEY = 'gamemaster.ui.sessionMeta';
 
 export function readMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { return null; } }
