@@ -7,7 +7,7 @@ export function lessonScreen(app, params, host) {
   const m = app.module(game, params.moduleId);
   const wrap = h('div', { class: 'lesson stack-gap' });
   host.appendChild(wrap);
-  wrap.append(app.backBar(m ? m.title : 'Lesson', params.from === 'train' ? 'train' : 'home'));
+  wrap.append(app.backBar(m ? m.title : 'Lesson', params.from === 'train' || params.from === 'progress' ? params.from : 'home'));
   if (!m) { wrap.append(h('p', null, 'Module not found.')); return; }
   const card = m.lessonCard;
   const body = h('div', { class: 'card' });

@@ -13,13 +13,14 @@ import { reviewTool } from './review.js';
 import { installCss, boardCss } from './css.js';
 import { ensureHosts } from './board.js';
 import { isOwnDrill, OWN_MODULE } from './owndrills.js';
+import { figurine, figurineLine } from './figurine.js';
 
 export { boardCss, installCss } from './css.js';
-export { boardTexture } from './texture.js';
 export * as logic from './logic.js';
 export * as drills from './drills.js';
 export { playLine, legalMoves, chessCoachTools, describeMotifExample, motifShowPlan } from './lesson.js';
 export * as owndrills from './owndrills.js';
+export { figurine, figurineLine } from './figurine.js';
 
 const REQUIRED = ['Chess', 'Chessboard', 'COLOR', 'INPUT_EVENT_TYPE', 'Markers', 'MARKER_TYPE', 'PromotionDialog', 'PROMOTION_DIALOG_RESULT_TYPE'];
 
@@ -90,6 +91,19 @@ export function createChessGame(content) {
 
     render(drill, container, onResult, ctx) { return renderDrill(game, drill, container, onResult, ctx); },
     renderLesson(card, container, ctx) { return renderLesson(game, card, container, ctx); },
+    /** What the session header calls one item ("Puzzle 3 of 10"). */
+    itemNoun: 'Puzzle',
+    /** 'White' or 'Black': the side the user plays in this drill (puzzles: the side after the opponent's set-up move). */
+    solverName(drill) {
+      const p = (drill && drill.payload) || {};
+      const turn = String(p.fen || '').split(' ')[1];
+      if (turn !== 'w' && turn !== 'b') return null;
+      const setup = drill.type === 'tactic' || drill.type === 'mate';
+      return (turn === 'w') !== setup ? 'White' : 'Black';
+    },
+    /** Display helpers for the shell: a SAN move or a numbered line in figurine notation. */
+    formatMove: san => figurine(san),
+    formatLine: line => figurineLine(line),
     renderMini(drill, container, ctx) { return renderMini(game, drill, container, ctx); },
     renderMotifExample(example, container, ctx) { return renderMotifExample(game, example, container, ctx); },
     describeMotifExample(example) { return game.deps ? describeMotifExample(game.deps.Chess, example) : null; },

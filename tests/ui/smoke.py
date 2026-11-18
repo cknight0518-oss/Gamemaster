@@ -129,8 +129,8 @@ def run_functional(browser, vp):
     page.wait_for_selector('.home', timeout=15000)
     wait_libs(page)
     check(P + 'boots, libs load', page.evaluate("window.__gm.app.libs.status") == 'ok', page.evaluate("String(window.__gm.app.libs.error)"))
-    check(P + 'home subtitle before placement says Placement, 15 puzzles', 'Placement · 15 puzzles · about 8 minutes' in page.locator('.actions .btn.primary').first.inner_text(), page.locator('.actions .btn.primary').first.inner_text().replace('\n', ' '))
-    check(P + 'home shows greeting + module map', page.locator('.mod').count() >= 4 and page.locator('h1').first.inner_text().startswith('Good'))
+    check(P + 'home subtitle before placement says Placement, 15 puzzles', 'Placement, 15 puzzles, about 8 minutes' in page.locator('.primary-pill').first.inner_text(), page.locator('.primary-pill').first.inner_text().replace('\n', ' '))
+    check(P + 'home: warm-up board, start pill and rows, no module map', page.locator('.warmboard svg.cm-chessboard').count() == 1 and page.locator('.rows .row').count() >= 4 and page.locator('.home .mod').count() == 0, str(page.locator('.rows .row').count()))
     # placement starts on first session
     page.get_by_role('button', name='Start session').first.click()
     page.wait_for_selector('text=Find your starting level')
@@ -249,6 +249,7 @@ def run_cdn_blocked(browser, vp):
     page.wait_for_selector('.errpanel', timeout=25000)
     txt = page.locator('.errpanel').first.inner_text()
     check(P + 'CDN blocked shows library error, not a blank page', "Couldn't load the chess libraries" in txt)
+    check(P + 'libs blocked: home shows the error panel and the rows, no board', page.locator('.home .rows .row').count() >= 4 and page.locator('.home .warmboard svg').count() == 0)
     page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
     check(P + 'shell (settings) still usable with libs blocked', page.locator('.setrow').count() > 3)
     page.evaluate("window.__gm.app.go('progress')"); page.wait_for_selector('.settings')
@@ -293,6 +294,10 @@ FAKE = """(script)=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.
   const t=setTimeout(()=>onResult({correct:ok,timeMs:1500,detail:{feedback:{title:ok?'Correct':'Not quite',body:[ok?'Scripted correct.':'Scripted miss.']}}}),30);
   return {destroy(){clearTimeout(t);}};};}"""
 RESTORE = "()=>{const g=window.__gm.core.getGame('chess'); if(g.__orig) g.render=g.__orig;}"
+# like HOLD, with scoresheet data: a miss played Nf6+ where the book move was Ne7+
+SHEET_HOLD = """()=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.__orig=g.render;
+ g.render=(drill,container,onResult,ctx)=>{ctx.onStatus&&ctx.onStatus('White to move'); const b=document.createElement('div'); b.textContent='fake board'; b.style.height='160px'; container.appendChild(b);
+  window.__answer=ok=>onResult({correct:ok,timeMs:ok?4000:21000,detail:{sheet:ok?{your:'Ne7+',book:'Ne7+'}:{your:'Nf6+',book:'Ne7+'},feedback:{title:ok?'Correct':'Not quite',body:['Scripted.']}}}); return {destroy(){}};};}"""
 
 def fresh_home(browser, vp, scheme, clock=False):
     errors = []
@@ -328,11 +333,12 @@ def run_learning(browser, vp, scheme):
     page.wait_for_selector('.summary', timeout=8000)
     page.evaluate(RESTORE)
     txt = page.locator('.summary').inner_text()
-    check(P + 'learning summary: full breakdown headings', all(k in txt for k in ['Accuracy by block of 10', 'Module mastery', 'Weak spots from this session', 'Missed items', 'Average time']), txt[:60].replace('\n', ' '))
+    check(P + 'learning summary: full breakdown headings', all(k in txt for k in ['Accuracy by block of 10', 'Coming back', 'Missed items', 'Average time', 'mastered']), txt[:60].replace('\n', ' '))
     check(P + 'learning summary: accuracy blocks chart', page.locator('.blocks .col').count() >= 2, str(page.locator('.blocks .col').count()))
     check(P + 'learning summary: fatigue note beside chart', 'dropped late' in txt)
-    check(P + 'learning summary: weak spots list return dates', 'returns' in txt)
-    check(P + 'learning summary: mastery change shown', '→' in page.locator('.summary .two-col').inner_text(), page.locator('.summary .two-col').inner_text().replace('\n', ' ')[-60:])
+    check(P + 'learning summary: Coming back lists return days', page.locator('.sumcard .coming li .when').count() >= 1, page.locator('.sumcard').inner_text()[:200])
+    check(P + 'learning summary: mastery change shown', '% to ' in page.locator('.sumcard .mastery').inner_text(), page.locator('.sumcard').inner_text().replace('\n', ' ')[-120:])
+    check(P + 'learning summary: scoresheet on a clipboard', page.locator('.clipboard .scoresheet tr.sheet-row').count() >= 10)
     minis = page.locator('.missed button')
     check(P + 'learning summary: missed items on mini boards', minis.count() >= 1 and page.locator('.missed .mini svg').count() >= 1, str(minis.count()))
     page.wait_for_timeout(400)
@@ -352,17 +358,18 @@ def run_rush_end(browser, vp, mode):
     if mode == 'misses':
         page.wait_for_selector('.summary', timeout=20000)
     else:
-        page.wait_for_function("document.querySelector('.score').textContent==='Score 3'", timeout=20000)
+        page.wait_for_function("document.querySelector('.score').textContent==='You, 3 solved'", timeout=20000)
         t0 = page.locator('.clock').inner_text()
         page.clock.fast_forward(182000)
         page.wait_for_selector('.summary', timeout=8000)
         check(P + 'clock was running before expiry', t0 != '', t0)
     h1 = page.locator('.summary h1').inner_text()
-    check(P + 'ends and shows a new record', h1 == 'New rush record', h1)
+    check(P + 'ends and shows a new record', h1 == 'New rush record.', h1)
     check(P + 'trophy moment appears on new record', page.locator('.trophy').count() == 1)
     page.wait_for_timeout(300); shot(page, f'rush-end-{vp}-{mode}-trophy')
     page.get_by_role('button', name='Nice').click(); page.wait_for_timeout(200)
-    score = page.locator('.stat b').first.inner_text()
+    score = page.locator('.rush-end').get_attribute('data-score')
+    check(P + 'rush end has no stat tiles', page.locator('.summary .stat').count() == 0)
     check(P + 'score on summary', score == ('2' if mode == 'misses' else score) and int(score) >= 2, score)
     shot(page, f'rush-end-{vp}-{mode}')
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
@@ -468,7 +475,7 @@ def run_fixes(browser, vp):
     ctx, page, errors = fresh_home(browser, vp, 'light')
     page.evaluate(FAKE, [True])
     page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
-    page.wait_for_function("document.querySelector('.score').textContent==='Score 2'", timeout=15000)
+    page.wait_for_function("document.querySelector('.score').textContent==='You, 2 solved'", timeout=15000)
     if vp == 'desktop': page.locator('.topnav button', has_text='Progress').click()
     else: page.get_by_role('button', name='Leave session').click(); page.get_by_role('button', name='End run').click()
     page.wait_for_timeout(600)
@@ -513,27 +520,28 @@ def run_theme_hidden(browser, vp):
     read = r"""()=>{const a=window.__gm.app,d=a.session.current(),g=a.game(),m=g.modules.find(x=>x.id===d.moduleId);
       const ps=String(m.lessonCard.body).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
       const w=document.querySelector('.why p');
-      return {crumb:document.querySelector('.crumb').textContent,tag:d.tags[0],why:w?w.textContent:'',p0:ps[0],status:document.querySelector('.sess-title').textContent}}"""
+      const th=document.querySelector('.feedback:not([hidden]) .fb-theme');
+      return {crumb:document.querySelector('.crumb').textContent,theme:th?th.textContent:'',tag:d.tags[0],why:w?w.textContent:'',p0:ps[0],status:document.querySelector('.sess-title').textContent}}"""
     for mod, word in (('m1', 'Tactics'), ('m2', 'Checkmate')):
         page.evaluate(f"window.__gm.app.go('session',{{kind:'quick',moduleId:'{mod}',length:3}})"); page.wait_for_selector('.sess .crumb')
         before = page.evaluate(read)
-        check(P + f'{word} module session: crumb shows only the module before the attempt', before['crumb'] == word, str(before)[:200])
+        check(P + f'{word} module session: crumb is the item noun, never the theme', before['crumb'] == 'Puzzle' and before['theme'] == '', str(before)[:200])
         check(P + f'{word}: why box shows the lesson opening, not the pattern paragraph, before the attempt', before['why'] == before['p0'], before['why'][:80])
         check(P + f'{word}: title line does not name the theme', 'back-rank' not in before['status'].lower() and 'smothered' not in before['status'].lower() and 'fork' not in before['status'].lower(), before['status'])
         page.evaluate("window.__answer(false)"); page.wait_for_selector('.feedback:not([hidden])')
         after = page.evaluate(read)
-        check(P + f'{word}: crumb reveals the theme once the result is in', after['crumb'].startswith(word + ' · ') and len(after['crumb']) > len(word) + 3, str(after)[:200])
+        check(P + f'{word}: theme named in the feedback after the attempt, crumb unchanged', after['theme'].startswith('Theme: ') and len(after['theme']) > 9 and after['crumb'] == 'Puzzle', str(after)[:200])
         page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(150)
         nxt = page.evaluate(read)
-        check(P + f'{word}: the next item hides its theme again', nxt['crumb'] == word, nxt['crumb'])
+        check(P + f'{word}: the next item hides its theme again', nxt['crumb'] == 'Puzzle' and nxt['theme'] == '', str(nxt)[:160])
         page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
-    # pattern practice: the user chose the theme, so it stays in the crumb
+    # pattern practice: the user chose the theme; the crumb is still the item noun, the feedback names it
     page.evaluate("window.__gm.app.startQuick('m1',{tag:'fork',length:3})"); page.wait_for_selector('.sess .crumb')
     c = page.locator('.crumb').inner_text()
-    check(P + 'pattern practice keeps the theme in the crumb before the attempt', c == 'Tactics · Fork', c)
+    check(P + 'pattern practice crumb is the item noun', c == 'Puzzle', c)
     page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
-    c = page.locator('.crumb').inner_text()
-    check(P + 'pattern practice crumb unchanged after the result', c == 'Tactics · Fork', c)
+    c = page.locator('.crumb').inner_text(); th = page.locator('.feedback .fb-theme').inner_text()
+    check(P + 'pattern practice: feedback names the theme, crumb unchanged', c == 'Puzzle' and th == 'Theme: Fork.', f'{c} / {th}')
     page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
     # rush: just 'Rush', before and after
     page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
@@ -665,6 +673,13 @@ def c_home(browser, vp, motifs, tutorials=False):
     errors = []
     page = new_page(ctx, errors)
     page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    if tutorials:
+        page.wait_for_selector('.dialog.tutorial')
+        t = page.locator('.dialog.tutorial').inner_text()
+        check(vp + ': home tour shows on first open', 'Welcome to Gamemaster' in t and 'warm-up' in t.lower() and 'Progress' in t, t.replace('\n', ' | ')[:160])
+        page.get_by_role('button', name='Got it').click()
+        page.evaluate("window.__gm.app.go('home')"); page.wait_for_timeout(300)
+        check(vp + ': home tour does not show twice', page.locator('.dialog.tutorial').count() == 0)
     skip_placement(page)
     return ctx, page, errors
 
@@ -714,21 +729,19 @@ def run_c_features(browser, vp):
     check(P + '? on Review opens the review tutorial', 'How Review a game works' in page.locator('.dialog.tutorial').inner_text() and 'PGN' in page.locator('.dialog.tutorial').inner_text())
     page.get_by_role('button', name='Got it').click()
     page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
-    sw = page.get_by_role('switch', name='Show tutorials again')
-    check(P + 'Settings has a Show tutorials again switch, off after Don\'t show again', sw.get_attribute('aria-checked') == 'false')
-    sw.click(); page.wait_for_selector('.settings')
+    sw = page.get_by_role('button', name='Show the tour again')
+    check(P + 'Settings has a Show the tour again button', sw.count() == 1)
+    sw.click(); page.wait_for_timeout(200)
     st = page.evaluate("({off:window.__gm.app.prefs().tutorialsOff,seen:window.__gm.app.prefs().tutorialsSeen})")
-    check(P + 'switching it on clears what was seen', st['off'] is False and not st['seen'], str(st))
-    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    check(P + 'Show the tour again clears what was seen and turns sheets back on', st['off'] is False and not st['seen'], str(st))
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home'); page.wait_for_selector('.dialog.tutorial')
+    check(P + 'home tour appears again after the switch', 'Welcome to Gamemaster' in page.locator('.dialog.tutorial').inner_text())
+    page.get_by_role('button', name='Got it').click()
     page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.dialog.tutorial')
     check(P + 'tutorials appear again after the switch', 'How Rush works' in page.locator('.dialog.tutorial').inner_text())
     page.get_by_role('button', name='Got it').click(); page.wait_for_selector('.clock')
     page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
-    hb = page.locator('.home [data-tutorial="rush"]')
-    check(P + 'Home has a ? for Rush that opens the tutorial', hb.count() == 1)
-    box = hb.bounding_box()
-    check(P + '? button is at least 44 px', box['width'] >= 43.5 and box['height'] >= 43.5, str(box))
-    hb.click(); page.wait_for_selector('.dialog.tutorial'); page.get_by_role('button', name='Got it').click()
+    check(P + 'home has no ? buttons (help is the first-run tour)', page.locator('.home [data-tutorial]').count() == 0 and page.locator('.home .helpbtn').count() == 0)
     # placement tutorial
     page.evaluate("window.__gm.app.go('placement')"); page.wait_for_selector('.settings')
     page.evaluate("window.__gm.app.setPref('tutorialsSeen',{})")
@@ -739,47 +752,67 @@ def run_c_features(browser, vp):
     check(P + 'no console errors (tutorials)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
-    # ---- streak line, warm-up card
+    # ---- home: the warm-up board plays in place and counts (option A)
     ctx, page, errors = c_home(browser, vp, 'none')
-    lede = page.locator('.home .lede').inner_text()
-    check(P + 'home line is self-explanatory', re.fullmatch(r'\d+ reviews? due today · \d+-day streak', lede) is not None, lede)
-    page.get_by_role('button', name='What do reviews due and streak mean?').click(); page.wait_for_selector('.dialog')
-    d = page.locator('.dialog').inner_text()
-    check(P + '? explains streak and reviews due (1 day, 3 days)', 'Streak' in d and 'consecutive' not in d.lower() or 'in a row' in d, d.replace('\n', ' | ')[:240])
-    check(P + '? text mentions the schedule', '1 day' in d and '3 days' in d, d.replace('\n', ' | ')[:240])
-    page.get_by_role('button', name='Got it').click()
-    # no due items yet: mate-in-1 warm-up
-    card = page.locator('.card.warm')
-    ct = card.inner_text()
-    check(P + 'warm-up card says mate in 1 and how many items', 'warm-up: mate in 1' in ct.lower() and '5 items' in ct, ct.replace('\n', ' | '))
-    prev = card.get_attribute('data-drill')
-    card.click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
-    info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,g=a.game(),gs=window.__gm.store.gameState('chess');
-      const out=[];let n=s.total;const band=gs.settings.puzzleBand;
-      return {total:s.total,first:s.current().id,tags:s.current().tags,diff:s.current().difficulty,band,kind:s.kind,
-        ids:(gs.activeSession&&gs.activeSession.queue)||null,
-        all:(gs.activeSession&&gs.activeSession.queue||[]).map(id=>{const d=g.getDrill(id);return {t:d.tags.includes('mateIn1'),inb:d.difficulty>=band.min&&d.difficulty<=band.max}})}}""")
-    check(P + 'warm-up card starts a 5-item session of mate-in-1 starting with the previewed drill', info['total'] == 5 and info['first'] == prev and 'mateIn1' in info['tags'], str(info)[:200])
-    check(P + 'warm-up queue is all mate-in-1 inside the puzzle band', info['all'] == [] or all(x['t'] and x['inb'] for x in info['all']), str(info['all'])[:120])
+    hd = page.locator('.home-head h1').inner_text()
+    check(P + 'mate-in-1 warm-up heading names the side to move', re.fullmatch(r'(White|Black) mates in one\.', hd) is not None, hd)
+    check(P + 'warm-up board is a real, playable board on Home', page.locator('.warmboard svg.cm-chessboard').count() == 1)
+    page.evaluate(HOLD); page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.warmboard')
+    prev = page.locator('.warmboard').get_attribute('data-drill')
+    n0 = page.evaluate("window.__gm.store.gameState('chess').attempts.length")
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.warm-result')
+    info = page.evaluate("""()=>{const g=window.__gm.app.game(),gs=window.__gm.store.gameState('chess'),a=gs.activeSession,band=gs.settings.puzzleBand;
+      return {n:gs.attempts.length,q:a?a.queue:[],pos:a?a.pos:-1,all:(a?a.queue:[]).map(id=>{const d=g.getDrill(id);return {t:d.tags.includes('mateIn1'),inb:d.difficulty>=band.min&&d.difficulty<=band.max}})}}""")
+    check(P + 'warm-up plays in place and records one attempt', info['n'] == n0 + 1 and len(info['q']) == 5 and info['q'][0] == prev and info['pos'] == 1, str({k: info[k] for k in ('n', 'pos')}) + f' n0={n0} q0={info["q"][:1]} prev={prev}')
+    check(P + 'warm-up queue is all mate-in-1 inside the puzzle band', all(x['t'] and x['inb'] for x in info['all']), str(info['all'])[:120])
+    page.evaluate("window.__gm.app.refresh()"); page.wait_for_timeout(200)
+    check(P + 'a background refresh keeps the warm-up result on Home', page.locator('.warm-result').count() == 1)
+    keep = page.locator('.warm-result [data-keep]')
+    check(P + 'result line offers Keep warming up (4 more)', 'Keep warming up (4 more)' in keep.inner_text(), keep.inner_text())
+    keep.click(); page.wait_for_selector('.sess')
+    check(P + 'Keep warming up resumes at 2 of 5', page.locator('.count').inner_text().startswith('2 of 5'), page.locator('.count').inner_text())
+    page.evaluate(RESTORE)
     ctx.close()
+
+    # ---- due reviews: the warm-up is a review
     ctx, page, errors = c_home(browser, vp, 'none')
+    page.evaluate(HOLD)
     ids = page.evaluate("""()=>{const a=window.__gm.app,g=a.game(),st=window.__gm.store,gs=st.gameState('chess');
       const ds=g.drills.filter(d=>d.moduleId==='m1'&&g.eligible(d,gs.settings)).slice(0,7);
       st.update(()=>{ds.forEach((d,i)=>{gs.items[d.id]={interval:1,ease:2.5,due:Date.now()-60000*(i+1),seen:1}})});
       a.go('home');return ds.map(d=>d.id)}""")
-    page.wait_for_selector('.card.warm')
-    card = page.locator('.card.warm'); ct = card.inner_text()
-    check(P + 'with due reviews the card says Due for review and counts items', 'due for review' in ct.lower() and '5 of your 7 due reviews' in ct and '5 items' in ct, ct.replace('\n', ' | '))
-    t = card.locator('.t').inner_text()
-    check(P + 'Due for review card names the module, not the first item theme', t == 'Tactics', t)
-    lede = page.locator('.home .lede').inner_text()
-    check(P + 'due count on the home line', lede.startswith('7 reviews due today'), lede)
-    prev = card.get_attribute('data-drill')
-    card.click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
-    info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,gs=window.__gm.store.gameState('chess');
-      return {total:s.total,first:s.current().id,q:(gs.activeSession&&gs.activeSession.queue)||[],items:Object.fromEntries(Object.entries(gs.items).map(([k,v])=>[k,v.due<=Date.now()]))}}""")
-    check(P + 'Due for review starts a 5-item session starting with the previewed drill', info['total'] == 5 and info['first'] == prev, str(info)[:200])
-    check(P + 'every item in it is a due review', all(info['items'].get(i) for i in info['q']) if info['q'] else info['items'].get(info['first']), str(info['q'])[:120])
+    page.wait_for_selector('.warmboard')
+    hd = page.locator('.home-head').inner_text()
+    check(P + 'with due reviews the heading says A review is due and counts them', 'A review is due.' in hd and '7 due reviews' in hd, hd.replace('\n', ' | '))
+    sub = page.locator('.primary-pill').inner_text()
+    check(P + 'Start session subtitle counts the reviews in it', re.search(r'\d+ puzzles, \d+ of them reviews', sub) is not None, sub.replace('\n', ' | '))
+    prev = page.locator('.warmboard').get_attribute('data-drill')
+    page.evaluate("window.__answer(false)"); page.wait_for_selector('.warm-result')
+    info = page.evaluate("""()=>{const gs=window.__gm.store.gameState('chess'),a=gs.activeSession;
+      return {q:a?a.queue:[],items:Object.fromEntries(Object.entries(gs.items).map(([k,v])=>[k,v.due<=Date.now()]))}}""")
+    check(P + 'due-review warm-up: a 5-item session of due reviews, starting with the shown one', len(info['q']) >= 5 and info['q'][0] == prev and all(i in ids for i in info['q']), str(info['q'])[:160])
+    check(P + 'a missed warm-up says so and shows the line', 'Not this time' in page.locator('.warm-result').inner_text(), page.locator('.warm-result').inner_text())
+    page.evaluate(RESTORE)
+    ctx.close()
+
+    # ---- a paused session: the home board is its next puzzle, and answering records into it (never a new session)
+    ctx, page, errors = c_home(browser, vp, 'none')
+    page.evaluate(HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:10})"); page.wait_for_selector('.sess')
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+    page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(200)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.warmboard')
+    st = page.evaluate("()=>{const a=window.__gm.store.gameState('chess').activeSession;return {id:a.id,next:a.queue[a.pos],n:a.results.length,len:a.queue.length}}")
+    check(P + 'paused session: home board is its next puzzle', page.locator('.warmboard').get_attribute('data-drill') == st['next'], str(st))
+    hd = page.locator('.home-head h1').inner_text()
+    check(P + 'paused session: heading says which puzzle is waiting', hd == 'Puzzle 2 of 10 is waiting.', hd)
+    check(P + 'paused session: primary pill resumes, Start session moves to the rows', 'Resume session (2 of 10)' in page.locator('.primary-pill').inner_text() and page.locator('.rows .row', has_text='Start session').count() == 1)
+    page.evaluate("window.__answer(false)"); page.wait_for_selector('.warm-result')
+    st2 = page.evaluate("()=>{const a=window.__gm.store.gameState('chess').activeSession;return {id:a.id,n:a.results.length,len:a.queue.length}}")
+    check(P + 'paused session: answering on home records into it, no new session', st2['id'] == st['id'] and st2['n'] == st['n'] + 1 and st2['len'] == st['len'] + 1, f'{st} -> {st2}')
+    check(P + 'paused session: continue button names the next item', 'Continue the session (3 of' in page.locator('.warm-result [data-keep]').inner_text(), page.locator('.warm-result').inner_text())
+    page.evaluate(RESTORE)
+    check(P + 'no console errors (home warm-up)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
     # ---- the app works with no motif block at all
@@ -794,7 +827,7 @@ def run_c_features(browser, vp):
     ctx, page, errors = c_home(browser, vp, 'fixture')
     page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
     page.wait_for_timeout(600)
-    check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('LESSON CARD') and page.locator('.lessonboard svg').count() >= 1)
+    check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('Lesson card') and page.locator('.lessonboard svg').count() >= 1)
     check(P + 'lesson index shows the search routine', page.locator('.card.routine').count() == 1 and page.locator('.routine-steps li').count() == 3)
     rows = page.locator('.motifrow')
     check(P + 'lesson index lists the module\'s pattern lessons with accuracy', rows.count() == 2 and 'Not tried yet' in rows.first.inner_text() and 'The fork' in rows.first.inner_text(), rows.first.inner_text().replace('\n', ' | '))
@@ -846,7 +879,7 @@ def run_c_features(browser, vp):
     info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,g=a.game(),gs=window.__gm.store.gameState('chess');const b=gs.settings.puzzleBand;
       const avail=g.drills.filter(d=>d.moduleId==='m1'&&d.tags.includes('fork')&&g.eligible(d,gs.settings)).length;
       return {total:s.total,avail,tags:s.current().tags,crumb:document.querySelector('.crumb').textContent}}""")
-    check(P + 'Practice this pattern starts a tag session of 10 (or what exists)', info['total'] == min(10, info['avail']) and 'fork' in info['tags'] and 'Fork' in info['crumb'], str(info))
+    check(P + 'Practice this pattern starts a tag session of 10 (or what exists)', info['total'] == min(10, info['avail']) and 'fork' in info['tags'] and info['crumb'] == 'Puzzle', str(info))
     # miss -> tip + link
     wrong_move(page, mobile)
     fb = page.locator('.feedback.no').inner_text()
@@ -1077,9 +1110,13 @@ def run_own_drills(browser, vp):
     lt = page.locator('.owndrills').inner_text()
     check(P + 'list shows the drill with game, move and note', page.locator('.owndrills li[data-drill]').count() == 1 and 'Chris vs Opp' in lt and 'Instead of 3... Nf6' in lt and 'missed the threat on f7' in lt and '1 drill' in lt, lt.replace('\n', ' | ')[:300])
     page.evaluate("window.__gm.app.go('home')")
-    page.wait_for_selector('.mod.own')
-    check(P + 'module map shows "From your games" with its count', 'From your games' in page.locator('.mod.own').inner_text() and '1 drill' in page.locator('.mod.own').inner_text(), page.locator('.mod.own').inner_text())
-    page.locator('.mod.own').click()
+    yr = page.locator('.rows .row', has_text='Your games')
+    yr.wait_for()
+    check(P + 'Home has a Your games row with its count', '1 drill' in yr.inner_text(), yr.inner_text())
+    page.evaluate("window.__gm.app.go('progress')"); page.wait_for_selector('.mod.own')
+    check(P + 'Progress module map shows "From your games" with its count', 'From your games' in page.locator('.mod.own').inner_text() and '1 drill' in page.locator('.mod.own').inner_text(), page.locator('.mod.own').inner_text())
+    page.evaluate("window.__gm.app.go('home')"); yr.wait_for()
+    yr.click()
     page.wait_for_selector('.owndrills li[data-drill]')
 
     # play it correctly (no placement gate: these are the user's own positions)
@@ -1094,7 +1131,7 @@ def run_own_drills(browser, vp):
     acc = r['accepted'][0]
     play_own(page, mobile, acc)
     page.wait_for_selector('.feedback.ok:not([hidden])', timeout=6000)
-    check(P + 'header reveals the theme after the attempt', page.locator('.crumb').inner_text() == 'Your games · Back rank mate', page.locator('.crumb').inner_text())
+    check(P + 'feedback names the theme after the attempt, header unchanged', page.locator('.crumb').inner_text() == 'Your games' and page.locator('.feedback .fb-theme').inner_text() == 'Theme: Back rank mate.', page.locator('.crumb').inner_text() + ' / ' + page.locator('.feedback .fb-theme').inner_text())
     ft = page.locator('.feedback').inner_text()
     check(P + 'correct answer: engine line, game move, note, game info and theme after the attempt',
           'Engine line:' in ft and 'In the game, Black played 3... Nf6' in ft and 'Your note: missed the threat on f7' in ft and 'Chris vs Opp' in ft and 'Theme: Back-rank mate' in ft, ft.replace('\n', ' | ')[:400])
@@ -1125,6 +1162,137 @@ def run_own_drills(browser, vp):
     check(P + 'delete leaves a tombstone and empties the list', recs == [{'deleted': True}], str(recs))
     check(P + 'the deleted drill is gone from the game', page.evaluate("(id)=>!window.__gm.app.game().getDrill(id)", r['id']))
     shot(page, f'own-drills-{vp}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+# ---------------------------------------------------------------- park table look (redesign of 2026-11-18)
+
+def css(page, sel, prop):
+    return page.evaluate("([s,p])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[p]:null}", [sel, prop])
+
+def no_sideways(page):
+    return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+def run_park(browser, vp, scheme):
+    P = f'park {vp}-{scheme}: '
+    dark = scheme == 'dark'
+    errors = []
+    ctx = new_ctx(browser, vp, scheme)
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    ff = css(page, 'body', 'fontFamily') or ''
+    check(P + 'body font is Archivo', ff.replace('"', '').startswith('Archivo'), ff)
+    check(P + 'background layer present once', page.locator('.bokeh-layer').count() == 1)
+    pb = css(page, '.btn.primary', 'backgroundColor')
+    check(P + 'primary button is park green', pb == ('rgb(76, 175, 115)' if dark else 'rgb(31, 107, 59)'), pb)
+    if dark:
+        ink = css(page, '.btn.primary', 'color')
+        check(P + 'night primary ink is #0B1A10', ink == 'rgb(11, 26, 16)', ink)
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings .card')
+    cbg, cfg = css(page, '.settings .card', 'backgroundColor'), css(page, '.settings .card', 'color')
+    want = ('rgb(34, 45, 42)', 'rgb(236, 239, 234)') if dark else ('rgb(251, 250, 247)', 'rgb(28, 31, 30)')
+    check(P + 'card surface and text colours', (cbg, cfg) == want, f'{cbg} / {cfg}')
+    check(P + 'settings: no sideways scroll', no_sideways(page))
+    check(P + 'Settings has no Subtle texture row', page.locator('.setrow', has_text='Subtle texture').count() == 0)
+    page.evaluate("window.__gm.app.go('progress')"); page.wait_for_selector('.progress .card')
+    first = page.evaluate("document.querySelector('.progress .card').className")
+    check(P + 'Progress opens with the module map', 'modmap' in first and page.locator('.progress .mod').count() >= 4 and page.locator('.progress .stat').count() == 0, first)
+    facts = page.locator('.progress .facts').inner_text()
+    check(P + 'Progress facts line: streak, rush record, attempts', 'day streak' in facts and 'rush record' in facts and 'attempts logged' in facts, facts)
+    check(P + 'Progress: no sideways scroll', no_sideways(page))
+    page.locator('.progress .mod').first.click(); page.wait_for_selector('.lesson')
+    check(P + 'tapping a module on Progress opens its lesson card', page.locator('.lesson .card').count() >= 1)
+    # session screen: segments, feedback card, Replay (scripted answers)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:10})"); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    check(P + 'session: no sideways scroll', no_sideways(page))
+    check(P + 'progress segments: one per item before any answer', page.locator('.sess-bar .segs i').count() == 10, str(page.locator('.sess-bar .segs i').count()))
+    wrong_move(page, vp == 'phone')
+    ic = page.locator('.feedback.no .ic').inner_text()
+    check(P + 'a miss shows the big red ?', ic.strip() == '?', ic)
+    rp = page.locator('.sess-actions .btn', has_text='Replay')
+    check(P + 'Replay button appears after a miss', rp.count() == 1 and rp.is_visible())
+    sqs = "[...document.querySelectorAll('.sess .gm-board g.pieces g[data-piece]')].map(g=>g.getAttribute('data-square')).sort().join()"
+    page.wait_for_timeout(4500); f_end = page.evaluate(sqs)
+    rp.click(); seen = set()
+    for _ in range(12): page.wait_for_timeout(150); seen.add(page.evaluate(sqs))
+    page.wait_for_function('([s,e])=>eval(s)===e', arg=[sqs, f_end], timeout=10000)
+    check(P + 'Replay plays the solution again', len(seen - {f_end}) >= 1 and page.evaluate(sqs) == f_end, f'{len(seen)} positions seen')
+    page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(600)
+    segs = page.evaluate("[...document.querySelectorAll('.sess-bar .segs i')].map(i=>i.className)")
+    check(P + 'progress segments: first is red after the miss', len(segs) == 10 and segs[0] == 'no' and segs[1] == '', str(segs))
+    check(P + 'header reads Puzzle with the count', page.locator('.crumb').inner_text() == 'Puzzle' and page.locator('.count').inner_text().startswith('2 of'), page.locator('.sess-head').inner_text())
+    page.evaluate("window.__gm.app.go('home')")
+    page.wait_for_selector('.home')
+    # summary: the clipboard scoresheet and the summary card (scripted answers, with and without scoresheet data)
+    page.evaluate("window.__gm.store.update(()=>{window.__gm.store.profile().sessions.push({id:'legacy',at:Date.now()-86400000,game:'chess',kind:'quick',served:3,correct:2,accuracy:66.67,bestStreak:2,durationMs:9000,missedTags:{}})})")
+    page.evaluate(SHEET_HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:3})"); page.wait_for_selector('.sess')
+    for ok in (False, True, True, True):
+        if page.locator('.summary').count(): break
+        page.evaluate(f"window.__answer({'true' if ok else 'false'})"); page.wait_for_selector('.feedback:not([hidden])')
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(250)
+    page.wait_for_selector('.summary .scoresheet')
+    sh = page.evaluate("""()=>[...document.querySelectorAll('.scoresheet tr.sheet-row')].map(r=>({cells:[...r.cells].map(c=>c.textContent.trim()),struck:!!r.querySelector('.struck')}))""")
+    misses = [r for r in sh if r['cells'][-1] == '?']
+    check(P + 'quick summary: scoresheet rows match answers', len(sh) == 4 and len(misses) == 1 and misses[0]['struck'] and misses[0]['cells'][2] == '♘f6+' and misses[0]['cells'][3] == '♘e7+' and 'again' in sh[-1]['cells'][1], str(sh)[:300])
+    h1 = page.locator('.sumcard h1').inner_text()
+    check(P + 'summary headline in words', h1 == 'Two of three.', h1)
+    vs = page.locator('.sumcard .vs').inner_text()
+    check(P + 'comparison with a legacy percent-accuracy session reads sensibly', vs.startswith('The same as last time.'), vs)
+    check(P + 'no new-best claim for a streak under the threshold', 'new best' not in vs.lower(), vs)
+    fields = page.locator('.scoresheet .fields').inner_text()
+    check(P + 'scoresheet fields: event, date, round, result 2–1', 'Quick session' in fields and 'Round' in fields and '2–1' in fields, fields.replace('\n', ' | '))
+    check(P + 'Coming back lists the missed theme', page.locator('.sumcard .coming li').count() >= 1, page.locator('.sumcard').inner_text()[:160])
+    check(P + 'summary: no sideways scroll', no_sideways(page))
+    # an older session, saved before moves were kept: dashes, no errors
+    page.evaluate(HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:2})"); page.wait_for_selector('.sess')
+    for _ in range(2):
+        page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(250)
+    page.wait_for_selector('.summary .scoresheet')
+    cells = page.evaluate("[...document.querySelectorAll('.scoresheet tr.sheet-row')].map(r=>r.cells[2].textContent.trim())")
+    check(P + 'older session without sheet shows dashes', cells == ['–', '–'], str(cells))
+    # twenty rows on a 390px phone: nothing scrolls sideways
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.evaluate(SHEET_HOLD)
+    page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:20})"); page.wait_for_selector('.sess')
+    for _ in range(25):
+        if page.locator('.summary').count(): break
+        page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(120)
+    page.wait_for_selector('.summary .scoresheet')
+    check(P + 'no sideways scroll at 390px with 20 rows', no_sideways(page) and page.locator('.scoresheet tr.sheet-row').count() == 20, str(page.locator('.scoresheet tr.sheet-row').count()))
+    page.set_viewport_size(VIEWPORTS[vp]['viewport'])
+    page.evaluate(RESTORE)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # warm-up answered on Home: the pill switches to Resume; the last item leads to the summary
+    page.evaluate(HOLD)
+    due = """(n)=>{const a=window.__gm.app,g=a.game(),st=window.__gm.store,gs=st.gameState('chess');
+      st.update(()=>{gs.activeSession=null;gs.items={};g.drills.filter(d=>d.moduleId==='m1'&&g.eligible(d,gs.settings)&&(d.type==='tactic'||d.type==='mate')).slice(0,n)
+        .forEach((d,i)=>{gs.items[d.id]={interval:1,ease:2.5,due:Date.now()-60000*(i+1),seen:1}})}); a.go('home')}"""
+    page.evaluate(due, 2); page.wait_for_selector('.warmboard')
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.warm-result')
+    pill = page.locator('.primary-pill').inner_text()
+    check(P + 'after a warm-up answer the pill resumes that session', pill.startswith('Resume session (2 of 2)'), pill)
+    page.evaluate(due, 1); page.wait_for_selector('.warmboard')
+    n0 = page.evaluate("window.__gm.store.profile().sessions.length")
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.warm-result')
+    page.locator('.warm-result [data-keep]').click(); page.wait_for_selector('.summary', timeout=8000)
+    check(P + 'answering the last warm-up item on Home leads to the summary', page.locator('.summary .sumcard').count() == 1)
+    check(P + 'that session is logged once', page.evaluate("window.__gm.store.profile().sessions.length") == n0 + 1)
+    page.evaluate(RESTORE)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # rush: the digital chess clock
+    page.evaluate("window.__gm.app.go('session',{kind:'rush'})"); page.wait_for_selector('.rushclock .clock', timeout=8000)
+    ck = page.evaluate("""()=>({faces:document.querySelectorAll('.rushclock .lcd').length,lights:document.querySelectorAll('.rushclock .pips i').length,
+      you:document.querySelector('.rushclock .lcd.you .score').textContent,rec:document.querySelector('.rushclock .lcd.rec').textContent,
+      lift:document.querySelector('.rushclock').classList.contains('lift'),rules:(document.querySelector('.rush-rules')||{}).textContent||''})""")
+    check(P + 'rush clock: two faces, record shown, three lights', ck['faces'] == 2 and ck['lights'] == 3 and ck['you'] == 'You, 0 solved' and 'Record to beat' in ck['rec'] and ck['lift'], str(ck))
+    check(P + 'rush rules line from constants', 'Three mistakes or a flag at 0:00 ends the run.' in ck['rules'], ck['rules'])
+    check(P + 'rush: no sideways scroll', no_sideways(page))
+    page.evaluate("window.__gm.app.go('home')")
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
 
@@ -1161,6 +1329,11 @@ def main():
                 try: run_c_features(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_c_features crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_park'):
+            for vp, scheme in (('phone', 'light'), ('phone', 'dark'), ('desktop', 'light'), ('desktop', 'dark')):
+                try: run_park(browser, vp, scheme)
+                except Exception as e:
+                    check(f'park {vp}-{scheme} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_shots'):
             for vp in ('phone', 'desktop'):
                 for scheme in ('light', 'dark'):

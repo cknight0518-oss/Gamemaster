@@ -1,6 +1,11 @@
-import { h, humanize, greeting, plural, pct01, moduleShort } from '../util.js';
+// Home (Park table): the wordmark and settings, a heading that is the warm-up itself, the warm-up board (playable in
+// place), one primary pill and one floating card of rows. The module map lives at the top of Progress.
+import { h, clear, plural, moduleShort } from '../util.js';
 import { icon } from '../icons.js';
 import { readMeta } from './session.js';
+import { atHand, playInPlace, resultLine } from './athand.js';
+
+export { warmup } from './athand.js';
 
 export function modStatusText(app, game, m, gs) {
   const { core } = app;
@@ -12,49 +17,8 @@ export function modStatusText(app, game, m, gs) {
   return { st, text: p > 0 ? `In progress · ${p}%` : 'Unlocked', pct: p };
 }
 
-/**
- * The warm-up card previews one drill and starts exactly what it says: a short session (5 items) of due reviews
- * ("Due for review", oldest first) or of mate-in-1 puzzles inside the puzzle band, starting with the previewed drill.
- * Returns {drill, label, line, start} or null.
- */
-const WARMUP_ITEMS = 5;
-function moduleWord(app, game, drill) {
-  const m = drill && app.module(game, drill.moduleId);
-  return m ? moduleShort(m) : (drill ? humanize(drill.type) : '');
-}
-
-export function warmup(app, game, gs, now = Date.now()) {
-  const { core } = app;
-  const N = WARMUP_ITEMS;
-  let dueQ = [];
-  try { dueQ = core.buildQueue({ game, gameState: gs, now, length: N, dueOnly: true, seed: 1 }); } catch (e) { dueQ = []; }
-  if (dueQ.length) {
-    let total = dueQ.length;
-    try { total = core.dueCount(game, gs, now) || dueQ.length; } catch (e) { /* */ }
-    const n = dueQ.length;
-    return {
-      // the card previews the first item of a mixed session, so it names the module, not the item's theme
-      drill: app.drill(game, dueQ[0]), label: 'Due for review', n, title: moduleWord(app, game, app.drill(game, dueQ[0])),
-      line: (total > n ? `${n} of your ${total} due reviews` : plural(n, 'due review')) + ', starting with this one',
-      start: () => app.startQuick(null, { dueOnly: true, length: n, first: dueQ[0] }),
-    };
-  }
-  const m1 = game.drills.find(d => (d.tags || []).includes('mateIn1'));
-  if (m1) {
-    let q = [];
-    try { q = core.buildQueue({ game, gameState: gs, now, length: N, moduleId: m1.moduleId, tag: 'mateIn1', seed: Math.floor(now / 3600000) }); } catch (e) { q = []; }
-    if (q.length) {
-      const n = q.length;
-      return { drill: app.drill(game, q[0]), label: 'Warm-up: mate in 1', n, line: `${plural(n, 'mate-in-1 puzzle')}, starting with this one`,
-        start: () => app.startQuick(m1.moduleId, { tag: 'mateIn1', length: n, first: q[0] }) };
-    }
-  }
-  const d = m1 || game.drills[0];
-  return d ? { drill: d, label: 'Warm-up', n: 0, line: 'Tap to start a session', start: () => app.startQuick() } : null;
-}
-
 /** Module-map row for a standalone module (drills from the user's own games): always open, no mastery bar. */
-function ownModRow(app, game, m, gs, now) {
+export function ownModRow(app, game, m, gs, now) {
   const { core } = app;
   const list = core.liveUserDrills(gs).filter(d => d.moduleId === m.id);
   const due = list.filter(d => core.isDue((gs.items || {})[d.id], now)).length;
@@ -63,21 +27,30 @@ function ownModRow(app, game, m, gs, now) {
     h('div', { class: 'row' }, h('span', { class: 'name' }, m.title), h('span', { class: 'st' }, text)));
 }
 
-function explainDialog(app) {
-  const S = app.core.SCHED;
-  app.dialog((box, close) => {
-    box.append(h('h2', null, 'Reviews due and streak'),
-      h('p', null, h('b', null, 'Reviews due: '), `items you have already seen that are scheduled for another look today. After a correct answer an item comes back after ${plural(S.firstInterval, 'day')}, then ${plural(S.secondInterval, 'day')}, then after longer gaps. A miss brings it back tomorrow.`),
-      h('p', null, h('b', null, 'Streak: '), 'the number of days in a row with at least one finished session. If you have not played yet today, yesterday still counts.'),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: close }, 'Got it')));
-  });
+/** The module the Learning session row speaks for: the first unlocked one not yet mastered. */
+function currentModule(app, game, gs) {
+  const { core } = app;
+  const open = game.modules.filter(m => !m.standalone && core.moduleStatus(game, gs, m.id) !== 'locked');
+  return open.find(m => core.moduleStatus(game, gs, m.id) !== 'mastered') || open[0] || null;
+}
+
+/** "10 puzzles, 4 of them reviews": counted from a preview queue with the same parameters as Start session. */
+function startSubtitle(app, game, gs, now) {
+  if (game.id === 'chess' && !app.placementDone(game)) return 'Placement, 15 puzzles, about 8 minutes';
+  const n = app.quickLength();
+  const noun = (game.itemNoun || 'item').toLowerCase();
+  let reviews = 0;
+  try {
+    const q = app.core.buildQueue({ game, gameState: gs, now, length: n, seed: 1 });
+    reviews = q.filter(id => app.core.isDue((gs.items || {})[id], now)).length;
+  } catch (e) { reviews = 0; }
+  return reviews ? `${plural(n, noun)}, ${reviews} of them reviews` : `${plural(n, noun)}, about ${Math.max(1, Math.round(n * 0.6))} minutes`;
 }
 
 export function homeScreen(app, params, host) {
   const { store, core } = app;
   const games = app.games();
   const game = app.game();
-  const name = store.profileName();
   const wrap = h('div', { class: 'home' });
   host.appendChild(wrap);
 
@@ -94,78 +67,88 @@ export function homeScreen(app, params, host) {
 
   const gs = store.gameState(game.id);
   const now = Date.now();
-  let due = 0, streak = 0;
-  try { due = core.dueCount(game, gs, now) || 0; } catch (e) { /* */ }
+  let streak = 0;
   try { streak = core.dayStreak(store.profile().sessions || [], now) || 0; } catch (e) { /* */ }
 
-  const left = h('div'), right = h('div');
-  const grid = h('div', { class: 'home-grid' }, left, right);
-  wrap.appendChild(grid);
-
-  left.append(
-    h('div', { class: 'eyebrow' }, game.name.toUpperCase()),
-    h('h1', null, `${greeting()}, ${name}`),
-    h('div', { class: 'ledebar' },
-      h('p', { class: 'lede' }, `${plural(due, 'review')} due today · ${streak}-day streak`),
-      h('button', { class: 'iconbtn helpbtn', type: 'button', 'aria-label': 'What do reviews due and streak mean?', onClick: () => explainDialog(app) }, '?')));
+  const left = h('div', { class: 'home-left' }), right = h('div', { class: 'home-right' });
+  wrap.append(h('div', { class: 'home-grid' }, left, right));
 
   if (app.needsLibs(game) && app.libs.status === 'error') left.append(app.libError());
   else if (app.needsLibs(game) && app.libs.status === 'loading') left.append(h('div', { class: 'note' }, 'Loading chess libraries…'));
   app.storageNotes().forEach(n => left.append(n));
   if (store.syncStatus === 'offline') left.append(h('div', { class: 'note' }, 'Saved on this device; account sync unavailable.'));
 
-  // resume
-  let sess = null;
-  try { const a = gs.activeSession; if (a && !a.cleared) sess = core.resumeSession({ game, store }); } catch (e) { sess = null; }
-  if (sess && sess.kind !== 'rush' && !sess.done) {
-    left.append(h('button', { class: 'btn block big', style: { marginBottom: '12px' }, onClick: () => app.resume() },
-      (() => { const mm = readMeta(); return mm && mm.sessionId === sess.id && mm.openEnded ? `Resume session (${sess.index} done)` : `Resume session (${Math.min(sess.index + 1, sess.total)} of ${sess.total})`; })()));
+  // ---- the board: the session at hand, or today's warm-up
+  let handle = null;
+  const libsOk = app.libs.status === 'ok' || !app.needsLibs(game);
+  const at = libsOk ? atHand(app, game, gs, now) : { mode: 'none' };
+  if (at.mode !== 'none') {
+    left.append(h('div', { class: 'home-head' }, h('h1', null, at.heading), h('p', { class: 'sub' }, at.sub)));
+    const boardHost = h('div', { class: 'warmboard', 'data-drill': at.drill.id });
+    const slot = h('div', { class: 'warm-slot' });
+    left.append(boardHost, slot);
+    if (at.mode === 'static') {
+      if (game.renderMini) {
+        const btn = h('button', { class: 'warm-static', 'aria-label': at.heading + ' Open it', onClick: () => at.start() });
+        boardHost.append(btn);
+        try { handle = game.renderMini(at.drill, btn, app.ctx('lesson')); } catch (e) { btn.remove(); }
+      }
+    } else {
+      try {
+        app.holdRefresh = true; // a background redraw would reset the board mid-attempt or wipe the result line
+        // after the answer the session at hand exists (the warm-up starts it), so the pill becomes Resume
+        handle = playInPlace(app, game, at, boardHost, out => { clear(slot); slot.append(resultLine(app, game, at, out)); drawPill(); });
+      } catch (e) { console.error(e); boardHost.remove(); }
+    }
   }
 
-  let ap = null;
-  try { const a = gs.activePlacement; if (a && !a.cleared && !app.placementDone(game)) ap = core.resumeSession({ game, store, kind: 'placement' }); } catch (e) { ap = null; }
-  if (ap && !ap.done) {
-    left.append(h('button', { class: 'btn block big', style: { marginBottom: '12px' }, onClick: () => app.resume('placement') },
-      `Resume placement (${Math.min(ap.index + 1, ap.total)} of ${ap.total})`));
+  // ---- the primary pill: resume what is paused, otherwise start a session
+  const startBtn = cls => h('button', { class: cls, onClick: () => app.startQuick() }, ...(cls.includes('primary') ? ['Start session', h('span', { class: 'sub' }, startSubtitle(app, game, gs, now))] : [h('span', null, 'Start session'), h('span', { class: 'fact' }, startSubtitle(app, game, gs, now))]));
+  const pillSlot = h('div', { class: 'pill-slot' });
+  const startRowSlot = h('div', { class: 'start-row', hidden: true });
+  function drawPill() {
+    // read the saved state without resuming it: resumeSession() ends a finished session as a side effect
+    const open = a => (a && !a.cleared && a.game === game.id && Array.isArray(a.queue) && a.pos < a.queue.length ? { index: a.pos, total: a.queue.length, id: a.id } : null);
+    const g = store.gameState(game.id);
+    const sess = open(g.activeSession);
+    const ap = app.placementDone(game) ? null : open(g.activePlacement);
+    let pill;
+    if (ap) pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume('placement') }, `Resume placement (${Math.min(ap.index + 1, ap.total)} of ${ap.total})`);
+    else if (sess) {
+      const mm = readMeta();
+      pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume() },
+        mm && mm.sessionId === sess.id && mm.openEnded ? `Resume session (${sess.index} done)` : `Resume session (${Math.min(sess.index + 1, sess.total)} of ${sess.total})`);
+    } else pill = startBtn('btn primary big stack block primary-pill');
+    pillSlot.replaceChildren(pill);
+    // with something to resume, Start session moves into the rows card
+    startRowSlot.replaceChildren(...(ap || sess ? [startBtn('row')] : []));
+    startRowSlot.hidden = !(ap || sess);
   }
+  right.append(pillSlot);
 
-  // warm-up
-  let miniHandle = null;
-    const w = app.libs.status === 'ok' || !app.needsLibs(game) ? warmup(app, game, gs) : null;
-  if (w && game.renderMini) {
-    const mini = h('div', { class: 'mini' });
-    const card = h('button', { class: 'card warm', 'data-drill': w.drill.id, onClick: () => w.start() },
-      mini,
-      h('div', null, h('div', { class: 'eyebrow' }, w.label), h('div', { class: 't' }, w.title || humanize((w.drill.tags || [])[0] || w.drill.type)), h('small', { class: 'muted' }, w.line), h('small', { class: 'muted' }, w.n ? `${plural(w.n, 'item')} · tap to start` : '')));
-    left.append(card);
-    try { miniHandle = game.renderMini(w.drill, mini, app.ctx('lesson')); } catch (e) { mini.remove(); }
+  // ---- the other ways to train
+  const row = (label, fact, onClick, cls = '') => h('button', { class: 'row' + cls, onClick }, h('span', null, label), h('span', { class: 'fact' }, fact));
+  const rows = h('nav', { class: 'card rows', 'aria-label': 'More ways to train' });
+  rows.append(startRowSlot);
+  rows.append(row('Rush', `Record ${(gs.rush && gs.rush.high) || 0}`, () => app.startRush()));
+  const cur = currentModule(app, game, gs);
+  if (cur) {
+    let pct = 0; try { pct = Math.round(core.moduleMastery(game, gs, cur.id).pct || 0); } catch (e) { /* */ }
+    rows.append(row('Learning session', `${moduleShort(cur)}, ${pct}% mastered`, () => app.go('train')));
+  } else rows.append(row('Learning session', '', () => app.go('train')));
+  if ((game.tools || []).length || game.id === 'chess') rows.append(row('Review a game', 'Paste a PGN', () => app.go('review')));
+  const own = app.ownModule(game);
+  if (own) {
+    let list = []; try { list = core.liveUserDrills(gs).filter(d => d.moduleId === own.id); } catch (e) { list = []; }
+    if (list.length) {
+      const due = list.filter(d => core.isDue((gs.items || {})[d.id], now)).length;
+      rows.append(row(moduleShort(own), `${plural(list.length, 'drill')}${due ? `, ${due} due` : ''}`, () => app.go('own')));
+    }
   }
+  rows.append(row('Progress', streak > 0 ? `Day ${streak} of your streak` : 'Start a streak today', () => app.go('progress')));
+  right.append(rows);
+  drawPill();
 
-  // actions
-  const quickN = app.quickLength();
-  const withHelp = (btn, id) => (game.id === 'chess' ? h('div', { class: 'withhelp' }, btn, app.tutorial.button(id)) : btn);
-  const actions = h('div', { class: 'actions' },
-    withHelp(h('button', { class: 'btn primary big stack block', onClick: () => app.startQuick() },
-      'Start session', h('span', { class: 'sub' }, (game.id === 'chess' && !app.placementDone(game)) ? 'Placement · 15 puzzles · about 8 minutes' : `${quickN} puzzles · about ${Math.max(1, Math.round(quickN * 0.6))} minutes`)), 'quick'),
-    h('div', { class: 'two' },
-      withHelp(h('button', { class: 'btn', onClick: () => app.startRush() }, 'Rush'), 'rush'),
-      withHelp(h('button', { class: 'btn', onClick: () => app.go('review') }, 'Review a game'), 'review')),
-    h('div', { class: 'two' },
-      h('button', { class: 'btn', onClick: () => app.go('train') }, 'Learning session'),
-      h('button', { class: 'btn', onClick: () => app.go('progress') }, 'Progress')));
-  left.append(actions);
-
-  // module map
-  right.append(h('div', { class: 'eyebrow' }, 'Module map'));
-  const map = h('div', { class: 'card modmap' });
-  for (const m of game.modules) {
-    if (m.standalone) { map.append(ownModRow(app, game, m, gs, now)); continue; }
-    const s = modStatusText(app, game, m, gs);
-    map.append(h('button', { class: 'mod' + (s.st === 'locked' ? ' locked' : ''), onClick: () => app.go('lesson', { moduleId: m.id, from: 'home' }), 'aria-label': `${m.title}. ${s.text}. Open lesson card` },
-      h('div', { class: 'row' }, h('span', { class: 'name' }, s.st === 'locked' ? [h('span', { html: icon.lock }), ' '] : '', m.title), h('span', { class: 'st' }, s.text)),
-      s.st === 'locked' ? null : h('div', { class: 'bar' }, h('i', { style: { width: (s.pct || 0) + '%' } }))));
-  }
-  right.append(map);
-  right.append(h('p', { class: 'muted', style: { fontSize: '13px' } }, 'Tap a module to read its lesson card.' + (app.ownModule(game) ? ' “From your games” lists the drills you made from your own games.' : '')));
-  return () => { try { miniHandle && miniHandle.destroy && miniHandle.destroy(); } catch (e) { /* */ } };
+  app.tutorial.with('home', () => {});
+  return () => { try { handle && handle.destroy && handle.destroy(); } catch (e) { /* */ } };
 }

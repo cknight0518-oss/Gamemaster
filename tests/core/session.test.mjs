@@ -289,3 +289,42 @@ test('registerGame validates', () => {
   assert.throws(() => registerGame({ id: 'x', modules: [], drills: [{ id: 'a' }, { id: 'a' }] }), /duplicate/);
   assert.equal(SCHED.requeueMin, 3);
 });
+
+test('record keeps detail.sheet on the result and in activeSession', () => {
+  const game = makeGame({ perModule: 30 });
+  const { store, clock } = makeStore();
+  const gs = store.gameState('chess');
+  gs.settings.puzzleBand = { min: 0, max: 5000 };
+  const queue = buildQueue({ game, gameState: gs, now: clock.t, length: 5, seed: 3 });
+  const s = createSession({ game, store, kind: 'quick', queue, now: clock.t });
+  s.record({ correct: false, timeMs: 4000, detail: { sheet: { your: 'Nf6+', book: 'Ne7+' }, movesPlayed: ['a1a2'] } });
+  assert.deepEqual(s.results[0].sheet, { your: 'Nf6+', book: 'Ne7+' });
+  assert.deepEqual(store.gameState('chess').activeSession.results[0].sheet, { your: 'Nf6+', book: 'Ne7+' });
+  assert.equal('movesPlayed' in s.results[0], false, 'only the sheet is kept, not the whole detail');
+});
+
+test('record without a sheet stores none', () => {
+  const game = makeGame({ perModule: 30 });
+  const { store, clock } = makeStore();
+  const gs = store.gameState('chess');
+  gs.settings.puzzleBand = { min: 0, max: 5000 };
+  const queue = buildQueue({ game, gameState: gs, now: clock.t, length: 5, seed: 4 });
+  const s = createSession({ game, store, kind: 'quick', queue, now: clock.t });
+  s.record({ correct: true, timeMs: 2000, detail: { movesPlayed: [] } });
+  s.next();
+  s.record({ correct: true, timeMs: 2000 });
+  assert.equal('sheet' in s.results[0], false);
+  assert.equal('sheet' in s.results[1], false);
+});
+
+test('planned stays the first-attempt count when a miss is re-queued', () => {
+  const game = makeGame({ perModule: 30 });
+  const { store, clock } = makeStore();
+  const gs = store.gameState('chess');
+  gs.settings.puzzleBand = { min: 0, max: 5000 };
+  const queue = buildQueue({ game, gameState: gs, now: clock.t, length: 6, seed: 5 });
+  const s = createSession({ game, store, kind: 'quick', queue, now: clock.t });
+  s.record({ correct: false, timeMs: 1000 });
+  assert.equal(s.total, queue.length + 1);
+  assert.equal(s.planned, queue.length);
+});

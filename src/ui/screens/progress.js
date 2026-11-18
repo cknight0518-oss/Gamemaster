@@ -1,10 +1,28 @@
+// Progress (Park table): the module map first (moved here from Home), one line of facts, then accuracy by tag,
+// most missed and recent sessions, each on its own card. No stat tiles.
 import { h, humanize, pct01, dateLabel, plural } from '../util.js';
-import { modStatusText } from './home.js';
+import { icon } from '../icons.js';
+import { modStatusText, ownModRow } from './home.js';
+
+/** The module map: each module's status and bar; tapping one opens its lesson card. */
+function moduleMap(app, game, gs, now) {
+  const map = h('div', { class: 'card modmap' });
+  for (const m of game.modules) {
+    if (m.standalone) { map.append(ownModRow(app, game, m, gs, now)); continue; }
+    const s = modStatusText(app, game, m, gs);
+    const best = (gs.bests || {})[m.id];
+    map.append(h('button', { class: 'mod' + (s.st === 'locked' ? ' locked' : ''), onClick: () => app.go('lesson', { moduleId: m.id, from: 'progress' }), 'aria-label': `${m.title}. ${s.text}. Open lesson card` },
+      h('div', { class: 'row' }, h('span', { class: 'name' }, s.st === 'locked' ? [h('span', { html: icon.lock }), ' '] : '', m.title), h('span', { class: 'st' }, s.text)),
+      s.st === 'locked' ? null : h('div', { class: 'bar' }, h('i', { style: { width: (s.pct || 0) + '%' } })),
+      best ? h('small', { class: 'best' }, `Best streak ${best}`) : null));
+  }
+  return map;
+}
 
 export function progressScreen(app, params, host) {
   const { store, core } = app;
   const game = app.game();
-  const wrap = h('div', { class: 'settings stack-gap' });
+  const wrap = h('div', { class: 'settings progress stack-gap' });
   host.appendChild(wrap);
   wrap.append(app.backBar('Progress'));
   if (!game) return;
@@ -15,21 +33,10 @@ export function progressScreen(app, params, host) {
 
   let streak = 0; try { streak = core.dayStreak(prof.sessions || [], now); } catch (e) { /* */ }
   const high = (gs.rush && gs.rush.high) || 0;
-  wrap.append(h('div', { class: 'stats', style: { gridTemplateColumns: 'repeat(3,1fr)' } },
-    h('div', { class: 'card stat' }, h('b', null, streak), h('span', null, 'Day streak')),
-    h('div', { class: 'card stat' }, h('b', null, high), h('span', null, 'Rush high score')),
-    h('div', { class: 'card stat' }, h('b', null, attempts.length), h('span', null, 'Attempts logged'))));
+  wrap.append(h('p', { class: 'facts' }, `${streak}-day streak · rush record ${high} · ${plural(attempts.length, 'attempt')} logged`));
 
-  const mods = h('div', { class: 'card' }, h('h3', { style: { marginBottom: '6px' } }, 'Mastery by module'));
-  for (const m of game.modules) {
-    if (m.standalone) continue; // drills from the user's own games: listed on their own screen, no mastery
-    const s = modStatusText(app, game, m, gs); const best = (gs.bests || {})[m.id];
-    mods.append(h('div', { style: { padding: '8px 0' } },
-      h('div', { class: 'row', style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('span', null, m.title), h('span', { class: 'muted' }, s.text)),
-      h('div', { class: 'bar' }, h('i', { style: { width: (s.pct || 0) + '%' } })),
-      best ? h('small', { class: 'muted' }, `Best streak ${best}`) : null));
-  }
-  wrap.append(mods);
+  wrap.append(moduleMap(app, game, gs, now));
+  wrap.append(h('p', { class: 'muted maphint' }, 'Tap a module to read its lesson card.' + (app.ownModule(game) ? ' “From your games” lists the drills you made from your own games.' : '')));
 
   let tags = {}; try { tags = core.tagAccuracy(attempts) || {}; } catch (e) { /* */ }
   const rows = Object.entries(tags).sort((a, b) => a[1].acc - b[1].acc);

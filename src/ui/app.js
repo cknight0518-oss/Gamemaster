@@ -32,6 +32,8 @@ export function createApp({ root, store, hooks = {} }) {
   };
   const nav = h('nav', { class: 'topnav', 'aria-label': 'Main' });
   const main = h('main', { class: 'screen', id: 'screen' });
+  // the blurred park behind every screen: one fixed layer, drawn once
+  if (!document.querySelector('.bokeh-layer')) document.body.prepend(h('div', { class: 'bokeh-layer', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')));
   root.append(nav, main);
   const mqDesktop = window.matchMedia('(min-width:900px)');
   app.isDesktop = () => mqDesktop.matches;
@@ -76,7 +78,7 @@ export function createApp({ root, store, hooks = {} }) {
   app.ctx = (mode, onStatus) => {
     const p = app.prefs();
     return {
-      theme: app.theme(), fastMode: !!p.fastMode, calm: !!p.calm, subtleTexture: !!p.subtleTexture, pieceSet: p.pieceSet || 'staunty',
+      theme: app.theme(), fastMode: !!p.fastMode, calm: !!p.calm, pieceSet: p.pieceSet || 'staunty',
       feedbackInRenderer: mode === 'lesson',
       sound: k => play(k), vibrate: ms => vibrate(ms), mode, onStatus: onStatus || (() => {}),
     };
@@ -159,7 +161,7 @@ export function createApp({ root, store, hooks = {} }) {
   };
   app.go = (name, params = {}) => {
     if (app.cleanup) { try { app.cleanup(); } catch (e) { /* ignore */ } app.cleanup = null; }
-    app.screen = name; app.params = params;
+    app.screen = name; app.params = params; app.holdRefresh = false;
     clear(main);
     drawNav();
     try { app.cleanup = SCREENS[name](app, params, main) || null; }
@@ -172,7 +174,9 @@ export function createApp({ root, store, hooks = {} }) {
       tutorial.withTutorial(app, 'review', () => {});
     }
   };
-  app.refresh = () => { if (app.screen && LIVE_SCREENS.has(app.screen)) app.go(app.screen, app.params); else drawNav(); };
+  // A screen can hold off background redraws while the user is mid-task on it (Home's in-place board); go() clears it.
+  app.holdRefresh = false;
+  app.refresh = () => { if (app.screen && LIVE_SCREENS.has(app.screen) && !app.holdRefresh) app.go(app.screen, app.params); else drawNav(); };
   app.refreshAlways = () => app.go(app.screen || 'home', app.params);
   app.backBar = (title, to = 'home') => h('div', { class: 'homebar', style: { justifyContent: 'flex-start', gap: '10px' } },
     h('button', { class: 'iconbtn', 'aria-label': 'Back', onClick: () => app.go(to) }, h('span', { html: icon.back })),

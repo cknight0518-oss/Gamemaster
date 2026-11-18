@@ -73,8 +73,10 @@ def main():
         page.wait_for_timeout(1200)
         check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board svg')).touchAction") == 'none', 'touch-action none on the board svg')
         check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board-wrap')).touchAction") == 'none', 'touch-action none on the wrapper')
-        check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board svg')).backgroundImage.startsWith('url(')"), 'wood texture set as board background')
-        check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board svg rect.square')).fill") in ('rgba(0, 0, 0, 0)', 'transparent'), 'square fills transparent')
+        check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board svg')).backgroundImage") == 'none', 'board svg has no background image (flat park board)')
+        check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board svg rect.square.white')).fill") == 'rgb(238, 235, 228)', 'light squares painted #EEEBE4')
+        check(page.evaluate("() => getComputedStyle(document.querySelector('.gm-board svg rect.square.black')).fill") == 'rgb(86, 100, 92)', 'dark squares painted #56645C')
+        check('lift' in page.evaluate("() => document.querySelector('.gm-board-wrap').className"), 'board frame casts a ground shadow (lift)')
         page.screenshot(path=os.path.join(SHOTS, 'puzzle_start.png'))
         st = page.evaluate("() => window.STATUS")
         check(len(st) >= 1 and st[-1][0].endswith('to move'), 'status line: ' + str(st[-1:]))
@@ -131,9 +133,24 @@ def main():
         check(r and r[0]['detail']['failedAt'] == 1, 'failedAt == 1')
         check(page.evaluate("() => window.VIB") == [60], 'vibrate(60) on wrong move')
         check('bad' in page.evaluate("() => window.SOUNDS"), 'bad sound')
+        check(page.evaluate("() => document.querySelectorAll('.marker.gm-m-miss').length") == 2, 'wrong move leaves miss markers on its two squares')
+        check(page.evaluate("() => document.querySelectorAll('.marker.gm-m-book').length") >= 1, 'wrong move outlines the book move square')
+        sh = r[0]['detail'].get('sheet') if r else None
+        exp_san = page.evaluate("""([id]) => { const G = window.GM; const d = G.game.getDrill(id); const g = new G.Chess(d.payload.fen); const u=d.payload.moves[0]; g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}); const e=d.payload.moves[1]; return g.move({from:e.slice(0,2),to:e.slice(2,4),promotion:e[4]}).san; }""", [pid])
+        played_san = page.evaluate("""([id, f, t]) => { const G = window.GM; const d = G.game.getDrill(id); const g = new G.Chess(d.payload.fen); const u=d.payload.moves[0]; g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}); return g.move({from:f,to:t}).san; }""", [pid, wrong[0], wrong[1]])
+        check(sh == {'your': played_san, 'book': exp_san}, 'puzzle result has sheet with your and book SAN: ' + str(sh) + ' want ' + str((played_san, exp_san)))
+        fb = json.dumps(r[0]['detail']['feedback'], ensure_ascii=False) if r else ''
+        check(('♘' in fb or '♗' in fb or '♖' in fb or '♕' in fb or '♔' in fb) or not any(c in exp_san + played_san for c in 'KQRBN'), 'feedback moves in figurines: ' + fb[:160])
         page.wait_for_timeout(5000)
         final = page.evaluate("""([id]) => { const G = window.GM; const d = G.game.getDrill(id); const g = new G.Chess(d.payload.fen); d.payload.moves.forEach(u => g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})); return g.fen().split(' ')[0]; }""", [pid])
         check(len(res(page)) == 1, 'onResult still exactly once after the demonstration')
+        fen_end = fen_of_board(page)
+        check(page.evaluate("() => window.HANDLE.canReplay()") is True, 'canReplay() after a miss')
+        check(page.evaluate("() => window.HANDLE.replay()") is True, 'replay() replays the demo after a miss')
+        page.wait_for_timeout(300)
+        moved = fen_of_board(page) != fen_end
+        page.wait_for_timeout(4000)
+        check(moved and fen_of_board(page) == fen_end, 'replay goes back to the start and plays the line out again')
         pieces = page.evaluate("() => { const g=new Map(); document.querySelectorAll('.gm-board g.pieces g[data-piece]').forEach(e=>g.set(e.getAttribute('data-square'), e.getAttribute('data-piece'))); return [...g.entries()] }")
         # compare piece placement with the final fen
         def fen_to_map(f):
