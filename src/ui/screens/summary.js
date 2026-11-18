@@ -76,16 +76,18 @@ export function summaryScreen(app, params, host) {
 
   // comparison with last time
   const last = S.lastSession;
+  // older saves may hold accuracy as a percentage (see progress.js)
+  const lastAcc = last ? ((last.accuracy || 0) > 1 ? last.accuracy / 100 : (last.accuracy || 0)) : 0;
   let vs;
   if (!last) vs = 'Your first session of this kind.';
   else if (last.served === served) {
-    const d = correct - Math.round((last.accuracy || 0) * last.served);
+    const d = correct - Math.round(lastAcc * last.served);
     vs = d === 0 ? 'The same as last time.' : `${cap(numberWord(Math.abs(d)))} ${d > 0 ? 'better' : 'fewer'} than last time.`;
   } else {
-    const d = Math.round(acc * 100) - Math.round((last.accuracy || 0) * 100);
+    const d = Math.round(acc * 100) - Math.round(lastAcc * 100);
     vs = d === 0 ? 'The same accuracy as last time.' : `Accuracy ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} points from last time.`;
   }
-  const runLine = [bestStreak >= 2 ? `Best run: ${numberWord(bestStreak)} in a row.` : '', Object.keys(S.newBests || {}).length ? 'A new best for this module.' : '',
+  const runLine = [bestStreak >= 2 ? `Best run: ${numberWord(bestStreak)} in a row.` : '', Object.keys(S.newBests || {}).length && bestStreak >= app.core.SCHED.newBestMinStreak ? 'A new best for this module.' : '',
     S.avgTimeMs ? `Average time ${fmtSeconds(S.avgTimeMs)} per item.` : ''].filter(Boolean).join(' ');
 
   // coming back: each missed theme and the day it returns

@@ -1225,6 +1225,7 @@ def run_park(browser, vp, scheme):
     page.evaluate("window.__gm.app.go('home')")
     page.wait_for_selector('.home')
     # summary: the clipboard scoresheet and the summary card (scripted answers, with and without scoresheet data)
+    page.evaluate("window.__gm.store.update(()=>{window.__gm.store.profile().sessions.push({id:'legacy',at:Date.now()-86400000,game:'chess',kind:'quick',served:3,correct:2,accuracy:66.67,bestStreak:2,durationMs:9000,missedTags:{}})})")
     page.evaluate(SHEET_HOLD)
     page.evaluate("window.__gm.app.go('session',{kind:'quick',moduleId:'m1',length:3})"); page.wait_for_selector('.sess')
     for ok in (False, True, True, True):
@@ -1237,6 +1238,9 @@ def run_park(browser, vp, scheme):
     check(P + 'quick summary: scoresheet rows match answers', len(sh) == 4 and len(misses) == 1 and misses[0]['struck'] and misses[0]['cells'][2] == '♘f6+' and misses[0]['cells'][3] == '♘e7+' and 'again' in sh[-1]['cells'][1], str(sh)[:300])
     h1 = page.locator('.sumcard h1').inner_text()
     check(P + 'summary headline in words', h1 == 'Two of three.', h1)
+    vs = page.locator('.sumcard .vs').inner_text()
+    check(P + 'comparison with a legacy percent-accuracy session reads sensibly', vs.startswith('The same as last time.'), vs)
+    check(P + 'no new-best claim for a streak under the threshold', 'new best' not in vs.lower(), vs)
     fields = page.locator('.scoresheet .fields').inner_text()
     check(P + 'scoresheet fields: event, date, round, result 2–1', 'Quick session' in fields and 'Round' in fields and '2–1' in fields, fields.replace('\n', ' | '))
     check(P + 'Coming back lists the missed theme', page.locator('.sumcard .coming li').count() >= 1, page.locator('.sumcard').inner_text()[:160])
@@ -1261,6 +1265,23 @@ def run_park(browser, vp, scheme):
     page.wait_for_selector('.summary .scoresheet')
     check(P + 'no sideways scroll at 390px with 20 rows', no_sideways(page) and page.locator('.scoresheet tr.sheet-row').count() == 20, str(page.locator('.scoresheet tr.sheet-row').count()))
     page.set_viewport_size(VIEWPORTS[vp]['viewport'])
+    page.evaluate(RESTORE)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # warm-up answered on Home: the pill switches to Resume; the last item leads to the summary
+    page.evaluate(HOLD)
+    due = """(n)=>{const a=window.__gm.app,g=a.game(),st=window.__gm.store,gs=st.gameState('chess');
+      st.update(()=>{gs.activeSession=null;gs.items={};g.drills.filter(d=>d.moduleId==='m1'&&g.eligible(d,gs.settings)&&(d.type==='tactic'||d.type==='mate')).slice(0,n)
+        .forEach((d,i)=>{gs.items[d.id]={interval:1,ease:2.5,due:Date.now()-60000*(i+1),seen:1}})}); a.go('home')}"""
+    page.evaluate(due, 2); page.wait_for_selector('.warmboard')
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.warm-result')
+    pill = page.locator('.primary-pill').inner_text()
+    check(P + 'after a warm-up answer the pill resumes that session', pill.startswith('Resume session (2 of 2)'), pill)
+    page.evaluate(due, 1); page.wait_for_selector('.warmboard')
+    n0 = page.evaluate("window.__gm.store.profile().sessions.length")
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.warm-result')
+    page.locator('.warm-result [data-keep]').click(); page.wait_for_selector('.summary', timeout=8000)
+    check(P + 'answering the last warm-up item on Home leads to the summary', page.locator('.summary .sumcard').count() == 1)
+    check(P + 'that session is logged once', page.evaluate("window.__gm.store.profile().sessions.length") == n0 + 1)
     page.evaluate(RESTORE)
     page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     # rush: the digital chess clock

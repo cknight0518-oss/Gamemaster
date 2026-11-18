@@ -124,6 +124,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rows .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 16px;border:0;background:none;
   color:var(--ink);font:600 17px var(--display);text-align:left;border-radius:0}
 .rows .row+.row{border-top:1px solid var(--line)}
+.rows .start-row:not([hidden]){display:contents}
+.rows .start-row[hidden]{display:none}
+.rows .start-row:not([hidden])+.row{border-top:1px solid var(--line)}
 .rows .row:first-child{border-radius:var(--r) var(--r) 0 0}
 .rows .row:last-child{border-radius:0 0 var(--r) var(--r)}
 .rows .row:hover{color:var(--link)}

@@ -96,31 +96,40 @@ export function homeScreen(app, params, host) {
     } else {
       try {
         app.holdRefresh = true; // a background redraw would reset the board mid-attempt or wipe the result line
-        handle = playInPlace(app, game, at, boardHost, out => { clear(slot); slot.append(resultLine(app, game, at, out)); });
+        // after the answer the session at hand exists (the warm-up starts it), so the pill becomes Resume
+        handle = playInPlace(app, game, at, boardHost, out => { clear(slot); slot.append(resultLine(app, game, at, out)); drawPill(); });
       } catch (e) { console.error(e); boardHost.remove(); }
     }
   }
 
   // ---- the primary pill: resume what is paused, otherwise start a session
-  let sess = null, ap = null;
-  try { const a = gs.activeSession; if (a && !a.cleared) sess = core.resumeSession({ game, store }); } catch (e) { sess = null; }
-  if (sess && (sess.kind === 'rush' || sess.done)) sess = null;
-  try { const a = gs.activePlacement; if (a && !a.cleared && !app.placementDone(game)) ap = core.resumeSession({ game, store, kind: 'placement' }); } catch (e) { ap = null; }
-  if (ap && ap.done) ap = null;
   const startBtn = cls => h('button', { class: cls, onClick: () => app.startQuick() }, ...(cls.includes('primary') ? ['Start session', h('span', { class: 'sub' }, startSubtitle(app, game, gs, now))] : [h('span', null, 'Start session'), h('span', { class: 'fact' }, startSubtitle(app, game, gs, now))]));
-  let pill;
-  if (ap) pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume('placement') }, `Resume placement (${Math.min(ap.index + 1, ap.total)} of ${ap.total})`);
-  else if (sess) {
-    const mm = readMeta();
-    pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume() },
-      mm && mm.sessionId === sess.id && mm.openEnded ? `Resume session (${sess.index} done)` : `Resume session (${Math.min(sess.index + 1, sess.total)} of ${sess.total})`);
-  } else pill = startBtn('btn primary big stack block primary-pill');
-  right.append(pill);
+  const pillSlot = h('div', { class: 'pill-slot' });
+  const startRowSlot = h('div', { class: 'start-row', hidden: true });
+  function drawPill() {
+    // read the saved state without resuming it: resumeSession() ends a finished session as a side effect
+    const open = a => (a && !a.cleared && a.game === game.id && Array.isArray(a.queue) && a.pos < a.queue.length ? { index: a.pos, total: a.queue.length, id: a.id } : null);
+    const g = store.gameState(game.id);
+    const sess = open(g.activeSession);
+    const ap = app.placementDone(game) ? null : open(g.activePlacement);
+    let pill;
+    if (ap) pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume('placement') }, `Resume placement (${Math.min(ap.index + 1, ap.total)} of ${ap.total})`);
+    else if (sess) {
+      const mm = readMeta();
+      pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume() },
+        mm && mm.sessionId === sess.id && mm.openEnded ? `Resume session (${sess.index} done)` : `Resume session (${Math.min(sess.index + 1, sess.total)} of ${sess.total})`);
+    } else pill = startBtn('btn primary big stack block primary-pill');
+    pillSlot.replaceChildren(pill);
+    // with something to resume, Start session moves into the rows card
+    startRowSlot.replaceChildren(...(ap || sess ? [startBtn('row')] : []));
+    startRowSlot.hidden = !(ap || sess);
+  }
+  right.append(pillSlot);
 
   // ---- the other ways to train
   const row = (label, fact, onClick, cls = '') => h('button', { class: 'row' + cls, onClick }, h('span', null, label), h('span', { class: 'fact' }, fact));
   const rows = h('nav', { class: 'card rows', 'aria-label': 'More ways to train' });
-  if (ap || sess) rows.append(startBtn('row'));
+  rows.append(startRowSlot);
   rows.append(row('Rush', `Record ${(gs.rush && gs.rush.high) || 0}`, () => app.startRush()));
   const cur = currentModule(app, game, gs);
   if (cur) {
@@ -138,6 +147,7 @@ export function homeScreen(app, params, host) {
   }
   rows.append(row('Progress', streak > 0 ? `Day ${streak} of your streak` : 'Start a streak today', () => app.go('progress')));
   right.append(rows);
+  drawPill();
 
   app.tutorial.with('home', () => {});
   return () => { try { handle && handle.destroy && handle.destroy(); } catch (e) { /* */ } };

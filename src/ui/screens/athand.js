@@ -130,5 +130,15 @@ export function resultLine(app, game, at, { res, session, r }) {
   }
   return h('div', { class: 'warm-result ' + (res.correct ? 'ok' : 'no'), role: 'status' },
     h('p', { class: 'fig' }, h('b', { class: 'mark', 'aria-hidden': 'true' }, res.correct ? '!' : '?'), ' ', text),
-    session ? h('button', { class: 'btn primary block', 'data-keep': '', onClick: () => app.resume() }, label) : null);
+    session ? h('button', { class: 'btn primary block', 'data-keep': '', onClick: () => (r && r.ended ? finishHere(app, game, session) : app.resume()) }, label) : null);
+}
+
+/** The session ended on Home's board: end it here and show its summary (resuming a finished session returns null). */
+function finishHere(app, game, session) {
+  const meta = readMeta();
+  let summaryRaw = null;
+  try { summaryRaw = session.end(); } catch (e) { console.error(e); }
+  writeMeta(null);
+  const own = meta && meta.sessionId === session.id ? meta : null;
+  app.go('summary', { session, summaryRaw, meta: own, kind: session.kind || 'quick', gameId: game.id, moduleId: session.moduleId || (own && own.moduleId) || null, tag: (own && own.tag) || null });
 }
