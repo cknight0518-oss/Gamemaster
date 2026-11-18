@@ -291,7 +291,7 @@ test('every opening row converts to a recognition drill with legal moves and san
     assert.ok(d.payload.familyChoices.includes(d.payload.family));
     assert.deepEqual(d.payload.typeChoices, ['gambit', 'system', 'classical', 'hypermodern', 'universal']);
     assert.ok(d.payload.typeChoices.includes(d.payload.playerType));
-    assert.deepEqual(d.tags, ['openingRecognition', d.payload.playerType]);
+    assert.deepEqual(d.tags, ['openingRecognition'], 'no player-type tag: the type is not graded');
     assert.ok(d.payload.aim);
   }
   // deterministic

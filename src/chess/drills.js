@@ -113,7 +113,8 @@ export function recognitionToDrill(row, rows) {
     id,
     moduleId: 'm4',
     type: 'openingRecognition',
-    tags: ['openingRecognition', row.playerType],
+    // no player-type tag: only the family is graded, so tag stats like "Gambit 40%" would measure family recall
+    tags: ['openingRecognition'],
     difficulty: null,
     payload: {
       moves: pgnToSan(row.pgn),

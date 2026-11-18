@@ -225,9 +225,21 @@ export function createApp({ root, store, hooks = {} }) {
   app.setLibs = (status, error) => { app.libs = { status, error: error || null }; if (app.screen && app.screen !== 'session') app.refreshAlways(); };
   // Drills the user made (saved in the record) are handed to each game whenever the record changes (edits, account
   // merges, profile switches). Games without setUserDrills ignore them.
+  // The record changes on every answer, so a cheap fingerprint (profile, entry count, sum of updatedAt) skips the
+  // hand-over when the user drills did not change: adds, deletions (tombstones get a new updatedAt), merges and caps
+  // all change it.
+  const udSig = new Map(); // game id -> last fingerprint
   const syncUserDrills = () => {
     const p = store.record.profiles[store.record.activeProfile];
-    for (const g of core.getGames()) { try { core.syncUserDrills(g, (p && p.games && p.games[g.id]) || {}); } catch (e) { console.error(e); } }
+    for (const g of core.getGames()) {
+      const gs = (p && p.games && p.games[g.id]) || {};
+      const m = gs.userDrills || {};
+      let n = 0, sum = 0;
+      for (const d of Object.values(m)) { n++; sum += (d && d.updatedAt) || 0; }
+      const sig = store.record.activeProfile + '|' + n + '|' + sum;
+      if (udSig.get(g.id) === sig) continue;
+      try { if (core.syncUserDrills(g, gs)) udSig.set(g.id, sig); } catch (e) { console.error(e); }
+    }
   };
   app.syncUserDrills = syncUserDrills;
   syncUserDrills();

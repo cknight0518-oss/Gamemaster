@@ -67,7 +67,7 @@ export function acceptedFromLines(lines, color, margin = MARGIN) {
     let ok;
     if (l === best) ok = true;
     else if (bv > 50000) ok = v > 50000;                         // best is a forced mate: any forced mate
-    else if (v > 50000) ok = true;                               // a mate the best line missed
+    // (lines come best first, so a non-best line cannot be a mate when the best line is not)
     else if (bv < -50000) ok = v >= bv;                          // lost anyway: as good as the best defence
     else ok = v > -50000 && (bv - v <= margin.cp || wcMover(bm) - wcMover(m) <= margin.wc);
     if (ok) { seen.add(u); out.push({ uci: u, score: l.score }); }
