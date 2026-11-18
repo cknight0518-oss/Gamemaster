@@ -5,6 +5,8 @@ import { lessonLinkLabel } from './motifutil.js';
 
 const PROMPTS = { tactic: 'Find the best move.', mate: 'Find the checkmate.', endgame: 'Play the best move.', openingRecognition: 'Watch the moves, then name the family and the player type.', openingIntent: 'Read the position, then choose the best answer.', repertoire: 'Play your line from memory.', ownGame: 'Find the best move.' };
 const META_KEY = 'gamemaster.ui.sessionMeta';
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const capWord = n => WORDS[n] || String(n);
 
 export function readMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { return null; } }
 function writeMeta(m) { try { m ? localStorage.setItem(META_KEY, JSON.stringify(m)) : localStorage.removeItem(META_KEY); } catch (e) { /* */ } }
@@ -104,12 +106,20 @@ export function sessionScreen(app, params, host) {
   // rush header
   let clockEl, pipsEl, scoreEl;
   if (kind === 'rush') {
-    clockEl = h('div', { class: 'clock' }, fmtDuration(RUSH_MS));
-    pipsEl = h('div', { class: 'pips', 'aria-label': 'Misses' }, Array.from({ length: RUSH_MISSES }, () => h('i')));
-    scoreEl = h('div', { class: 'score' }, 'Score 0');
-    title.prepend(h('div', { class: 'rushbar' }, clockEl, h('div', null, scoreEl, h('div', { class: 'muted', style: { fontSize: '13px' } }, 'Best ' + (meta.rushHigh || 0))), pipsEl));
+    // The digital chess clock (ParkRush): your face runs on the left, the record to beat sits dimmed on the right,
+    // and the mistakes are three lights on the case.
+    clockEl = h('span', { class: 'digits clock', role: 'timer', 'aria-label': 'Time left' }, fmtDuration(RUSH_MS));
+    pipsEl = h('span', { class: 'pips', 'aria-label': `0 of ${RUSH_MISSES} mistakes used` }, Array.from({ length: RUSH_MISSES }, () => h('i')));
+    scoreEl = h('span', { class: 'lcd-l score' }, 'You, 0 solved');
+    title.prepend(h('div', { class: 'rushclock lift' },
+      h('div', { class: 'lever-row', 'aria-hidden': 'true' }, h('span', { class: 'lever' })),
+      h('div', { class: 'case' },
+        h('div', { class: 'lcd you' }, scoreEl, clockEl),
+        h('div', { class: 'lcd rec' }, h('span', { class: 'lcd-l' }, 'Record to beat'), h('span', { class: 'digits' }, String(meta.rushHigh || 0))),
+        h('div', { class: 'case-foot' }, h('span', null, 'Gamemaster blitz'), h('span', { class: 'lights' }, h('span', { 'aria-hidden': 'true' }, 'Mistakes'), pipsEl)))));
+    side.prepend(h('p', { class: 'rush-rules' }, `Each solve starts the next puzzle at once. ${capWord(RUSH_MISSES)} mistakes or a flag at 0:00 ends the run.`));
   }
-  const sess = h('div', { class: 'sess' }, head, bar, title, board, side, actions);
+  const sess = h('div', { class: 'sess' + (kind === 'rush' ? ' rush' : '') }, head, bar, title, board, side, actions);
   host.appendChild(sess);
   drawSound();
 
@@ -224,8 +234,8 @@ export function sessionScreen(app, params, host) {
     fbIcon.textContent = res.correct ? '!' : '?';
     feedback.className = 'feedback card ' + (res.correct ? 'ok' : 'no'); feedback.hidden = false;
     if (kind === 'rush') {
-      if (res.correct) score++; else { misses++; [...pipsEl.children].forEach((p, i) => p.classList.toggle('on', i < misses)); }
-      scoreEl.textContent = 'Score ' + score;
+      if (res.correct) score++; else { misses++; [...pipsEl.children].forEach((p, i) => p.classList.toggle('on', i < misses)); pipsEl.setAttribute('aria-label', `${misses} of ${RUSH_MISSES} mistakes used`); }
+      scoreEl.textContent = `You, ${score} solved`;
       if (r.ended || misses >= RUSH_MISSES) { advTimer = setTimeout(finish, 1100); return; }
       advTimer = setTimeout(() => { handle && handle.skipDemo && handle.skipDemo(); core_next(); }, res.correct ? 450 : 1500);
       return;

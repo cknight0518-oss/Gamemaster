@@ -177,11 +177,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 kbd{font:600 12px var(--display);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surface)}
 .fatigue{background:var(--surface);box-shadow:var(--shadow-soft);border-radius:14px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
 .fatigue button{margin-left:auto}
-.rushbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.clock{font-family:var(--display);font-size:34px;font-variant-numeric:tabular-nums}
-.clock.low{color:var(--bad)}
-.pips{display:flex;gap:6px}.pips i{width:14px;height:14px;border-radius:99px;border:2px solid var(--bad);display:block}.pips i.on{background:var(--bad)}
-.score{font-weight:700;font-size:15px}
+/* rush: the digital chess clock (ParkRush / NightRush) */
+.rushclock{display:flex;flex-direction:column;margin-bottom:22px}
+.rushclock::after{bottom:-36px;height:22px}
+.rushclock .lever-row{display:flex;justify-content:center;align-items:flex-end;height:14px}
+.rushclock .lever{width:150px;height:10px;background:var(--lever);border-radius:6px 6px 0 0;transform:rotate(-3deg);transform-origin:right bottom}
+.rushclock .case{background:var(--clock);background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%);border-radius:18px;padding:12px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:var(--shadow-clock)}
+.rushclock .lcd{background:var(--lcd);background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.06));border-radius:6px;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.45);color:var(--lcdInk);padding:8px 12px;display:flex;flex-direction:column;min-width:0}
+.rushclock .lcd.you{box-shadow:inset 0 2px 5px rgba(0,0,0,.45),var(--lcdGlow)}
+:root:not([data-theme=dark]) .rushclock .lcd.you{box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.rushclock .lcd.rec{opacity:.82}
+.rushclock .lcd-l{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rushclock .digits{font-family:var(--display);font-stretch:62%;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;font-size:60px;line-height:.95}
+.rushclock .clock.low{color:#7A1A12}
+.rushclock .case-foot{grid-column:1 / span 2;display:flex;justify-content:space-between;align-items:center;padding:0 2px;
+  font-size:11px;font-weight:600;font-stretch:75%;color:var(--caseLabel);letter-spacing:.4px}
+.rushclock .lights{display:flex;align-items:center;gap:6px}
+.rushclock .pips{display:flex;gap:6px}
+.rushclock .pips i{display:block;width:10px;height:10px;border-radius:99px;background:var(--lampOff)}
+.rushclock .pips i.on{background:var(--lampOn);box-shadow:0 0 6px rgba(255,74,58,.8)}
+.rush-rules{margin:0;font-size:15px;line-height:1.4;color:var(--ink2)}
+.sess.rush .sess-bar{display:none}
+.sess.rush .crumb{font-size:22px;font-weight:800;font-stretch:125%;letter-spacing:-.4px}
+.sess.rush .sess-title h1{font-size:26px;letter-spacing:-.6px}
 
 /* overlays */
 .overlay{position:fixed;inset:0;background:rgba(14,20,16,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}

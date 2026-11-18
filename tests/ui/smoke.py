@@ -352,7 +352,7 @@ def run_rush_end(browser, vp, mode):
     if mode == 'misses':
         page.wait_for_selector('.summary', timeout=20000)
     else:
-        page.wait_for_function("document.querySelector('.score').textContent==='Score 3'", timeout=20000)
+        page.wait_for_function("document.querySelector('.score').textContent==='You, 3 solved'", timeout=20000)
         t0 = page.locator('.clock').inner_text()
         page.clock.fast_forward(182000)
         page.wait_for_selector('.summary', timeout=8000)
@@ -468,7 +468,7 @@ def run_fixes(browser, vp):
     ctx, page, errors = fresh_home(browser, vp, 'light')
     page.evaluate(FAKE, [True])
     page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
-    page.wait_for_function("document.querySelector('.score').textContent==='Score 2'", timeout=15000)
+    page.wait_for_function("document.querySelector('.score').textContent==='You, 2 solved'", timeout=15000)
     if vp == 'desktop': page.locator('.topnav button', has_text='Progress').click()
     else: page.get_by_role('button', name='Leave session').click(); page.get_by_role('button', name='End run').click()
     page.wait_for_timeout(600)
@@ -1178,6 +1178,16 @@ def run_park(browser, vp, scheme):
     segs = page.evaluate("[...document.querySelectorAll('.sess-bar .segs i')].map(i=>i.className)")
     check(P + 'progress segments: first is red after the miss', len(segs) == 10 and segs[0] == 'no' and segs[1] == '', str(segs))
     check(P + 'header reads Puzzle with the count', page.locator('.crumb').inner_text() == 'Puzzle' and page.locator('.count').inner_text().startswith('2 of'), page.locator('.sess-head').inner_text())
+    page.evaluate("window.__gm.app.go('home')")
+    page.wait_for_selector('.home')
+    # rush: the digital chess clock
+    page.evaluate("window.__gm.app.go('session',{kind:'rush'})"); page.wait_for_selector('.rushclock .clock', timeout=8000)
+    ck = page.evaluate("""()=>({faces:document.querySelectorAll('.rushclock .lcd').length,lights:document.querySelectorAll('.rushclock .pips i').length,
+      you:document.querySelector('.rushclock .lcd.you .score').textContent,rec:document.querySelector('.rushclock .lcd.rec').textContent,
+      lift:document.querySelector('.rushclock').classList.contains('lift'),rules:(document.querySelector('.rush-rules')||{}).textContent||''})""")
+    check(P + 'rush clock: two faces, record shown, three lights', ck['faces'] == 2 and ck['lights'] == 3 and ck['you'] == 'You, 0 solved' and 'Record to beat' in ck['rec'] and ck['lift'], str(ck))
+    check(P + 'rush rules line from constants', 'Three mistakes or a flag at 0:00 ends the run.' in ck['rules'], ck['rules'])
+    check(P + 'rush: no sideways scroll', no_sideways(page))
     page.evaluate("window.__gm.app.go('home')")
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
