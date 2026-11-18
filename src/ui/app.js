@@ -1,0 +1,217 @@
+// App shell: router, shared helpers, dialogs. Game-agnostic: talks to games only through the registry.
+import { h, clear, humanize } from './util.js';
+import { icon } from './icons.js';
+import { applyTheme } from './theme.js';
+import { sound, play, vibrate, installAudioUnlock } from './sound.js';
+import * as core from '../core/index.js';
+import { homeScreen } from './screens/home.js';
+import { trainScreen, placementIntroScreen } from './screens/train.js';
+import { sessionScreen } from './screens/session.js';
+import { summaryScreen } from './screens/summary.js';
+import { progressScreen } from './screens/progress.js';
+import { settingsScreen } from './screens/settings.js';
+import { lessonScreen } from './screens/lesson.js';
+import { reviewScreen } from './screens/review.js';
+import { motifScreen } from './screens/motif.js';
+import * as tutorial from './tutorial.js';
+
+const SCREENS = {
+  home: homeScreen, train: trainScreen, placement: placementIntroScreen, session: sessionScreen,
+  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen,
+};
+const NAV = [['home', 'Home'], ['train', 'Train'], ['rush', 'Rush'], ['review', 'Review a game'], ['progress', 'Progress'], ['settings', 'Settings']];
+const LIVE_SCREENS = new Set(['home', 'progress', 'train']); // safe to redraw on account merge
+
+export function createApp({ root, store, hooks = {} }) {
+  const app = {
+    store, core, hooks, root, h, humanize, icon,
+    libs: { status: 'loading', error: null },
+    gameId: null, screen: null, params: {}, session: null, cleanup: null,
+    showTest: () => { try { return localStorage.getItem('gamemaster.ui.showTest') === '1'; } catch (e) { return false; } },
+  };
+  const nav = h('nav', { class: 'topnav', 'aria-label': 'Main' });
+  const main = h('main', { class: 'screen', id: 'screen' });
+  root.append(nav, main);
+  const mqDesktop = window.matchMedia('(min-width:900px)');
+  app.isDesktop = () => mqDesktop.matches;
+
+  // ---- games ----
+  app.games = () => {
+    const g = core.getGames();
+    const arr = Array.isArray(g) ? g : Object.values(g || {});
+    return arr.filter(x => !x.isTest || app.showTest());
+  };
+  app.game = () => {
+    const list = app.games();
+    return list.find(g => g.id === app.gameId) || list[0] || null;
+  };
+  const dmaps = new Map();
+  app.drill = (game, id) => {
+    let m = dmaps.get(game.id);
+    if (!m || m.n !== game.drills.length) { m = { n: game.drills.length, map: new Map(game.drills.map(d => [d.id, d])) }; dmaps.set(game.id, m); }
+    return m.map.get(id);
+  };
+  app.module = (game, id) => game.modules.find(m => m.id === id);
+  app.needsLibs = game => typeof game.init === 'function';
+
+  // ---- prefs ----
+  app.prefs = () => store.profile().prefs || {};
+  app.setPref = (k, v) => {
+    store.update(r => { const p = store.profile(); p.prefs = p.prefs || {}; p.prefs[k] = v; p.prefs.updatedAt = Date.now(); });
+    app.applyPrefs();
+  };
+  app.setGameSetting = fn => {
+    const game = app.game();
+    store.update(() => { const gs = store.gameState(game.id); gs.settings = gs.settings || {}; fn(gs.settings, gs); gs.settings.updatedAt = Date.now(); });
+  };
+  app.theme = () => document.documentElement.dataset.theme || 'light';
+  app.applyPrefs = () => {
+    const p = app.prefs();
+    applyTheme(p);
+    sound.enabled = p.sound !== false && !p.calm;
+  };
+  app.ctx = (mode, onStatus) => {
+    const p = app.prefs();
+    return {
+      theme: app.theme(), fastMode: !!p.fastMode, calm: !!p.calm, subtleTexture: !!p.subtleTexture, pieceSet: p.pieceSet || 'staunty',
+      feedbackInRenderer: mode === 'lesson',
+      sound: k => play(k), vibrate: ms => vibrate(ms), mode, onStatus: onStatus || (() => {}),
+    };
+  };
+  mqDesktop.addEventListener && mqDesktop.addEventListener('change', () => { if (app.screen && app.screen !== 'session') app.refresh(); });
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (app.prefs().theme === 'system') { app.applyPrefs(); app.refresh(); } }); } catch (e) { /* ignore */ }
+
+  // ---- tutorials ----
+  app.tutorial = {
+    show: (id, opts) => tutorial.showTutorial(app, id, opts),
+    with: (id, fn) => tutorial.withTutorial(app, id, fn),
+    button: (id, cls) => tutorial.tutorialButton(app, id, cls),
+    enabled: () => tutorial.tutorialsEnabled(app),
+    setEnabled: on => tutorial.setTutorialsEnabled(app, on),
+  };
+
+  // ---- motif lessons (content/motif_lessons.json, optional) ----
+  app.motifData = game => (game && game.motifLessons) || null;
+  app.motifsFor = (game, moduleId) => { const d = app.motifData(game); return d ? d.motifs.filter(m => m.moduleId === moduleId) : []; };
+  app.motifById = (game, id) => { const d = app.motifData(game); return d ? d.motifs.find(m => m.id === id) || null : null; };
+  /** First motif lesson matching one of the drill's tags (in tag order), or null. */
+  app.motifForTags = (game, tags) => { for (const t of tags || []) { const m = app.motifById(game, t); if (m) return m; } return null; };
+  app.openMotif = (motifId, opts = {}) => { const game = app.game(); const m = game && app.motifById(game, motifId); if (m) app.go('motif', { moduleId: m.moduleId, motifId, ...opts }); };
+
+  // ---- small UI helpers ----
+  app.toast = (text, ms = 2600) => {
+    const t = h('div', { class: 'toast', role: 'status' }, text);
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+  app.dialog = (build, opts = {}) => {
+    const prevFocus = document.activeElement;
+    const box = h('div', { class: 'dialog' + (opts.wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true' });
+    const ov = h('div', { class: 'overlay' }, box);
+    const closers = [];
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true;
+      closers.forEach(fn => { try { fn(); } catch (e) { /* */ } });
+      ov.remove(); document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (e) { /* */ }
+    };
+    const onKey = e => { if (e.key === 'Escape' && !opts.modal) { e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    build(box, close, fn => closers.push(fn));
+    ov.addEventListener('pointerdown', e => { if (e.target === ov && !opts.modal) close(); });
+    document.body.appendChild(ov);
+    const f = box.querySelector('button,input,textarea'); if (f) f.focus();
+    return close;
+  };
+  app.libError = () => h('div', { class: 'errpanel', role: 'alert' },
+    h('b', null, 'Chess libraries did not load'),
+    "Couldn't load the chess libraries (chess.js / cm-chessboard) from cdn.jsdelivr.net. Check your connection and reload.",
+    h('div', { style: { marginTop: '10px' } }, h('button', { class: 'btn small', onClick: () => hooks.retryLibs && hooks.retryLibs() }, 'Try again')));
+  app.storageNotes = () => {
+    const out = [];
+    if (store.readOnly) out.push(h('div', { class: 'note warn', role: 'status' }, "This save is from a newer version; changes won't be saved here."));
+    if (store.localError) out.push(h('div', { class: 'note warn', role: 'status' }, "Couldn't save on this device. Changes may be lost when you close the page."));
+    return out;
+  };
+  app.requireLibs = game => {
+    if (!app.needsLibs(game)) return true;
+    if (app.libs.status === 'ok') return true;
+    if (app.libs.status === 'loading') app.toast('Still loading the chess libraries. One moment.');
+    else { app.toast("The chess libraries didn't load. See the message on Home."); }
+    return false;
+  };
+
+  // ---- navigation ----
+  function drawNav() {
+    clear(nav);
+    nav.append(h('span', { class: 'wordmark' }, 'Gamemaster'));
+    for (const [id, label] of NAV) {
+      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif')) ||
+        (id === 'rush' && app.screen === 'session' && app.params.kind === 'rush');
+      nav.append(h('button', { 'aria-current': cur ? 'page' : null, onClick: () => app.nav(id) }, label));
+    }
+  }
+  app.nav = id => {
+    if (id === 'rush') return app.startRush();
+    app.go(id);
+  };
+  app.go = (name, params = {}) => {
+    if (app.cleanup) { try { app.cleanup(); } catch (e) { /* ignore */ } app.cleanup = null; }
+    app.screen = name; app.params = params;
+    clear(main);
+    drawNav();
+    try { app.cleanup = SCREENS[name](app, params, main) || null; }
+    catch (e) { console.error(e); main.appendChild(h('div', { class: 'errpanel' }, h('b', null, 'Something went wrong drawing this screen'), String(e && e.message || e), h('div', { style: { marginTop: '10px' } }, h('button', { class: 'btn small', onClick: () => app.go('home') }, 'Home')))); }
+    window.scrollTo(0, 0);
+    main.focus && main.setAttribute('tabindex', '-1');
+    if (name === 'review') {
+      // Review is a separate screen; give it the "?" button and the first-time sheet from here.
+      if (!main.querySelector('[data-tutorial]')) main.prepend(h('div', { class: 'helprow' }, h('span', { class: 'muted' }, 'How this works'), app.tutorial.button('review')));
+      tutorial.withTutorial(app, 'review', () => {});
+    }
+  };
+  app.refresh = () => { if (app.screen && LIVE_SCREENS.has(app.screen)) app.go(app.screen, app.params); else drawNav(); };
+  app.refreshAlways = () => app.go(app.screen || 'home', app.params);
+  app.backBar = (title, to = 'home') => h('div', { class: 'homebar', style: { justifyContent: 'flex-start', gap: '10px' } },
+    h('button', { class: 'iconbtn', 'aria-label': 'Back', onClick: () => app.go(to) }, h('span', { html: icon.back })),
+    h('h2', null, title));
+
+  // ---- starting things ----
+  app.quickLength = () => {
+    const gs = store.gameState(app.game().id); const sl = (gs.settings && gs.settings.sessionLength) || {};
+    return sl.quickSet ? (sl.quick || 10) : (app.isDesktop() ? 20 : (sl.quick || 10));
+  };
+  app.learningLength = () => { const gs = store.gameState(app.game().id); return ((gs.settings || {}).sessionLength || {}).learning || 20; };
+  app.placementDone = game => { const gs = store.gameState(game.id); return !!(gs.placement && gs.placement.done); };
+  /**
+   * Quick session. opts: {tag, length, dueOnly, first}. `tag` practises one pattern (only drills with that tag);
+   * `dueOnly` serves due reviews only; `first` is a drill id to start with. See core buildQueue.
+   */
+  app.startQuick = (moduleId, opts = {}) => {
+    const game = app.game(); if (!game || !app.requireLibs(game)) return;
+    // placement first for open-ended sessions; a pattern practice or warm-up does what its button says (default band)
+    if (game.id === 'chess' && !app.placementDone(game) && !opts.tag && !opts.first && !opts.dueOnly) return app.go('placement');
+    const params = { kind: 'quick', moduleId: moduleId || null, length: opts.length || app.quickLength() };
+    if (opts.tag) params.tag = opts.tag;
+    if (opts.dueOnly) params.dueOnly = true;
+    if (opts.first) params.first = opts.first;
+    tutorial.withTutorial(app, 'quick', () => app.go('session', params));
+  };
+  app.startRush = () => {
+    const game = app.game(); if (!game || !app.requireLibs(game)) return;
+    if (game.id === 'chess' && !app.placementDone(game)) return app.go('placement');
+    tutorial.withTutorial(app, 'rush', () => app.go('session', { kind: 'rush' }));
+  };
+  app.startPlacement = () => { const game = app.game(); if (!game || !app.requireLibs(game)) return; tutorial.withTutorial(app, 'placement', () => app.go('session', { kind: 'placement' })); };
+  app.resume = kind => app.go('session', { resume: true, resumeKind: kind || null });
+
+  // ---- boot ----
+  app.start = () => {
+    installAudioUnlock();
+    app.applyPrefs();
+    app.gameId = (app.games()[0] || {}).id || null;
+    app.go('home');
+  };
+  app.setLibs = (status, error) => { app.libs = { status, error: error || null }; if (app.screen && app.screen !== 'session') app.refreshAlways(); };
+  store.onStatus && store.onStatus(() => { app.applyPrefs(); app.refresh(); });
+  return app;
+}

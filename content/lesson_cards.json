@@ -1,0 +1,89 @@
+[
+ {
+  "module": 1,
+  "title": "Tactics fundamentals: forks, pins, skewers, discovered attacks",
+  "body": "A tactic is a short forcing sequence that wins material or mates. Four patterns cover most of what you will meet at club level.\n\nA fork is one move that attacks two or more things at once, so the opponent can only deal with one. Knights are the classic forking piece because their attack pattern is hard to see, but queens, pawns and bishops fork too. The strongest forks include a check, since the opponent must answer the check and loses the other piece.\n\nA pin is an attack on a piece that cannot move without exposing something more valuable behind it. If the piece behind is the king, the pin is absolute and the pinned piece cannot legally move. Otherwise it is relative: moving is legal but costly. Pinned pieces are targets, and they cannot defend properly.\n\nA skewer is a pin in reverse. The more valuable piece is in front, it has to move, and you take what is behind it.\n\nA discovered attack happens when one piece moves out of the way and uncovers an attack by another. The piece that moves can make its own threat at the same time, which is why discovered checks win so much material.\n\nBefore every move, run the same short check: what are all the checks, captures and threats for both sides? Look for pieces that are undefended or only defended by a more valuable piece. When you find a candidate, calculate the opponent's best reply, not just the one you hope for.\n\nIn the example below, the first move is the opponent's. Then find the knight move that attacks both the king and a rook.",
+  "example": {
+   "fen": "3r4/4k3/2B3p1/4rp2/PPKb4/2N2R1P/8/8 b - - 2 38",
+   "solution": [
+    "e5e3",
+    "c3d5",
+    "e7d6",
+    "d5e3"
+   ],
+   "notation": "uci",
+   "caption": "Nd5+ is the fork. After Kd6, the knight takes the rook on e3.",
+   "source": "lichess puzzle AxbEx"
+  },
+  "sourcesUsed": [
+   "gamemaster_puzzles.json"
+  ],
+  "claimsToCheck": [],
+  "verified": "Puzzle line replayed with the move checker: 2.Nd5+ is check and the knight attacks e3. Black can also answer 2...Rxd5; the puzzle's main line is 2...Kd6. Pattern definitions are standard terms, not taken from a project source."
+ },
+ {
+  "module": 2,
+  "title": "Checkmate patterns: back rank, smothered mate, mating nets",
+  "body": "Checkmate patterns are tactics aimed at one target, the king. Learn them as shapes: if you recognise the shape, you find the move.\n\nThe back rank mate happens when a king is stuck on its first rank behind its own unmoved pawns and a rook or queen checks along that rank. The defender has no flight square because his own pawns take them away. To defend, make a luft (a pawn move that gives the king a square) or keep a rook on the back rank. To attack, look for ways to remove or overload the piece guarding the back rank, often with a sacrifice.\n\nThe smothered mate is a knight checkmate on a king that is boxed in entirely by its own pieces. A knight's check can't be blocked, so a king hemmed in by its own pieces can be mated by the knight alone. The classic setup sacrifices the queen next to the king, forcing a rook to capture and fill the last flight square, and then the knight mates. The same idea can work with other pieces if the king is surrounded.\n\nFor basic mating nets, count the king's flight squares. Every square the king can go to must be covered or occupied by its own pieces, and the checking piece must not be capturable or blockable. Two rooks can mate by taking turns on adjacent ranks, and a queen supported by a piece can finish many positions. When a mate does not work, check whether a single piece, such as a pinned pawn, is still covering a square.\n\nBelow is a smothered mate. The first move is the opponent's, then find the knight move.",
+  "example": {
+   "fen": "N1b1r3/pp1k2Bp/3b4/q1pp4/1nP5/2n3P1/PP1NPP1P/R2QKB1R w KQ - 1 16",
+   "solution": [
+    "g7c3",
+    "b4d3"
+   ],
+   "notation": "uci",
+   "caption": "Nd3 is mate. The e2 pawn can't take the knight, because the rook on e8 pins it to the king.",
+   "source": "lichess puzzle ccmzp"
+  },
+  "sourcesUsed": [
+   "gamemaster_puzzles.json"
+  ],
+  "claimsToCheck": [],
+  "verified": "Replayed with the move checker: ...Nd3 is checkmate, and the e-file from e8 to e2 is clear, so the e2 pawn is pinned and can't capture. Pattern descriptions are standard, not from a project source."
+ },
+ {
+  "module": 3,
+  "title": "Endgame essentials: opposition, Lucena, Philidor",
+  "body": "In endgames the king becomes a fighting piece, and the main idea in king and pawn endings is the opposition. Two kings stand in direct opposition when they are on the same file or rank with one square between them. The player who is not on move has the opposition, and the other king has to give way. A quick test: White wins if at least two of these hold: the king is in front of the pawn, White has the opposition, the king is on the sixth rank. Rook pawns are the exception. Opposition is a means, not a goal: the aim is to get the king to a key square in front of the pawn, from which it can escort the pawn to promotion. If the king can reach a key square without it, just go.\n\nThe two classic rook endings are rook and pawn against rook. In the Lucena position the side with the pawn has it on the seventh rank, the king on the queening square, and the rook cuts the enemy king off by at least one file. The winning method is the bridge: bring the rook to the fourth rank, then use it to shield the king from checks. This works for any pawn except a rook pawn.\n\nIn the Philidor position the defender has the king in front of the pawn and the rook on the third rank. The defender keeps the rook on that rank until the pawn advances to it, then moves the rook to the far end of the board and checks from behind. If the attacker puts his rook on the sixth rank, the defender exchanges rooks, and the king and pawn ending is a draw.\n\nExample below: White to move should take the opposition.",
+  "example": {
+   "fen": "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
+   "solution": [
+    "Ke5"
+   ],
+   "notation": "san",
+   "caption": "Ke5 is the only winning move. The kings face each other with one square between them, and Black has to give way.",
+   "source": "Constructed FEN illustrating the 'Direct opposition' and 'Purpose' sections of Opposition_(chess).txt (positions there are diagram-only and not recoverable from the extracted text)."
+  },
+  "sourcesUsed": [
+   "Capablanca-ChessFundamentals.pdf",
+   "King_and_pawn_versus_king_endgame.pdf",
+   "Lucena_position.pdf",
+   "Opposition_chess.pdf",
+   "Philidor_position.pdf"
+  ],
+  "claimsToCheck": [],
+  "verified": "Checked with the exhaustive king-and-pawn-vs-king solver: White wins, and 1.Ke5 is the only winning move. Opposition definitions match the project's Opposition source. The position is constructed, since the source diagrams did not survive text extraction. The two-of-three rule is from the project's King and pawn versus king source (its Rule 2, citing Müller & Lamprecht), including the rook-pawn exception."
+ },
+ {
+  "module": 4,
+  "title": "Opening principles and the five player types",
+  "body": "Capablanca gives the core opening rules: develop pieces quickly, bring out the knights before the bishops, control the centre (e4, d4, e5, d5), and do not move a piece twice before development is finished unless it is essential to win material or gain freedom of action. Lasker agrees that quick development is of the utmost importance, and that the best early pawn moves are the ones that open lines for the pieces. Complete development usually takes around eight moves. Capablanca also warns against playing pawns in preference to pieces early on, especially to the rook's third rank.\n\nThe opening also tells you what kind of player you are facing. These are teaching labels, not standard terms, and sources group openings differently. The first moves give probabilities about intent, not a full reveal.\n\nGambit players give a pawn for quick development and open lines. They want a messy tactical fight, so keep your king safe and be ready to return the material.\n\nSystem players, such as London or Colle players, want a familiar structure they know well, so challenge the centre before they finish the setup.\n\nClassical players occupy the centre with pawns and develop by the book, as in 1.e4 e5 or the Queen's Gambit Declined. Meet them with sound development.\n\nHypermodern players invite you to take the centre, then attack it with pieces and pawn breaks. Take space but keep the centre supported.\n\nUniversal players stay flexible, as with 1.Nf3 or 1.c4, and aim to outplay you in balanced positions. Do not panic about a missing recognizable system.\n\nBelow is a classical Italian Game position. White's natural next step builds the centre.",
+  "example": {
+   "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "solution": [
+    "c3"
+   ],
+   "notation": "san",
+   "caption": "c3 prepares d4. This is the Classical Variation of the Italian Game.",
+   "source": "TSV c.tsv, C53 'Italian Game: Classical Variation', pgn '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3' (FEN computed by me from the moves)"
+  },
+  "sourcesUsed": [
+   "Capablanca-ChessFundamentals.pdf",
+   "Chess-Strategy.pdf",
+   "Chess Learning Plan.md",
+   "c.tsv"
+  ],
+  "claimsToCheck": [],
+  "verified": "Capablanca and Lasker paraphrases checked against the project texts (Capablanca: one move per piece unless essential, knights before bishops, eight moves should be enough, no early pawn to the rook's third; Lasker ch. IV: quick development is of the utmost importance). Example FEN recomputed from the TSV moves with the move checker."
+ }
+]

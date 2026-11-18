@@ -1,0 +1,155 @@
+{
+ "version": 1,
+ "sample": true,
+ "routine": {
+  "title": "The search routine",
+  "steps": [
+   {
+    "name": "Checks",
+    "text": "Sample: list every check."
+   },
+   {
+    "name": "Captures",
+    "text": "Sample: list every capture."
+   },
+   {
+    "name": "Threats",
+    "text": "Sample: list every threat."
+   }
+  ]
+ },
+ "motifs": [
+  {
+   "id": "fork",
+   "moduleId": "m1",
+   "order": 1,
+   "title": "The fork",
+   "summary": "Sample summary for the the fork.",
+   "body": "Sample body, first paragraph.\n\nSample body, second paragraph.",
+   "spot": [
+    "Sample cue one",
+    "Sample cue two",
+    "Sample cue three"
+   ],
+   "missTip": "Sample tip: check every capture and check before you move.",
+   "examples": [
+    {
+     "puzzleId": "0aDG8",
+     "fen": "8/2r2nkp/6p1/3p2P1/2rN3P/2P2RR1/8/7K b - - 2 42",
+     "moves": [
+      "f7e5",
+      "d4e6",
+      "g7h8",
+      "f3f8"
+     ],
+     "lookFirst": "Sample text. Look at which pieces are undefended and which of your moves come with check or a capture.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Sample text for ply 1: Ne6+."
+      },
+      {
+       "ply": 2,
+       "text": "Sample text for ply 2: Kh8."
+      },
+      {
+       "ply": 3,
+       "text": "Sample text for ply 3: Rf8#."
+      }
+     ],
+     "assertions": [],
+     "source": "lichess puzzle 0aDG8"
+    },
+    {
+     "puzzleId": "1tQEH",
+     "fen": "1r1qr1k1/p3bppp/2p2n2/2p1pRB1/4P3/2NP4/PPP3PP/R2Q2K1 w - - 1 14",
+     "moves": [
+      "b2b3",
+      "d8d4",
+      "g1h1",
+      "d4c3"
+     ],
+     "lookFirst": "Sample text. Look at which pieces are undefended and which of your moves come with check or a capture.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Sample text for ply 1: Qd4+."
+      },
+      {
+       "ply": 2,
+       "text": "Sample text for ply 2: Kh1."
+      },
+      {
+       "ply": 3,
+       "text": "Sample text for ply 3: Qxc3."
+      }
+     ],
+     "assertions": [],
+     "source": "lichess puzzle 1tQEH"
+    }
+   ],
+   "verified": "Test fixture only. Positions and moves copied from content/gamemaster_puzzles.json; text is placeholder."
+  },
+  {
+   "id": "pin",
+   "moduleId": "m1",
+   "order": 2,
+   "title": "The pin",
+   "summary": "Sample summary for the the pin.",
+   "body": "Sample body, first paragraph.\n\nSample body, second paragraph.",
+   "spot": [
+    "Sample cue one",
+    "Sample cue two",
+    "Sample cue three"
+   ],
+   "missTip": "Sample tip: check every capture and check before you move.",
+   "examples": [
+    {
+     "puzzleId": "1Bsq0",
+     "fen": "r6k/p4p1p/b5r1/2p5/3PN3/8/PPP1NP1b/R3RK2 w - - 0 22",
+     "moves": [
+      "e4c5",
+      "g6g1"
+     ],
+     "lookFirst": "Sample text. Look at which pieces are undefended and which of your moves come with check or a capture.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Sample text for ply 1: Rg1#."
+      }
+     ],
+     "assertions": [],
+     "source": "lichess puzzle 1Bsq0"
+    },
+    {
+     "puzzleId": "1nyuW",
+     "fen": "2k3r1/2pb3Q/3p1p2/3q4/5P2/PP4P1/2P4P/4RR1K w - - 1 31",
+     "moves": [
+      "h7e4",
+      "d5e4",
+      "e1e4",
+      "d7c6"
+     ],
+     "lookFirst": "Sample text. Look at which pieces are undefended and which of your moves come with check or a capture.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Sample text for ply 1: Qxe4+."
+      },
+      {
+       "ply": 2,
+       "text": "Sample text for ply 2: Rxe4."
+      },
+      {
+       "ply": 3,
+       "text": "Sample text for ply 3: Bc6."
+      }
+     ],
+     "assertions": [],
+     "source": "lichess puzzle 1nyuW"
+    }
+   ],
+   "verified": "Test fixture only. Positions and moves copied from content/gamemaster_puzzles.json; text is placeholder."
+  }
+ ]
+}

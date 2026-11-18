@@ -1,0 +1,290 @@
+[
+ {
+  "family": "King's Gambit",
+  "eco": "C30",
+  "tsvName": "King's Gambit",
+  "pgn": "1. e4 e5 2. f4",
+  "side": "white",
+  "playerType": "gambit",
+  "aim": "Open the f-file and deflect Black's e-pawn to build a big center and attack quickly, accepting a looser king.",
+  "confidence": "high"
+ },
+ {
+  "family": "Italian Game",
+  "eco": "C51",
+  "tsvName": "Italian Game: Evans Gambit",
+  "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4",
+  "side": "white",
+  "playerType": "gambit",
+  "aim": "Offer a wing pawn to gain time against the c5 bishop and build a strong c3/d4 center with open lines.",
+  "confidence": "high",
+  "note": "TSV family is 'Italian Game'; Evans Gambit is a variation there, not its own family. Exact tsvName is shared by two TSV rows with different pgn; this is the shorter defining one."
+ },
+ {
+  "family": "Danish Gambit",
+  "eco": "C21",
+  "tsvName": "Danish Gambit",
+  "pgn": "1. e4 e5 2. d4 exd4 3. c3",
+  "side": "white",
+  "playerType": "gambit",
+  "aim": "Sacrifice one or two pawns for rapid development and bishops aimed at the Black king.",
+  "confidence": "high"
+ },
+ {
+  "family": "Sicilian Defense",
+  "eco": "B21",
+  "tsvName": "Sicilian Defense: Smith-Morra Gambit",
+  "pgn": "1. e4 c5 2. d4 cxd4 3. c3",
+  "side": "white",
+  "playerType": "gambit",
+  "aim": "Give a pawn for faster development and open c- and d-files against Black's queenside.",
+  "confidence": "high",
+  "note": "TSV family is 'Sicilian Defense'. The same tsvName appears on two rows (2.d4 and 3.c3); this is the 3.c3 row."
+ },
+ {
+  "family": "Petrov's Defense",
+  "eco": "C42",
+  "tsvName": "Petrov's Defense: Stafford Gambit",
+  "pgn": "1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6",
+  "side": "black",
+  "playerType": "gambit",
+  "aim": "Give up the e5 pawn for quick development and trappy piece play against an overconfident White.",
+  "confidence": "medium",
+  "note": "TSV family is \"Petrov's Defense\". Classified gambit by how it is played; its soundness is a separate (debated) question."
+ },
+ {
+  "family": "Benko Gambit",
+  "eco": "A57",
+  "tsvName": "Benko Gambit",
+  "pgn": "1. d4 Nf6 2. c4 c5 3. d5 b5",
+  "side": "black",
+  "playerType": "gambit",
+  "aim": "Sacrifice a queenside pawn for lasting pressure on the a- and b-files and the long diagonal.",
+  "confidence": "high"
+ },
+ {
+  "family": "Queen's Pawn Game",
+  "eco": "D02",
+  "tsvName": "Queen's Pawn Game: London System",
+  "pgn": "1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3",
+  "side": "white",
+  "playerType": "system",
+  "aim": "Reach the same comfortable setup (Bf4, e3, Bd3, Nbd2, c3) against almost any Black reply.",
+  "confidence": "high",
+  "note": "TSV family is 'Queen's Pawn Game'; 'London System' is a variation name there (also 'Indian Defense: London System', 'London System' in A48). Chosen row is the D02 one with 3...c5 4.e3 because it is the best-known setup move order shown in the TSV."
+ },
+ {
+  "family": "Queen's Pawn Game",
+  "eco": "D05",
+  "tsvName": "Queen's Pawn Game: Colle System",
+  "pgn": "1. d4 d5 2. Nf3 Nf6 3. e3 e6 4. Bd3",
+  "side": "white",
+  "playerType": "system",
+  "aim": "Build a compact e3/Bd3/Nbd2 structure and prepare the e4 break with a safe king.",
+  "confidence": "high",
+  "note": "TSV family is 'Queen's Pawn Game'. Several rows share this tsvName; this is the D05 4.Bd3 row."
+ },
+ {
+  "family": "King's Indian Attack",
+  "eco": "A07",
+  "tsvName": "King's Indian Attack",
+  "pgn": "1. Nf3 d5 2. g3",
+  "side": "white",
+  "playerType": "system",
+  "aim": "Use a fixed fianchetto setup (g3, Bg2, O-O, d3, Nbd2, e4) against whatever Black does.",
+  "confidence": "high"
+ },
+ {
+  "family": "Dutch Defense",
+  "eco": "A92",
+  "tsvName": "Dutch Defense: Stonewall Variation",
+  "pgn": "1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 Be7 5. Nf3 O-O 6. O-O d5",
+  "side": "black",
+  "playerType": "system",
+  "aim": "Build the d5/e6/f5 pawn wall to control e4 and play for a kingside attack in a familiar structure.",
+  "confidence": "medium",
+  "note": "Dutch is not always a 'system' (it can be treated as hypermodern or classical); labelled system here because of the Stonewall structure. TSV family is 'Dutch Defense'."
+ },
+ {
+  "family": "Italian Game",
+  "eco": "C50",
+  "tsvName": "Italian Game",
+  "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4",
+  "side": "white",
+  "playerType": "classical",
+  "aim": "Develop by the book, aim the bishop at f7, and build a full center with c3 and d4.",
+  "confidence": "high"
+ },
+ {
+  "family": "Ruy Lopez",
+  "eco": "C60",
+  "tsvName": "Ruy Lopez",
+  "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+  "side": "white",
+  "playerType": "classical",
+  "aim": "Pressure the knight that guards e5, castle, and build a lasting central and kingside initiative.",
+  "confidence": "high"
+ },
+ {
+  "family": "Queen's Gambit Declined",
+  "eco": "D30",
+  "tsvName": "Queen's Gambit Declined",
+  "pgn": "1. d4 d5 2. c4 e6",
+  "side": "black",
+  "playerType": "classical",
+  "aim": "Hold the center solidly with pawns on d5 and e6 and finish development, freeing the c8 bishop later.",
+  "confidence": "high",
+  "note": "Side is Black (the chooser of the decline); the Queen's Gambit proper (1.d4 d5 2.c4, TSV 'Queen's Gambit', D06) is White's choice."
+ },
+ {
+  "family": "Queen's Gambit Accepted",
+  "eco": "D20",
+  "tsvName": "Queen's Gambit Accepted",
+  "pgn": "1. d4 d5 2. c4 dxc4",
+  "side": "black",
+  "playerType": "classical",
+  "aim": "Take the c4 pawn, give it back at a good moment, and get a freely developed game and a healthy queenside majority.",
+  "confidence": "medium",
+  "note": "Labelled classical because Black meets the gambit in the center by the book; some sources would call it more of an open, counterattacking opening."
+ },
+ {
+  "family": "French Defense",
+  "eco": "C00",
+  "tsvName": "French Defense",
+  "pgn": "1. e4 e6 2. d4 d5",
+  "side": "black",
+  "playerType": "classical",
+  "aim": "Challenge e4 from a solid pawn chain, then undermine White's center with ...c5 and ...f6.",
+  "confidence": "medium",
+  "note": "Classified classical (pawn-based central fight); the French is also often called a pawn-structure opening, and the c8 bishop problem is characteristic. Several TSV rows share the name 'French Defense'."
+ },
+ {
+  "family": "Caro-Kann Defense",
+  "eco": "B12",
+  "tsvName": "Caro-Kann Defense",
+  "pgn": "1. e4 c6 2. d4 d5",
+  "side": "black",
+  "playerType": "classical",
+  "aim": "Support d5 with the c6 pawn and develop the light-squared bishop outside the pawn chain.",
+  "confidence": "high",
+  "note": "Several TSV rows share the name 'Caro-Kann Defense'."
+ },
+ {
+  "family": "Scandinavian Defense",
+  "eco": "B01",
+  "tsvName": "Scandinavian Defense",
+  "pgn": "1. e4 d5",
+  "side": "black",
+  "playerType": "classical",
+  "aim": "Challenge e4 at once, accept an early queen move, and aim for a simple, solid development.",
+  "confidence": "medium",
+  "note": "Black fights for the center immediately with a pawn, which is the classical idea, but the early queen sortie makes some sources treat it as a special case."
+ },
+ {
+  "family": "Sicilian Defense",
+  "eco": "B20",
+  "tsvName": "Sicilian Defense",
+  "pgn": "1. e4 c5",
+  "side": "black",
+  "playerType": "classical",
+  "aim": "Trade a wing pawn for White's central d-pawn and play for an unbalanced game with counterplay on the c-file.",
+  "confidence": "medium",
+  "note": "Debatable label: the Sicilian is an asymmetric counterattacking defense; some sources group it with hypermodern or 'counter-punching' play."
+ },
+ {
+  "family": "King's Indian Defense",
+  "eco": "E70",
+  "tsvName": "King's Indian Defense: Normal Variation",
+  "pgn": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6",
+  "side": "black",
+  "playerType": "hypermodern",
+  "aim": "Let White build a big center, then attack it with ...e5 or ...c5 from the fianchettoed bishop.",
+  "confidence": "high",
+  "note": "Several TSV rows share this tsvName with different pgn; this is the E70 4.e4 d6 row. The plain 'King's Indian Defense' name (E61) is a shorter line."
+ },
+ {
+  "family": "Grünfeld Defense",
+  "eco": "D80",
+  "tsvName": "Grünfeld Defense",
+  "pgn": "1. d4 Nf6 2. c4 g6 3. Nc3 d5",
+  "side": "black",
+  "playerType": "hypermodern",
+  "aim": "Invite a pawn center and strike it with ...Bg7, ...c5 and piece pressure on d4.",
+  "confidence": "high"
+ },
+ {
+  "family": "Nimzo-Indian Defense",
+  "eco": "E20",
+  "tsvName": "Nimzo-Indian Defense",
+  "pgn": "1. d4 Nf6 2. c4 e6 3. Nc3 Bb4",
+  "side": "black",
+  "playerType": "hypermodern",
+  "aim": "Pin the c3 knight, control e4 with pieces, and aim to damage White's pawn structure.",
+  "confidence": "high",
+  "note": "Some sources treat the Nimzo-Indian as more classical-positional than hypermodern."
+ },
+ {
+  "family": "Pirc Defense",
+  "eco": "B07",
+  "tsvName": "Pirc Defense",
+  "pgn": "1. e4 d6 2. d4 Nf6 3. Nc3 g6",
+  "side": "black",
+  "playerType": "hypermodern",
+  "aim": "Allow White the center, fianchetto the king's bishop, and undermine the center later with ...c5 or ...e5.",
+  "confidence": "high"
+ },
+ {
+  "family": "Modern Defense",
+  "eco": "B06",
+  "tsvName": "Modern Defense",
+  "pgn": "1. e4 g6 2. d4 Bg7",
+  "side": "black",
+  "playerType": "hypermodern",
+  "aim": "Delay committing the center pawns and pressure White's center from the g7 bishop.",
+  "confidence": "high",
+  "note": "Several TSV rows share the name 'Modern Defense'; this is the B06 row."
+ },
+ {
+  "family": "Alekhine Defense",
+  "eco": "B03",
+  "tsvName": "Alekhine Defense",
+  "pgn": "1. e4 Nf6 2. e5 Nd5 3. d4 d6",
+  "side": "black",
+  "playerType": "hypermodern",
+  "aim": "Provoke White's pawns forward and then attack the overextended center.",
+  "confidence": "high"
+ },
+ {
+  "family": "English Opening",
+  "eco": "A10",
+  "tsvName": "English Opening",
+  "pgn": "1. c4",
+  "side": "white",
+  "playerType": "universal",
+  "aim": "Stay flexible: control d5 from the flank and choose the pawn structure after seeing Black's setup.",
+  "confidence": "medium",
+  "note": "Could also be called hypermodern; 'universal' because it transposes to many structures."
+ },
+ {
+  "family": "Zukertort Opening",
+  "eco": "A04",
+  "tsvName": "Zukertort Opening",
+  "pgn": "1. Nf3",
+  "side": "white",
+  "playerType": "universal",
+  "aim": "Delay committing the central pawns and keep options for d4, c4, g3 or e4 depending on Black's reply.",
+  "confidence": "medium",
+  "note": "Lichess's name for 1.Nf3 is 'Zukertort Opening' (family also called Réti in some sources)."
+ },
+ {
+  "family": "Réti Opening",
+  "eco": "A09",
+  "tsvName": "Réti Opening",
+  "pgn": "1. Nf3 d5 2. c4",
+  "side": "white",
+  "playerType": "universal",
+  "aim": "Challenge d5 from the flank, delay central commitment, and keep many structures available.",
+  "confidence": "medium",
+  "note": "Historically the flagship hypermodern opening; labelled universal here because 1.Nf3 transposes to so many systems. Debatable."
+ }
+]

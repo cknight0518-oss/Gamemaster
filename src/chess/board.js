@@ -1,0 +1,230 @@
+// GmBoard: a thin wrapper around cm-chessboard 8.15.7 that gives the drills what they need:
+//  - wood texture background, transparent squares, touch-action:none (no page scroll/zoom while touching the board)
+//  - tap-to-move (default) and drag, legal-move dots, promotion dialog
+//  - illegal drops / off-board drops / drops on the start square just snap back and are never reported as answers
+//  - flash / last-move / hint / "answer" markers that clean up after themselves
+// The libraries come in through `deps` (loaded by dynamic import in the UI layer); nothing here imports a CDN.
+
+import { installCss } from './css.js';
+import { boardTexture } from './texture.js';
+import { MARKERS_SVG } from './markers-sprite.js';
+import { h, Timers, prefersReducedMotion } from './dom.js';
+
+/** Make sure the two sprite hosts exist before any board is built, so cm-chessboard never tries an XHR. */
+export function ensureHosts(deps) {
+  if (typeof document === 'undefined') return;
+  let sprite = (deps && deps.spriteHost) || document.getElementById('cm-chessboard-sprite');
+  if (!sprite) {
+    sprite = document.createElement('div');
+    sprite.id = 'cm-chessboard-sprite';
+    sprite.setAttribute('aria-hidden', 'true');
+    sprite.style.cssText = 'position:absolute;transform:scale(0)';
+    document.body.appendChild(sprite);
+  }
+  if (!document.getElementById('cm-chessboard-markers')) {
+    const mk = document.createElement('div');
+    mk.id = 'cm-chessboard-markers';
+    mk.setAttribute('aria-hidden', 'true');
+    mk.style.cssText = 'position:absolute;transform:scale(0)';
+    mk.innerHTML = MARKERS_SVG;
+    document.body.appendChild(mk);
+  }
+}
+
+const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
+
+export class GmBoard {
+  /**
+   * @param deps  {Chessboard, COLOR, INPUT_EVENT_TYPE, Markers, MARKER_TYPE, PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE, spriteHost}
+   * @param host  element to put the board in
+   * @param opts  {fen, orientation:'white'|'black', theme, subtle, calm, mini, interactive, animationMs, coordinates}
+   */
+  constructor(deps, host, opts = {}) {
+    this.deps = deps;
+    this.opts = opts;
+    this.dead = false;
+    this.timers = new Timers();
+    this.theme = opts.theme === 'dark' ? 'dark' : 'light';
+    this.subtle = !!opts.subtle;
+    this.accepting = false;
+    this.promoOpen = false;
+    this.inputOn = false;
+    this.fenNow = opts.fen || EMPTY_FEN;
+
+    installCss(this.theme);
+    ensureHosts(deps);
+
+    const { Chessboard, COLOR, Markers, MARKER_TYPE, PromotionDialog } = deps;
+    this.COLOR = COLOR;
+    this.markerTypes = {
+      last: { class: 'gm-m-last', slice: 'markerSquare' },
+      good: { class: 'gm-m-good', slice: 'markerSquare' },
+      bad: { class: 'gm-m-bad', slice: 'markerSquare' },
+      answer: { class: 'gm-m-answer', slice: 'markerSquare' },
+      hint: { class: 'gm-m-hint', slice: 'markerCircle' },
+    };
+
+    this.el = h('div', { class: 'gm-board' });
+    this.wrap = h('div', { class: 'gm-board-wrap' + (opts.mini ? ' gm-mini' : '') + (opts.calm ? ' gm-calm' : '') }, this.el);
+    host.appendChild(this.wrap);
+
+    const extensions = [{ class: Markers, props: { autoMarkers: opts.interactive ? MARKER_TYPE.frame : null } }];
+    if (opts.interactive) extensions.push({ class: PromotionDialog });
+    const animationMs = opts.animationMs != null ? opts.animationMs : 260;
+
+    this.board = new Chessboard(this.el, {
+      position: this.fenNow,
+      orientation: opts.orientation === 'black' ? COLOR.black : COLOR.white,
+      assetsCache: true,
+      style: {
+        cssClass: 'gm',
+        showCoordinates: opts.coordinates !== false,
+        borderType: 'none',
+        pieces: { file: opts.pieceFile || 'pieces/staunty.svg' },
+        animationDuration: prefersReducedMotion() ? 0 : animationMs,
+      },
+      extensions,
+    });
+    this._skin();
+  }
+
+  _skin() {
+    const svg = this.board.view && this.board.view.svg;
+    if (!svg) return;
+    svg.style.backgroundImage = 'url("' + boardTexture(this.theme, this.subtle) + '")';
+    svg.style.backgroundSize = '100% 100%';
+    svg.style.touchAction = 'none';
+    this.el.style.touchAction = 'none';
+    this.wrap.style.touchAction = 'none';
+  }
+
+  setTheme(theme, subtle) {
+    if (this.dead) return;
+    this.theme = theme === 'dark' ? 'dark' : 'light';
+    if (subtle != null) this.subtle = !!subtle;
+    installCss(this.theme);
+    this._skin();
+  }
+
+  get orientation() { return this.board.getOrientation() === this.COLOR.black ? 'black' : 'white'; }
+
+  setPosition(fen, animated = true) {
+    if (this.dead) return Promise.resolve();
+    this.fenNow = fen;
+    try { return this.board.setPosition(fen, animated).catch(() => {}); } catch (e) { return Promise.resolve(); }
+  }
+
+  setOrientation(color, animated = true) {
+    if (this.dead) return Promise.resolve();
+    try { return this.board.setOrientation(color === 'black' ? this.COLOR.black : this.COLOR.white, animated) || Promise.resolve(); } catch (e) { return Promise.resolve(); }
+  }
+
+  flip() { return this.setOrientation(this.orientation === 'white' ? 'black' : 'white', true); }
+
+  // ---- markers ----
+
+  _add(kind, sq) { if (!this.dead && sq) try { this.board.addMarker(this.markerTypes[kind], sq); } catch (e) { /* ignore */ } }
+  _remove(kind, sq) { if (!this.dead) try { this.board.removeMarkers(this.markerTypes[kind], sq); } catch (e) { /* ignore */ } }
+
+  /** Short green/red flash on squares; removes itself. */
+  flash(squares, kind /* 'good' | 'bad' */, ms = 950) {
+    if (this.dead) return;
+    const list = [...new Set(squares.filter(Boolean))];
+    for (const s of list) { this._remove(kind, s); this._add(kind, s); }
+    this.timers.later(() => list.forEach(s => this._remove(kind, s)), ms);
+  }
+
+  showLast(from, to) { this.clearLast(); this._add('last', from); this._add('last', to); }
+  clearLast() { this._remove('last'); }
+  mark(kind, squares) { squares.forEach(s => this._add(kind, s)); }
+  clearMarks(kind) { this._remove(kind); }
+  showHint(square) { this.clearHint(); this._add('hint', square); }
+  clearHint() { this._remove('hint'); }
+  clearAllMarks() { if (!this.dead) try { this.board.removeMarkers(); } catch (e) { /* ignore */ } }
+
+  // ---- move input ----
+
+  /**
+   * Turn on tap/drag input for one colour.
+   * @param color     'w' | 'b'
+   * @param getMoves  () => chess.js verbose moves for the position on the board
+   * @param onMove    (uci) => void, called once per legal move the user completes (promotion piece included)
+   */
+  enableInput({ color, getMoves, onMove }) {
+    if (this.dead) return;
+    this.getMoves = getMoves;
+    this.onMove = onMove;
+    if (this.inputOn) { try { this.board.disableMoveInput(); } catch (e) { /* ignore */ } }
+    this.board.enableMoveInput(ev => this._handle(ev), color === 'b' ? this.COLOR.black : this.COLOR.white);
+    this.inputOn = true;
+  }
+
+  /** While false, the board ignores touches (opponent's turn, animation, verdict shown). */
+  setAccepting(on) {
+    this.accepting = !!on;
+    if (!on) this._clearDots();
+  }
+
+  _clearDots() { if (!this.dead) try { this.board.removeLegalMovesMarkers(); } catch (e) { /* ignore */ } }
+
+  _handle(ev) {
+    const T = this.deps.INPUT_EVENT_TYPE;
+    if (this.dead) return false;
+    switch (ev.type) {
+      case T.moveInputStarted: {
+        if (!this.accepting || this.promoOpen) return false;
+        const moves = this.getMoves().filter(m => m.from === ev.squareFrom);
+        if (!moves.length) return false;            // a stuck piece: nothing to do, not an answer
+        this.clearHint();
+        this._clearDots();
+        try { this.board.addLegalMovesMarkers(moves); } catch (e) { /* ignore */ }
+        return true;
+      }
+      case T.validateMoveInput: {
+        this._clearDots();
+        if (!this.accepting || this.promoOpen) return false;
+        const cands = this.getMoves().filter(m => m.from === ev.squareFrom && m.to === ev.squareTo);
+        if (!cands.length) return false;            // illegal drop or tap: snap back, never an answer
+        if (cands.some(m => m.promotion)) {
+          this.promoOpen = true;
+          const color = cands[0].color === 'b' ? this.COLOR.black : this.COLOR.white;
+          const R = this.deps.PROMOTION_DIALOG_RESULT_TYPE;
+          const from = ev.squareFrom, to = ev.squareTo;
+          try {
+            this.board.showPromotionDialog(to, color, res => {
+              this.promoOpen = false;
+              if (this.dead) return;
+              if (res && res.type === R.pieceSelected) this._emit(from + to + res.piece.charAt(1));
+              else this.setPosition(this.fenNow, true);        // cancelled: put the pawn back
+            });
+          } catch (e) { this.promoOpen = false; return false; }
+          return true;
+        }
+        const uci = ev.squareFrom + ev.squareTo;
+        // run after cm-chessboard has started moving the piece, so the board is in a settled state
+        this.timers.later(() => this._emit(uci), 0);
+        return true;
+      }
+      case T.moveInputCanceled:
+      case T.moveInputFinished:
+        this._clearDots();
+        return undefined;
+      default:
+        return undefined;
+    }
+  }
+
+  _emit(uci) {
+    if (this.dead || !this.accepting) { this.setPosition(this.fenNow, true); return; }
+    try { this.onMove && this.onMove(uci); } catch (e) { if (typeof console !== 'undefined') console.error(e); }
+  }
+
+  destroy() {
+    if (this.dead) return;
+    this.dead = true;
+    this.accepting = false;
+    this.timers.destroy();
+    try { this.board.destroy(); } catch (e) { /* ignore */ }
+    if (this.wrap && this.wrap.parentNode) this.wrap.parentNode.removeChild(this.wrap);
+  }
+}

@@ -1,0 +1,66 @@
+import { h, plural } from '../util.js';
+
+// Learning-session setup (also the "Train" nav target).
+export function trainScreen(app, params, host) {
+  const { store, core } = app;
+  const game = app.game();
+  const wrap = h('div', { class: 'settings stack-gap' });
+  host.appendChild(wrap);
+  wrap.append(app.backBar('Train'));
+  if (!game) return;
+  const gs = store.gameState(game.id);
+
+  const unlocked = game.modules.filter(m => core.moduleStatus(game, gs, m.id) !== 'locked');
+  const current = unlocked.find(m => core.moduleStatus(game, gs, m.id) !== 'mastered') || unlocked[0];
+  let moduleId = (params.moduleId) || (current && current.id) || '';
+  let length = app.learningLength();
+
+  wrap.append(h('div', { class: 'card' },
+    h('h3', null, 'Quick session'),
+    h('p', { class: 'muted' }, `${app.quickLength()} items mixed from reviews, weak spots and new material.`),
+    h('button', { class: 'btn primary block', onClick: () => app.startQuick() }, 'Start quick session')));
+
+  const card = h('div', { class: 'card' });
+  card.append(h('h3', null, 'Learning session'),
+    h('p', { class: 'muted' }, 'Longer, for sitting down. Starts with the lesson card and worked example, then drills, with a checkpoint every 20 items.'));
+  const sel = h('select', { 'aria-label': 'Module', onChange: e => { moduleId = e.target.value; } },
+    [h('option', { value: '' }, 'Mixed (all unlocked modules)'), ...unlocked.map(m => h('option', { value: m.id, selected: m.id === moduleId }, m.title))]);
+  card.append(h('div', { class: 'setrow' }, h('label', null, 'Module'), h('div', { style: { width: '60%' } }, sel)));
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Length' });
+  const lens = [[20, '20'], [40, '40'], [60, '60'], [0, 'Open']];
+  let openEnded = false;
+  const drawSeg = () => { seg.replaceChildren(...lens.map(([n, l]) => h('button', { 'aria-pressed': String(n === 0 ? openEnded : (!openEnded && n === length)), onClick: () => { if (n === 0) openEnded = true; else { openEnded = false; length = n; } drawSeg(); } }, l))); };
+  drawSeg();
+  card.append(h('div', { class: 'setrow' }, h('label', null, 'Length', h('small', null, 'Open-ended runs until you finish it')), seg));
+  card.append(h('button', { class: 'btn primary block', style: { marginTop: '12px' }, onClick: () => {
+    if (!app.requireLibs(game)) return;
+    if (game.id === 'chess' && !app.placementDone(game)) return app.go('placement');
+    const then = { kind: 'learning', moduleId: moduleId || null, length: openEnded ? 100 : length, openEnded };
+    const mod = moduleId && app.module(game, moduleId);
+    if (mod && mod.lessonCard) app.go('lesson', { moduleId, from: 'train', then });
+    else app.go('session', then);
+  } }, 'Start learning session'));
+  wrap.append(card);
+}
+
+export function placementIntroScreen(app, params, host) {
+  const game = app.game();
+  const wrap = h('div', { class: 'settings stack-gap' });
+  host.appendChild(wrap);
+  wrap.append(app.backBar('Placement'));
+  wrap.append(h('div', { class: 'card' },
+    h('div', { class: 'eyebrow' }, 'First session'),
+    h('h1', { style: { marginBottom: '8px' } }, 'Find your starting level'),
+    h('p', null, '15 puzzles, easy to hard. How many you solve sets your puzzle band. This is a rough estimate, not a rating, and you can change the band in Settings.'),
+    h('div', { class: 'actions', style: { marginTop: '12px' } },
+      h('button', { class: 'btn primary big block', onClick: () => app.startPlacement() }, 'Start placement'),
+      h('button', { class: 'btn block', onClick: () => {
+        app.store.update(() => {
+          const gs = app.store.gameState(game.id);
+          gs.placement = { done: true, estimate: null, skipped: true, at: Date.now(), updatedAt: Date.now() };
+          gs.settings = gs.settings || {}; gs.settings.puzzleBand = { min: 1000, max: 1600 }; gs.settings.updatedAt = Date.now();
+        });
+        app.store.saveNow();
+        app.go('home');
+      } }, 'Skip: use 1000–1600'))));
+}

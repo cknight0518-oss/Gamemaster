@@ -1,0 +1,326 @@
+import { h, clear, humanize, fmtDuration, paragraphs, shuffleSeed } from '../util.js';
+import { icon } from '../icons.js';
+import { play } from '../sound.js';
+import { lessonLinkLabel } from './motifutil.js';
+
+const PROMPTS = { tactic: 'Find the best move.', mate: 'Find the checkmate.', endgame: 'Play the best move.', openingRecognition: 'Watch the moves, then name the family and the player type.', openingIntent: 'Read the position, then choose the best answer.', repertoire: 'Play your line from memory.' };
+const META_KEY = 'gamemaster.ui.sessionMeta';
+
+export function readMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { return null; } }
+function writeMeta(m) { try { m ? localStorage.setItem(META_KEY, JSON.stringify(m)) : localStorage.removeItem(META_KEY); } catch (e) { /* */ } }
+export function masterySnapshot(app, game) {
+  const gs = app.store.gameState(game.id); const o = {};
+  for (const m of game.modules) { try { o[m.id] = Math.round(app.core.moduleMastery(game, gs, m.id).pct || 0); } catch (e) { o[m.id] = 0; } }
+  return o;
+}
+function whyText(game, drill) {
+  const m = game.modules.find(x => x.id === drill.moduleId);
+  const card = m && m.lessonCard; if (!card) return null;
+  const ps = paragraphs(card.body); if (!ps.length) return null;
+  const tag = (drill.tags || [])[0];
+  const pl = drill.payload || {};
+  const terms = [];
+  if (tag) {
+    const full = humanize(tag).toLowerCase();
+    terms.push(full, full.replace(/ (mate|endgame|piece|attack|check)$/, ''), full.split(' ')[0]);
+  }
+  const extra = String((pl.title || '') + ' ' + (pl.family || '')).toLowerCase();
+  for (const k of ['opposition', 'lucena', 'philidor']) if (extra.includes(k)) terms.unshift(k);
+  let hit = null;
+  for (const t of terms) { if (t.length < 3) continue; hit = ps.find(p => p.toLowerCase().includes(t)); if (hit) break; }
+  return { label: 'From the lesson \u00b7 ' + m.title, text: hit || ps[0] };
+}
+
+export function sessionScreen(app, params, host) {
+  const { store, core } = app;
+  const game = app.game();
+  const kind0 = params.kind;
+  const RUSH_MS = core.SCHED.rush.durationMs, RUSH_MISSES = core.SCHED.rush.maxMisses;
+  let session = null, meta = null;
+  const gs = store.gameState(game.id);
+
+  if (params.resume) {
+    try { session = core.resumeSession(params.resumeKind ? { game, store, kind: params.resumeKind } : { game, store }); } catch (e) { session = null; }
+    meta = readMeta();
+    if (meta && session && meta.sessionId !== session.id) meta = null;
+  } else {
+    const now = Date.now(), seed = shuffleSeed();
+    let queue = [];
+    try {
+      if (kind0 === 'rush') queue = core.rushQueue(game, gs, seed);
+      else if (kind0 === 'placement') queue = core.placementQueue(game, gs);
+      else queue = core.buildQueue({ game, gameState: gs, now, length: params.length || 10, moduleId: params.moduleId || undefined, seed, tag: params.tag || undefined, dueOnly: !!params.dueOnly, first: params.first || undefined });
+    } catch (e) { console.error(e); queue = []; }
+    if (!queue || !queue.length) {
+      host.append(app.backBar('Nothing to practice'), h('div', { class: 'card' }, h('p', null, 'There are no items to serve right now. Check the puzzle band in Settings, or unlock another module.'),
+        h('button', { class: 'btn', onClick: () => app.go('settings') }, 'Open Settings')));
+      return;
+    }
+    session = core.createSession({ game, store, kind: kind0, queue, now, moduleId: params.moduleId || null });
+    meta = { kind: kind0, before: masterySnapshot(app, game), openEnded: !!params.openEnded, carried: params.carried || 0, moduleId: params.moduleId || null, tag: params.tag || null, startedAt: now, rushHigh: (gs.rush && gs.rush.high) || 0 };
+    meta.sessionId = session.id;
+    writeMeta(kind0 === 'rush' ? null : meta);
+    if (kind0 === 'rush') meta.rushHigh = (gs.rush && gs.rush.high) || 0;
+  }
+  if (!session) { app.go('home'); return; }
+  const kind = session.kind || kind0 || (meta && meta.kind) || 'quick';
+  meta = meta || { kind, before: null, openEnded: false, startedAt: Date.now(), rushHigh: 0 };
+  app.session = session;
+
+  // ---------- DOM ----------
+  const crumb = h('div', { class: 'crumb' });
+  const count = h('div', { class: 'count' });
+  const streakNum = h('span', null, '0');
+  const pill = h('span', { class: 'pill', 'aria-label': 'Streak' }, h('span', { html: icon.bolt }), streakNum);
+  const soundBtn = h('button', { class: 'iconbtn flat', 'aria-label': 'Toggle sound', onClick: toggleSound });
+  const flipBtn = h('button', { class: 'iconbtn flat', 'aria-label': 'Flip board', hidden: true, onClick: () => handle && handle.flip && handle.flip() }, h('span', { html: icon.flip }));
+  const backBtn = h('button', { class: 'iconbtn', 'aria-label': 'Leave session', onClick: leaveDialog }, h('span', { html: icon.back }));
+  const helpBtn = (kind === 'quick' || kind === 'placement') ? app.tutorial.button(kind, 'iconbtn flat') : null; // no "?" in Rush: the clock is running
+  const head = h('div', { class: 'sess-head' }, backBtn, crumb, count, flipBtn, helpBtn, soundBtn, kind === 'placement' ? null : pill);
+  const barFill = h('i', { style: { width: '0%' } });
+  const bar = h('div', { class: 'sess-bar' }, h('div', { class: 'bar' }, barFill));
+  const status = h('h1', null, '');
+  const prompt = h('p', null, '');
+  const title = h('div', { class: 'sess-title' }, status, prompt);
+  const boardHost = h('div', { class: 'boardwrap' });
+  const board = h('div', { class: 'sess-board' }, boardHost);
+  const fbIcon = h('div', { class: 'ic' }), fbTitle = h('div', { class: 'ft' }), fbText = h('div', { class: 'fx' });
+  const feedback = h('div', { class: 'feedback', hidden: true, 'aria-live': 'polite' }, fbIcon, h('div', null, fbTitle, fbText));
+  const noteHost = h('div');
+  const why = h('div', { class: 'why card' });
+  const keys = h('div', { class: 'keys' }, h('kbd', null, 'H'), ' hint  ', h('kbd', null, 'F'), ' flip  ', h('kbd', null, 'N'), '/', h('kbd', null, 'Enter'), ' next  ', h('kbd', null, 'Esc'), ' leave  ', h('kbd', null, '1'), '–', h('kbd', null, '5'), ' answers');
+  const side = h('div', { class: 'sess-side' }, noteHost, feedback, why, keys);
+  const hintBtn = h('button', { class: 'btn', onClick: doHint }, h('span', { html: icon.hint }), 'Hint');
+  const nextBtn = h('button', { class: 'btn primary', disabled: true, onClick: onNext }, 'Next');
+  const actions = h('div', { class: 'sess-actions' }, kind === 'rush' ? null : hintBtn, kind === 'rush' ? null : nextBtn);
+  if (kind === 'rush') actions.style.display = 'none';
+
+  // rush header
+  let clockEl, pipsEl, scoreEl;
+  if (kind === 'rush') {
+    clockEl = h('div', { class: 'clock' }, fmtDuration(RUSH_MS));
+    pipsEl = h('div', { class: 'pips', 'aria-label': 'Misses' }, Array.from({ length: RUSH_MISSES }, () => h('i')));
+    scoreEl = h('div', { class: 'score' }, 'Score 0');
+    title.prepend(h('div', { class: 'rushbar' }, clockEl, h('div', null, scoreEl, h('div', { class: 'muted', style: { fontSize: '13px' } }, 'Best ' + (meta.rushHigh || 0))), pipsEl));
+  }
+  const sess = h('div', { class: 'sess' }, head, bar, title, board, side, actions);
+  host.appendChild(sess);
+  drawSound();
+
+  // ---------- state ----------
+  let outcomeEnded = false, handle = null, answered = false, finished = false, lastCp = 0, fatigueDismissed = false, shimmers = 0, advTimer = null;
+  let rushStart = 0, rushTimer = null, misses = 0, score = 0;
+  const startedAt = meta.startedAt || Date.now();
+  let nudges = 0;
+  const nudgeTimer = setInterval(() => {
+    if (!app.prefs().breakNudge || finished) return;
+    if (Date.now() - startedAt > (nudges + 1) * 25 * 60000) { nudges++; app.toast('You have been going for a while. A short break could help.', 6000); }
+  }, 30000);
+
+  function drawSound() { soundBtn.innerHTML = (app.prefs().sound !== false && !app.prefs().calm) ? icon.sound : icon.mute; }
+  function toggleSound() { app.setPref('sound', app.prefs().sound === false); drawSound(); }
+  const total = () => session.total || 0;
+  function updateHeader(drill) {
+    const m = app.module(game, drill.moduleId);
+    const first = m ? (m.title.split(/[ :]/)[0]) : game.name;
+    const tag = (drill.tags || [])[0];
+    crumb.textContent = kind === 'placement' ? 'Placement' : kind === 'rush' ? 'Rush' : `${first}${tag ? ' · ' + humanize(tag) : ''}`;
+    if (kind === 'rush') count.textContent = '';
+    else if (meta.openEnded) count.textContent = `${(meta.carried || 0) + session.index} done`;
+    else count.textContent = `${Math.min(session.index + 1, total())} of ${total()}`;
+    barFill.style.width = (kind === 'rush' ? 0 : Math.min(100, (session.index / Math.max(1, total())) * 100)) + '%';
+    streakNum.textContent = String(session.streak || 0);
+    prompt.textContent = PROMPTS[drill.type] || '';
+    const w = kind === 'rush' ? null : whyText(game, drill);
+    clear(why);
+    if (w) why.append(h('div', { class: 'eyebrow' }, w.label), h('p', { class: 'muted', style: { margin: '4px 0 0', fontSize: '14px' } }, w.text));
+    why.style.display = w ? '' : 'none';
+  }
+
+  function showDrill() {
+    clearTimeout(advTimer);
+    const drill = session.current();
+    if (!drill) return finish();
+    answered = false;
+    if (handle) { try { handle.destroy && handle.destroy(); } catch (e) { /* */ } handle = null; }
+    clear(boardHost); feedback.hidden = true; nextBtn.disabled = true; status.textContent = '';
+    updateHeader(drill);
+    const ctx = app.ctx(kind === 'rush' ? 'rush' : kind === 'placement' ? 'placement' : 'session', t => { status.textContent = t; });
+    try {
+      handle = game.render(drill, boardHost, onResult, ctx) || {};
+    } catch (e) {
+      console.error(e);
+      boardHost.append(h('div', { class: 'errpanel' }, h('b', null, 'This item could not be drawn'), String(e && e.message || e)));
+      handle = {};
+    }
+    hintBtn.hidden = !(handle && handle.hint); flipBtn.hidden = !(handle && handle.flip);
+    if (kind === 'rush' && !rushStart) startRush();
+  }
+
+  function onResult(res) {
+    if (answered || finished) return;
+    answered = true;
+    res = res || {};
+    let r = {};
+    try { r = session.record({ correct: !!res.correct, timeMs: res.timeMs || 0, detail: res.detail || null }) || {}; }
+    catch (e) { console.error(e); }
+    outcomeEnded = !!r.ended;
+    play(res.correct ? 'good' : 'bad');
+    const d = res.detail || {};
+    streakNum.textContent = String(session.streak || 0);
+    if (res.correct && [3, 5, 10].includes(session.streak) && !app.prefs().calm) {
+      pill.classList.remove('shimmer', 'quiet'); void pill.offsetWidth;
+      pill.classList.add('shimmer'); if (shimmers++ > 0) pill.classList.add('quiet');
+    }
+    barFill.style.width = Math.min(100, ((session.index + 1) / Math.max(1, total())) * 100) + '%';
+    const drill = session.current() || {};
+    const fb = d.feedback || null;
+    let body = [];
+    if (fb && Array.isArray(fb.body)) body = fb.body.slice();
+    else if (fb && fb.body) body = [String(fb.body)];
+    else if (d.note || d.explanation) body = [d.note || d.explanation];
+    else body = [res.correct ? humanize((drill.tags || [])[0] || '') : 'The right answer is shown above.'];
+    if (!res.correct && r.requeued) body.push('This one comes back in a few items.');
+    if (r.newBest && res.correct) body.push('New best streak for this module.');
+    fbTitle.textContent = (fb && fb.title) || (res.correct ? 'Correct' : 'Not quite');
+    clear(fbText);
+    body.forEach(t => t && fbText.append(h('p', null, t)));
+    if (fb && fb.fine) fbText.append(h('div', { class: 'fine' }, fb.fine));
+    if (!res.correct && kind !== 'rush') addMissTeaching(drill);
+    fbIcon.innerHTML = res.correct ? icon.check : icon.cross;
+    feedback.className = 'feedback ' + (res.correct ? 'ok' : 'no'); feedback.hidden = false;
+    if (kind === 'rush') {
+      if (res.correct) score++; else { misses++; [...pipsEl.children].forEach((p, i) => p.classList.toggle('on', i < misses)); }
+      scoreEl.textContent = 'Score ' + score;
+      if (r.ended || misses >= RUSH_MISSES) { advTimer = setTimeout(finish, 1100); return; }
+      advTimer = setTimeout(() => { handle && handle.skipDemo && handle.skipDemo(); core_next(); }, res.correct ? 450 : 1500);
+      return;
+    }
+    nextBtn.disabled = false;
+    nextBtn.textContent = r.ended ? 'Finish' : 'Next';
+    if (!app.prefs().calm || !res.correct) { try { nextBtn.focus({ preventScroll: true }); } catch (e) { /* */ } }
+    if (kind === 'learning' && !fatigueDismissed && session.index + 1 >= 20) {
+      let tired = false; try { tired = session.fatigue(); } catch (e) { /* */ }
+      if (tired && !noteHost.firstChild) {
+        noteHost.append(h('div', { class: 'fatigue' }, h('span', null, 'Your last 10 are running below your earlier pace. This could be a good place to stop. Keep going if you like.'),
+          h('button', { class: 'btn small', onClick: () => { fatigueDismissed = true; clear(noteHost); } }, 'Dismiss')));
+      }
+    }
+    if (res.correct && app.prefs().fastMode) { advTimer = setTimeout(onNext, 250); }
+  }
+
+  // After a missed tactic/mate: the pattern's tip and a link to its lesson (nothing extra in Rush; link only in fast mode).
+  function addMissTeaching(drill) {
+    if (drill.type !== 'tactic' && drill.type !== 'mate') return;
+    const mo = app.motifForTags(game, drill.tags);
+    if (!mo) return;
+    if (mo.missTip && !app.prefs().fastMode) fbText.append(h('p', { class: 'misstip' }, mo.missTip));
+    fbText.append(h('button', { class: 'linkbtn', onClick: () => {
+      cleanup();
+      app.openMotif(mo.id, { backTo: 'session', resumeKind: kind === 'placement' ? 'placement' : null });
+    } }, lessonLinkLabel(mo.title)));
+  }
+
+  function core_next() {
+    if (finished) return;
+    const n = session.next();
+    if (!n || session.done) return (kind === 'learning' && meta.openEnded) ? rollover() : finish();
+    showDrill();
+  }
+  function onNext() {
+    if (!answered || finished) return;
+    clearTimeout(advTimer);
+    if (handle && handle.skipDemo) { try { handle.skipDemo(); } catch (e) { /* */ } }
+    const results = (session.results || []).filter(x => !x.retry);
+    const n = results.length;
+    if (kind === 'learning' && !outcomeEnded && n > 0 && n % 20 === 0 && lastCp !== n) {
+      lastCp = n;
+      const ok = results.filter(x => x.correct).length;
+      app.dialog((box, close) => {
+        box.append(h('h2', null, `Checkpoint: ${n} items`), h('p', null, `${Math.round(100 * ok / n)}% correct so far (${ok} of ${n}).`),
+          h('div', { class: 'row' }, h('button', { class: 'btn', onClick: () => { close(); finish(); } }, 'Finish session'), h('button', { class: 'btn primary', onClick: () => { close(); core_next(); } }, 'Keep going')));
+      }, { modal: true });
+      return;
+    }
+    core_next();
+  }
+  function doHint() { if (handle && handle.hint && !answered) handle.hint(); }
+
+  function finish() {
+    if (finished) return;
+    finished = true; clearTimeout(advTimer); clearInterval(rushTimer);
+    if (handle) { try { handle.destroy && handle.destroy(); } catch (e) { /* */ } handle = null; }
+    let summaryRaw = null;
+    try { summaryRaw = session.end(); } catch (e) { console.error(e); }
+    writeMeta(null);
+    app.session = null;
+    app.go('summary', { session, summaryRaw, meta, kind, gameId: game.id, rushScore: score, moduleId: session.moduleId || params.moduleId || meta.moduleId || null, tag: params.tag || meta.tag || null });
+  }
+
+  // Open-ended learning: when a batch of 100 runs out, log it and continue with a fresh batch (same module).
+  function rollover() {
+    if (finished) return;
+    finished = true; clearTimeout(advTimer);
+    if (handle) { try { handle.destroy && handle.destroy(); } catch (e) { /* */ } handle = null; }
+    const served = (session.results || []).filter(x => !x.retry).length;
+    try { session.end(); } catch (e) { console.error(e); }
+    writeMeta(null); app.session = null;
+    app.toast('Next batch loaded');
+    app.go('session', { kind: 'learning', moduleId: meta.moduleId || params.moduleId || null, length: 100, openEnded: true, carried: (meta.carried || 0) + served });
+  }
+
+  function startRush() {
+    rushStart = Date.now();
+    rushTimer = setInterval(() => {
+      const left = RUSH_MS - (Date.now() - rushStart);
+      clockEl.textContent = fmtDuration(Math.max(0, left));
+      clockEl.classList.toggle('low', left < 15000);
+      if (left <= 0) { clearTimeout(advTimer); finish(); }
+    }, 200);
+  }
+
+  function leaveDialog() {
+    app.dialog((box, close) => {
+      const rush = kind === 'rush';
+      box.append(h('h2', null, rush ? 'End this run?' : 'Leave session?'),
+        h('p', { class: 'muted' }, rush ? 'Your score so far counts.' : 'Progress is saved after every item. You can pick this up from Home.'),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn primary', onClick: close }, 'Keep going'),
+          rush ? h('button', { class: 'btn', onClick: () => { close(); finish(); } }, 'End run')
+            : [h('button', { class: 'btn', onClick: () => { close(); cleanup(); app.go('home'); } }, 'Pause'),
+              h('button', { class: 'btn', onClick: () => { close(); finish(); } }, 'End and see summary')]));
+    });
+  }
+
+  // keyboard
+  const onKey = e => {
+    if (document.querySelector('.overlay')) return;
+    const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'h' || k === 'H') doHint();
+    else if (k === 'f' || k === 'F') handle && handle.flip && handle.flip();
+    else if (k === 'n' || k === 'N' || (k === 'Enter' && !(t && t.tagName === 'BUTTON'))) { if (kind !== 'rush') onNext(); }
+    else if (k === 'Escape') leaveDialog();
+    else if (/^[1-5]$/.test(k)) {
+      const btns = [...boardHost.querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent !== null);
+      const b = btns[Number(k) - 1]; if (b) { e.preventDefault(); b.click(); }
+    }
+  };
+  document.addEventListener('keydown', onKey);
+
+  function cleanup() {
+    document.removeEventListener('keydown', onKey);
+    clearInterval(nudgeTimer); clearInterval(rushTimer); clearTimeout(advTimer);
+    if (handle) { try { handle.destroy && handle.destroy(); } catch (e) { /* */ } handle = null; }
+    if (!finished && kind === 'rush') {
+      // leaving a rush any other way (nav bar, Back) ends it: log the session and the high score
+      finished = true;
+      try { const sm = session.end(); if (sm && sm.served) app.toast(`Rush ended. Score ${sm.rushScore != null ? sm.rushScore : sm.correct}.`, 3500); } catch (e) { console.error(e); }
+    }
+    app.session = null;
+  }
+
+  showDrill();
+  return cleanup;
+}

@@ -1,0 +1,872 @@
+[
+ {
+  "id": "oi01",
+  "moves": [
+   "e4",
+   "e5",
+   "f4"
+  ],
+  "sourceTsvName": "King's Gambit",
+  "question": "You are Black. White has just played 2.f4. What is White aiming for?",
+  "choices": [
+   "Lure your e-pawn off the center, open the f-file and attack quickly",
+   "Fix the center with a pawn chain and expand slowly on the queenside",
+   "Trade pawns early and steer toward a quiet, slightly better endgame",
+   "Win your e-pawn back at once and keep a safe, solid king"
+  ],
+  "answer": 0,
+  "explanation": "2.f4 offers a pawn to pull Black's e-pawn away from the center and open the f-file. White accepts a weaker king for development and central control.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi02",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4",
+   "Bc5",
+   "b4"
+  ],
+  "sourceTsvName": "Italian Game: Evans Gambit",
+  "question": "You are Black. White just played 4.b4 against your bishop. What is the idea?",
+  "choices": [
+   "Trap your bishop with a4 and a5 and win a whole piece outright for free",
+   "Gain time on your bishop, then build a c3/d4 center with open lines",
+   "Start a queenside pawn storm aimed at your castled king",
+   "Swap off your dark-squared bishop to reach a simpler game"
+  ],
+  "answer": 1,
+  "explanation": "The b-pawn is a decoy: if the bishop takes it, c3 and d4 follow with tempo. White is paying a pawn for central space and development.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi03",
+  "moves": [
+   "e4",
+   "c5",
+   "d4",
+   "cxd4",
+   "c3"
+  ],
+  "sourceTsvName": "Sicilian Defense: Smith-Morra Gambit",
+  "question": "You are Black and White just played 3.c3 after your ...cxd4. What does White want?",
+  "choices": [
+   "Recapture on d4 next move and keep a classical extra center pawn",
+   "Close the center and slowly prepare a kingside pawn storm",
+   "Give a pawn for quick development and open c- and d-files",
+   "Steer for an early queen trade and a slightly better endgame"
+  ],
+  "answer": 2,
+  "explanation": "White plans Nxc3 and quick piece play for the pawn, using the open files and a lead in development. If Black takes and then falls behind in development, the gambit works.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi04",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "c5",
+   "d5",
+   "b5"
+  ],
+  "sourceTsvName": "Benko Gambit",
+  "question": "You are White. Black just played 3...b5. What is Black aiming for?",
+  "choices": [
+   "Win your d5 pawn by force after a quick ...e6 break",
+   "Prepare a kingside pawn storm with ...f5, ...g5 and ...h5 against your king",
+   "Lock the center so the position stays closed and slow",
+   "Give a pawn for open a- and b-files and long-diagonal pressure"
+  ],
+  "answer": 3,
+  "explanation": "Black gives a pawn for long-term queenside pressure and open files for the rooks, not for a quick attack. The compensation is positional and lasts into the endgame.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi05",
+  "moves": [
+   "e4",
+   "e5",
+   "d4",
+   "exd4",
+   "c3"
+  ],
+  "sourceTsvName": "Danish Gambit",
+  "question": "You are Black. White just played 3.c3, offering more pawns. What is a sound way to respond?",
+  "choices": [
+   "Strike back with ...d5 and be ready to return material",
+   "Take every pawn offered and hold on to all of them",
+   "Push ...a6 and ...b5 to stop White's bishop from developing",
+   "Bring the queen out early to defend your extra pawns"
+  ],
+  "answer": 0,
+  "explanation": "Against a gambit the defender's job is to give material back at the right moment and break open the center. A central ...d5 blunts the bishops and slows White's attack.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi06",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nf6",
+   "Nxe5",
+   "Nc6"
+  ],
+  "sourceTsvName": "Petrov's Defense: Stafford Gambit",
+  "question": "You are White. Black just answered 3.Nxe5 with ...Nc6. What is a sound way to respond?",
+  "choices": [
+   "Grab more material with an early queen raid on the queenside",
+   "Keep the pawn, develop calmly, and watch f2 and your king",
+   "Push f4 and g4 at once to seize space on the kingside",
+   "Return the pawn immediately to avoid any risk at all"
+  ],
+  "answer": 1,
+  "explanation": "Black's compensation is development and threats on f2, not the pawn. A calm, developed reply that watches the traps and keeps the extra pawn is the principled approach.",
+  "playerType": "gambit",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi07",
+  "moves": [
+   "e4",
+   "e5",
+   "f4",
+   "exf4",
+   "Nf3"
+  ],
+  "sourceTsvName": "King's Gambit Accepted: King's Knight's Gambit",
+  "question": "You are Black and have taken on f4; White has developed 3.Nf3. What is a sound general approach?",
+  "choices": [
+   "Defend the f4 pawn with ...g5, ...h6 and ...Bg7 at any cost",
+   "Castle queenside at once and push your h-pawn toward White's king",
+   "Develop, hit the center with ...d5, and don't cling to f4",
+   "Trade off every piece you can and head for an endgame"
+  ],
+  "answer": 2,
+  "explanation": "The extra pawn is a liability if you fall behind in development. Black needs central counterplay and a safe king, and may give the pawn back.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi08",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4",
+   "Bc5",
+   "b4"
+  ],
+  "sourceTsvName": "Italian Game: Evans Gambit",
+  "question": "You are Black facing 4.b4 on your bishop. What is a sound way to respond?",
+  "choices": [
+   "Take the pawn and keep grabbing more with the queen",
+   "Ignore the attack on your bishop and start a kingside pawn storm at once",
+   "Exchange your knight on c6 to slow White's development",
+   "Decline with ...Bb6, or accept and be ready to return the pawn"
+  ],
+  "answer": 3,
+  "explanation": "Black can take the pawn, but only with the plan of untangling and returning material if needed. Greed with the queen or ignoring the threat lets White's center and lead in development decide the game.",
+  "playerType": "gambit",
+  "confidence": "high"
+ },
+ {
+  "id": "oi09",
+  "moves": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "Bf4",
+   "c5",
+   "e3"
+  ],
+  "sourceTsvName": "Queen's Pawn Game: London System",
+  "question": "You are Black and have played ...c5. White answers 4.e3. What does White want?",
+  "choices": [
+   "Reach the same familiar setup: Bd3, Nbd2, c3 and castle",
+   "Sacrifice a pawn on the queenside to open lines for the rooks",
+   "Launch an immediate kingside pawn storm with g4 and h4",
+   "Force an early queen trade and a dull, drawish endgame"
+  ],
+  "answer": 0,
+  "explanation": "London players choose a familiar structure and play it nearly regardless of Black's choices. The aim is comfort and a known plan, not early tactics.",
+  "playerType": "system",
+  "confidence": "high"
+ },
+ {
+  "id": "oi10",
+  "moves": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "Bf4",
+   "c5",
+   "e3"
+  ],
+  "sourceTsvName": "Queen's Pawn Game: London System",
+  "question": "You are Black. After 4.e3 what is a sound way to disrupt the London setup?",
+  "choices": [
+   "Chase the bishop with ...h6 and ...g5 before developing any other pieces",
+   "Pressure d4 and b2 with ...Nc6 and ...Qb6 before White is set",
+   "Castle queenside quickly and leave the center to White",
+   "Trade queens immediately and play for a simple endgame"
+  ],
+  "answer": 1,
+  "explanation": "Systems rely on being left alone. Hitting d4 with c5 and Nc6, and using the queen against b2 and d4, forces the player out of autopilot.",
+  "playerType": "system",
+  "confidence": "high"
+ },
+ {
+  "id": "oi11",
+  "moves": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "e3"
+  ],
+  "sourceTsvName": "Queen's Pawn Game: Colle System",
+  "question": "You are Black. White just played 3.e3. What is White aiming for?",
+  "choices": [
+   "A fast kingside pawn storm with g4 and h4 against your king",
+   "A pawn sacrifice to open the c- and d-files",
+   "A compact setup with Bd3 and O-O, then the e4 break",
+   "An early queen sortie to h5 aimed at f7"
+  ],
+  "answer": 2,
+  "explanation": "The Colle is a setup, not a tactic: build e3 and Bd3, castle, then play e4 once pieces are ready. White is trading flexibility for comfort.",
+  "playerType": "system",
+  "confidence": "high"
+ },
+ {
+  "id": "oi12",
+  "moves": [
+   "d4",
+   "d5",
+   "Nf3",
+   "Nf6",
+   "e3",
+   "e6",
+   "Bd3"
+  ],
+  "sourceTsvName": "Queen's Pawn Game: Colle System",
+  "question": "You are Black. White has set up with e3 and Bd3. What is a sound way to meet the plan?",
+  "choices": [
+   "Wait passively and let White finish the setup first",
+   "Push ...g5 straight away to attack White's king",
+   "Trade off bishops and queens as fast as possible",
+   "Hit the center with ...c5 and ...Nc6 so e4 isn't free"
+  ],
+  "answer": 3,
+  "explanation": "The Colle depends on the e4 break working. Challenging d4 with ...c5 and developing the queenside pieces makes White solve problems instead of following a script.",
+  "playerType": "system",
+  "confidence": "high"
+ },
+ {
+  "id": "oi13",
+  "moves": [
+   "Nf3",
+   "d5",
+   "g3"
+  ],
+  "sourceTsvName": "King's Indian Attack",
+  "question": "You are Black. White opened 1.Nf3 and followed with 2.g3. What is White aiming for?",
+  "choices": [
+   "The same fianchetto setup against almost anything, then e4",
+   "A quick pawn gambit to open the center early",
+   "An immediate big center with d4 and e4 together",
+   "A queenside pawn storm with a4 and b4 straight away, before castling"
+  ],
+  "answer": 0,
+  "explanation": "The King's Indian Attack is a system: the same piece placement regardless of Black's reply, then e4 and play on the kingside.",
+  "playerType": "system",
+  "confidence": "high"
+ },
+ {
+  "id": "oi14",
+  "moves": [
+   "Nf3",
+   "d5",
+   "g3"
+  ],
+  "sourceTsvName": "King's Indian Attack",
+  "question": "You are Black facing 2.g3. What is a sound way to respond?",
+  "choices": [
+   "Copy White's fianchetto and avoid moving any center pawns",
+   "Take central space with ...e5 or ...c5 and develop normally",
+   "Rush a kingside pawn storm before developing your pieces",
+   "Sacrifice a piece early to blow open the center"
+  ],
+  "answer": 1,
+  "explanation": "A slow system gives the opponent time. A sensible central setup and normal development usually leaves White with only a flexible, quiet position.",
+  "playerType": "system",
+  "confidence": "high"
+ },
+ {
+  "id": "oi15",
+  "moves": [
+   "d4",
+   "f5",
+   "c4",
+   "Nf6",
+   "g3",
+   "e6",
+   "Bg2",
+   "Be7",
+   "Nf3",
+   "O-O",
+   "O-O",
+   "d5"
+  ],
+  "sourceTsvName": "Dutch Defense: Stonewall Variation",
+  "question": "You are White. Black has played the pawn wall ...d5/e6/f5. What is Black aiming for?",
+  "choices": [
+   "A queenside minority attack with ...b5 and ...b4",
+   "An immediate ...e5 break to open the center",
+   "A fixed pawn wall that grips e4 and backs a kingside attack",
+   "To give up the center and play like a hypermodern, fianchettoing both bishops"
+  ],
+  "answer": 2,
+  "explanation": "The Stonewall fixes the center and takes control of e4 with pawns. Black plans kingside play, often with a knight on e4.",
+  "playerType": "system",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi16",
+  "moves": [
+   "d4",
+   "f5",
+   "c4",
+   "Nf6",
+   "g3",
+   "e6",
+   "Bg2",
+   "Be7",
+   "Nf3",
+   "O-O",
+   "O-O",
+   "d5"
+  ],
+  "sourceTsvName": "Dutch Defense: Stonewall Variation",
+  "question": "You are White. What is a sound way to disrupt the Stonewall plan?",
+  "choices": [
+   "Attack the f5 pawn at once with an early g4",
+   "Open the h-file and castle queenside quickly",
+   "Trade every minor piece and keep the center locked until the endgame",
+   "Use the weak e5 square and Black's hemmed-in bishop"
+  ],
+  "answer": 3,
+  "explanation": "The pawn wall leaves e5 without pawn protection and blocks Black's c8 bishop. Plans that aim pieces at those weaknesses are the sound response.",
+  "playerType": "system",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi17",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4"
+  ],
+  "sourceTsvName": "Italian Game",
+  "question": "You are Black. White has developed 3.Bc4. What is White aiming for?",
+  "choices": [
+   "Normal development: pressure f7, castle, then c3 and d4",
+   "An immediate bishop sacrifice on f7 to expose your king",
+   "An early queen raid to h5 combined with Ng5",
+   "A closed queenside pawn chain with a4 and b4"
+  ],
+  "answer": 0,
+  "explanation": "The Italian is the textbook developing opening: occupy the center, develop, castle, then expand in the center. The f7 pressure is a plan, not an immediate threat.",
+  "playerType": "classical",
+  "confidence": "high"
+ },
+ {
+  "id": "oi18",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bb5"
+  ],
+  "sourceTsvName": "Ruy Lopez",
+  "question": "You are Black facing 3.Bb5. What is a sound way to respond?",
+  "choices": [
+   "Hit e4 at once with an early ...Qh4",
+   "Ask the bishop with ...a6 and keep developing normally",
+   "Start a kingside pawn storm with ...h6 and ...g5",
+   "Castle queenside before developing the kingside pieces"
+  ],
+  "answer": 1,
+  "explanation": "The Lopez builds pressure slowly. Calm development and ...a6 are standard; early queen raids and pawn storms just waste time.",
+  "playerType": "classical",
+  "confidence": "high"
+ },
+ {
+  "id": "oi19",
+  "moves": [
+   "d4",
+   "d5",
+   "c4",
+   "e6"
+  ],
+  "sourceTsvName": "Queen's Gambit Declined",
+  "question": "You are White. Black has declined the gambit with ...e6. What is Black aiming for?",
+  "choices": [
+   "A kingside pawn storm with ...f5 and ...g5",
+   "To give up the center and fianchetto both bishops behind closed pawns",
+   "Hold d5 solidly, develop, and free the c8 bishop later",
+   "To grab the c4 pawn and keep it with ...b5"
+  ],
+  "answer": 2,
+  "explanation": "The QGD is the classic solid defense: hold d5, develop, and accept a slightly passive c8 bishop for a sturdy position.",
+  "playerType": "classical",
+  "confidence": "high"
+ },
+ {
+  "id": "oi20",
+  "moves": [
+   "e4",
+   "e6",
+   "d4",
+   "d5"
+  ],
+  "sourceTsvName": "French Defense",
+  "question": "You are White facing the French. What is a sound way to respond to Black's plan?",
+  "choices": [
+   "Win the d5 pawn quickly and ignore the pawn structure",
+   "Start a kingside pawn storm before developing pieces",
+   "Give up the center and rely on fast development",
+   "Gain space or keep tension, and target the chain's base"
+  ],
+  "answer": 3,
+  "explanation": "The French fights over the pawn chain: Black undermines with ...c5 and ...f6. White's plan should address that and exploit Black's passive bishop.",
+  "playerType": "classical",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi21",
+  "moves": [
+   "e4",
+   "c6",
+   "d4",
+   "d5"
+  ],
+  "sourceTsvName": "Caro-Kann Defense",
+  "question": "You are White. Black has played the Caro-Kann setup. What is Black aiming for?",
+  "choices": [
+   "A solid d5 backed by c6, with the bishop out before ...e6",
+   "A pawn gambit to open lines for a fast attack",
+   "An early queen sortie to pressure your center",
+   "A French-style chain with the light-squared bishop stuck behind e6"
+  ],
+  "answer": 0,
+  "explanation": "The Caro-Kann trades some space for structural soundness: the c8 bishop gets out before ...e6, avoiding the French problem.",
+  "playerType": "classical",
+  "confidence": "high"
+ },
+ {
+  "id": "oi22",
+  "moves": [
+   "e4",
+   "d5"
+  ],
+  "sourceTsvName": "Scandinavian Defense",
+  "question": "You are White. Black has played 1...d5. What is a sound way to respond?",
+  "choices": [
+   "Defend e4 with f3 and let Black keep the center for the time being",
+   "Take on d5 and develop with tempo against the queen",
+   "Ignore d5 and develop the same piece twice",
+   "Push g4 early to undermine the d5 pawn"
+  ],
+  "answer": 1,
+  "explanation": "The early queen recapture invites development with tempo. Taking and gaining time is the normal approach.",
+  "playerType": "classical",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi23",
+  "moves": [
+   "e4",
+   "c5"
+  ],
+  "sourceTsvName": "Sicilian Defense",
+  "question": "You are White. Black has replied 1...c5. What is Black aiming for?",
+  "choices": [
+   "A symmetrical position with no real imbalance",
+   "A quick kingside pawn storm with ...f5, ...g5 and ...h5 against your king",
+   "An unbalanced game: a wing pawn traded for your d-pawn",
+   "To avoid any fight for the center at all"
+  ],
+  "answer": 2,
+  "explanation": "The Sicilian trades a flank pawn for a center pawn, creating asymmetry and chances to counter-punch.",
+  "playerType": "classical",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi24",
+  "moves": [
+   "d4",
+   "d5",
+   "c4",
+   "dxc4"
+  ],
+  "sourceTsvName": "Queen's Gambit Accepted",
+  "question": "You are White. Black has accepted the gambit. What is a sound way to respond?",
+  "choices": [
+   "Push a wing pawn storm and ignore development",
+   "Give up the center with an early f4 push",
+   "Trade off pieces so you never need to recapture",
+   "Develop with e3 and Nf3 and regain c4 later"
+  ],
+  "answer": 3,
+  "explanation": "White's pawn is normally regained, so there is no need for panic. Natural development and a central grip are the principled response.",
+  "playerType": "classical",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi25",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "Bg7",
+   "e4",
+   "d6"
+  ],
+  "sourceTsvName": "King's Indian Defense: Normal Variation",
+  "question": "You are White. Black has allowed a big center with ...d6. What is Black aiming for?",
+  "choices": [
+   "Let you build the center, then hit it with ...e5 or ...c5",
+   "Trade pieces and hold a passive position for a draw",
+   "Hold the center with its own pawns on d5 and e5, matching your setup",
+   "Avoid all pawn breaks and wait for your mistake"
+  ],
+  "answer": 0,
+  "explanation": "Hypermodern players invite a big center and then undermine it with pieces and pawn breaks.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi26",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6",
+   "Nc3",
+   "d5"
+  ],
+  "sourceTsvName": "Grünfeld Defense",
+  "question": "You are White facing ...d5 in the Grünfeld. What is a sound way to respond?",
+  "choices": [
+   "Push every center pawn forward as far as it will go",
+   "Keep the center backed by pieces and prepare for ...c5",
+   "Ignore the center and castle queenside straight away",
+   "Give up the center pawns for a quick kingside attack"
+  ],
+  "answer": 1,
+  "explanation": "A center that stays supported by pieces is hard to undermine; one that is just pushed forward becomes a target.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi27",
+  "moves": [
+   "e4",
+   "d6",
+   "d4",
+   "Nf6",
+   "Nc3",
+   "g6"
+  ],
+  "sourceTsvName": "Pirc Defense",
+  "question": "You are White. Black has played the Pirc setup. What is Black aiming for?",
+  "choices": [
+   "Mirror your center with pawns on e5 and d5",
+   "Win a pawn by force in the next few moves",
+   "Concede the center, fianchetto, and strike later",
+   "Close the center completely and play for a quiet draw from the start"
+  ],
+  "answer": 2,
+  "explanation": "The Pirc concedes space for flexibility, relying on the g7 bishop and a later central break.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi28",
+  "moves": [
+   "e4",
+   "Nf6",
+   "e5",
+   "Nd5"
+  ],
+  "sourceTsvName": "Alekhine Defense",
+  "question": "You are White facing the Alekhine. What is a sound way to respond?",
+  "choices": [
+   "Push more pawns forward before developing pieces",
+   "Leave the e5 pawn and castle queenside quickly",
+   "Trade off all the center pawns straight away",
+   "Take space but keep developing to support e5"
+  ],
+  "answer": 3,
+  "explanation": "The Alekhine provokes the e-pawn forward and then attacks it. Space is useful only if the pieces keep up.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi29",
+  "moves": [
+   "e4",
+   "g6",
+   "d4",
+   "Bg7"
+  ],
+  "sourceTsvName": "Modern Defense",
+  "question": "You are White facing the Modern Defense. What is a sound way to respond?",
+  "choices": [
+   "Take space, develop, and be ready for ...c5 or ...e5",
+   "Launch an early kingside pawn storm and leave the center to look after itself",
+   "Trade queens quickly and aim for an endgame",
+   "Sit behind your pawns and wait for Black to act"
+  ],
+  "answer": 0,
+  "explanation": "Black delays commitment and counts on later central breaks, so White should take space but keep the center well supported.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi30",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nc3",
+   "Bb4"
+  ],
+  "sourceTsvName": "Nimzo-Indian Defense",
+  "question": "You are White. Black has played ...Bb4. What is Black aiming for?",
+  "choices": [
+   "Win the d4 pawn by force within a few moves",
+   "Pin the c3 knight, control e4, and aim to double your pawns",
+   "Launch an immediate pawn storm on the kingside",
+   "Hold the center with pawns and keep the bishop at home on f8 for defense"
+  ],
+  "answer": 1,
+  "explanation": "The pin on c3 and control of e4 are the point: Black fights for the center with pieces.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi31",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e6",
+   "Nc3",
+   "Bb4"
+  ],
+  "sourceTsvName": "Nimzo-Indian Defense",
+  "question": "You are White facing ...Bb4. What is a sound way to respond?",
+  "choices": [
+   "Ignore the pin and push a wing pawn instead",
+   "Trade queens at once and stop developing",
+   "Meet the pin with a plan such as e3, Qc2 or a3",
+   "Retreat the queen to the back rank and give up the center"
+  ],
+  "answer": 2,
+  "explanation": "There are several standard ways to deal with the pin. What is unsound is simply ignoring it.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi32",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "g6"
+  ],
+  "sourceTsvName": "King's Indian Defense",
+  "question": "You are White. Black has played ...Nf6 and ...g6. What is a sound way to respond?",
+  "choices": [
+   "Rush a kingside pawn storm before developing",
+   "Hold back all your center pawns to stay solid",
+   "Trade queens early to avoid a sharp middlegame",
+   "Take space but develop, ready for ...e5 or ...c5"
+  ],
+  "answer": 3,
+  "explanation": "Space is good if supported. A fast pawn storm without development leaves a target.",
+  "playerType": "hypermodern",
+  "confidence": "high"
+ },
+ {
+  "id": "oi33",
+  "moves": [
+   "c4"
+  ],
+  "sourceTsvName": "English Opening",
+  "question": "You are Black. White has opened 1.c4. What is White aiming for?",
+  "choices": [
+   "Stay flexible and pick a structure after seeing yours",
+   "A forced gambit that opens lines for a quick attack against your king",
+   "An immediate pawn center with e4 and d4 next",
+   "The same fixed system whatever you play against it"
+  ],
+  "answer": 0,
+  "explanation": "1.c4 commits to little. White can transpose into many structures later.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi34",
+  "moves": [
+   "c4"
+  ],
+  "sourceTsvName": "English Opening",
+  "question": "You are Black facing 1.c4. What is a sound way to respond?",
+  "choices": [
+   "Wait with a-pawn and h-pawn moves to see White's plan",
+   "Claim your share of the center with ...e5 or ...d5",
+   "Copy every White move and keep the position symmetrical",
+   "Start a kingside pawn storm before developing pieces"
+  ],
+  "answer": 1,
+  "explanation": "White hasn't taken the center. A natural central setup is fine against a flexible opening.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi35",
+  "moves": [
+   "Nf3"
+  ],
+  "sourceTsvName": "Zukertort Opening",
+  "question": "You are Black facing 1.Nf3. What is White aiming for?",
+  "choices": [
+   "A fixed attacking system against any reply",
+   "An immediate pawn gambit in the center",
+   "Keep options open and delay central pawn moves",
+   "A rapid kingside pawn storm with g4 and h4 against your king"
+  ],
+  "answer": 2,
+  "explanation": "1.Nf3 keeps options open and often transposes. The aim is to reach a comfortable, flexible structure.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi36",
+  "moves": [
+   "Nf3"
+  ],
+  "sourceTsvName": "Zukertort Opening",
+  "question": "You are Black. What is a sound way to respond to 1.Nf3?",
+  "choices": [
+   "Start a wing pawn storm before developing",
+   "Copy White's moves to keep things level",
+   "Give up the center and fianchetto both bishops behind closed pawns",
+   "Take the center with ...d5 or ...c5 and develop"
+  ],
+  "answer": 3,
+  "explanation": "1.Nf3 doesn't claim the center. Natural central moves and development are sound.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi37",
+  "moves": [
+   "Nf3",
+   "d5",
+   "c4"
+  ],
+  "sourceTsvName": "Réti Opening",
+  "question": "You are Black. White has played 2.c4 against your d5. What is White aiming for?",
+  "choices": [
+   "Pressure d5 from the flank and stay flexible",
+   "Play an early e4 push to grab the center",
+   "Set up a gambit with an early queen raid",
+   "Prepare a kingside pawn storm with h4 and g4"
+  ],
+  "answer": 0,
+  "explanation": "The Réti challenges the center from the side rather than occupying it with pawns, keeping structure options open.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi38",
+  "moves": [
+   "Nf3",
+   "d5",
+   "c4"
+  ],
+  "sourceTsvName": "Réti Opening",
+  "question": "You are Black facing 2.c4. What is a sound way to respond?",
+  "choices": [
+   "Take on c4 and hold the pawn with ...b5",
+   "Support the center with ...e6 or ...c6 and develop",
+   "Ignore the center and castle queenside quickly, then push the h-pawn",
+   "Sacrifice a piece early to open lines"
+  ],
+  "answer": 1,
+  "explanation": "Black has several sound set-ups. Trying to cling to a pawn at all costs is the tempting but wrong one.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi39",
+  "moves": [
+   "c4",
+   "c5",
+   "Nf3"
+  ],
+  "sourceTsvName": "English Opening: Symmetrical Variation",
+  "question": "You are Black. After 1.c4 c5 2.Nf3 what kind of game is White steering toward?",
+  "choices": [
+   "A forced tactical fight full of early sacrifices",
+   "An immediate attack against your king",
+   "A balanced, flexible game decided by maneuvering",
+   "A quick repetition that ends in an early draw"
+  ],
+  "answer": 2,
+  "explanation": "Symmetrical English positions are balanced and slow. The result depends on maneuvering and understanding, not early tactics.",
+  "playerType": "universal",
+  "confidence": "medium"
+ },
+ {
+  "id": "oi40",
+  "moves": [
+   "c4",
+   "e5",
+   "Nf3"
+  ],
+  "sourceTsvName": "English Opening: King's English Variation, Nimzowitsch Variation",
+  "question": "You are Black. After 1.c4 e5 2.Nf3 what is a sound way to respond?",
+  "choices": [
+   "Push ...f5 and ...g5 to grab kingside space",
+   "Trade queens quickly and give up the center to reach an endgame early",
+   "Attack early with the queen before developing",
+   "Develop with ...Nc6 and ...Nf6 and keep your center"
+  ],
+  "answer": 3,
+  "explanation": "Black already has a good center; calm development is more reliable than early pawn pushes.",
+  "playerType": "universal",
+  "confidence": "medium"
+ }
+]

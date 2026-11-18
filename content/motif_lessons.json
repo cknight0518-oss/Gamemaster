@@ -1,0 +1,3308 @@
+{
+ "version": 1,
+ "routine": {
+  "title": "The search routine",
+  "steps": [
+   {
+    "name": "Your checks, captures and threats",
+    "text": "Start with your own forcing moves. List every check, then every capture, then every move that makes a direct threat such as attacking a piece or threatening mate. Include the silly-looking ones. Forcing moves limit what the opponent can do, so they are the easiest to calculate."
+   },
+   {
+    "name": "Their checks, captures and threats",
+    "text": "Now do the same for the opponent, as if it were their move. What would they check, capture or threaten? Ask in particular what their last move does: what did it attack, what did it stop defending, and what line did it open?"
+   },
+   {
+    "name": "Loose pieces",
+    "text": "For every piece on the board, yours and theirs, ask what defends it. A piece with no defender, or one attacked by something cheaper, is a target. Many tactics are only a capture of something loose, and many blunders leave a piece loose."
+   },
+   {
+    "name": "Lined-up pieces",
+    "text": "Look for two pieces on the same rank, file or diagonal, especially a king, queen or rook behind another piece. Lined-up pieces are where pins, skewers, discovered attacks and double checks come from. Also look for pieces that block your own long-range pieces."
+   },
+   {
+    "name": "King safety",
+    "text": "Look at both kings. Count each king's flight squares and note which are blocked by its own pieces or covered by the enemy. A king with few squares is the target for mating ideas, such as back-rank and smothered mates, and a back rank with no escape square is a warning for your own king."
+   },
+   {
+    "name": "Calculate their best reply",
+    "text": "Pick your candidate move and play it out. After it, ask what the opponent's best reply is, not the reply you hope for. Check every forcing answer they have: each check, each capture, each way to block or run. If you find a reply that spoils the idea, go back to the list."
+   },
+   {
+    "name": "Blunder-check before moving",
+    "text": "Before you touch the piece, check the square you are moving to. Can it be captured, and by what? Does the move leave something of yours undefended, or open a line to your king? Then play the move."
+   }
+  ]
+ },
+ "motifs": [
+  {
+   "id": "fork",
+   "moduleId": "m1",
+   "order": 1,
+   "title": "The fork",
+   "summary": "One move attacks two pieces at once, so the opponent can only save one.",
+   "body": "A fork is a single move that attacks two or more enemy pieces at the same time. The opponent can answer only one threat per move, so you usually win the other piece.\n\nAny piece can fork. Knights do it most often, because a knight's attack cannot be blocked and it can reach pieces that are worth more than it is. Queens fork along files, ranks and diagonals, a pawn move can fork two pieces diagonally, and in an endgame even a king can fork.\n\nThe strongest fork includes a check. If one of the targets is the king, the opponent has to answer the check, and you collect the other target on the next move. A knight that attacks a king and a queen is sometimes called a royal fork.\n\nTwo conditions have to hold. The forking piece needs a safe square: if it can simply be captured, you have only lost a piece. And the targets should be worth winning, meaning they are loose (undefended) or worth more than your forking piece.\n\nOften the fork is not there yet, and a forcing move creates it. A capture, a check or a sacrifice can drag a piece onto the square where it becomes a target. So when you see no fork, ask whether a forcing move would produce one.",
+   "spot": [
+    "Two enemy pieces, or a king and a piece, that a single square of yours would attack together (for a knight, look for squares a knight-move from both).",
+    "An enemy piece that has no defender, or is worth more than your forking piece.",
+    "A check you can give that also attacks something else.",
+    "Enemy pieces that look unconnected and do not guard each other, so one move can hit both.",
+    "Before you play it, who can capture the forking piece on its new square?"
+   ],
+   "missTip": "Before moving, list every square your knight, queen or pawn can reach and write down what each would attack. Prefer the squares that give check.",
+   "examples": [
+    {
+     "puzzleId": "nTxc7",
+     "fen": "r2qkb1r/pp3ppp/4pn2/3p4/3P1B2/3P4/PP1N1PPP/2RQK2R b Kkq - 0 10",
+     "moves": [
+      "f8b4",
+      "d1a4",
+      "d8d7",
+      "a4b4"
+     ],
+     "lookFirst": "Black has just played Bb4. Check whether anything defends that bishop. Then look at the diagonal from a4 to Black's king on e8, and ask which White piece can reach it.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qa4+ gives check along the diagonal to the king on e8, and it also attacks the bishop on b4. That is the fork: one move, two targets, and one of them is the king."
+      },
+      {
+       "ply": 2,
+       "text": "Black blocks with Qd7. That answers the check, but the bishop on b4 is still attacked and still has no defender."
+      },
+      {
+       "ply": 3,
+       "text": "Qxb4 takes the bishop. The queen on b4 is not attacked by any Black piece, so the capture costs White nothing."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b4",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "b4",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "a4",
+       "to": "e8",
+       "except": []
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d1",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "d1",
+       "to": "a4",
+       "except": []
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "a4",
+       "target": "e8"
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "a4",
+       "target": "b4"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "a4",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "a4",
+       "target": "b4"
+      },
+      {
+       "type": "attackerCount",
+       "after": 2,
+       "square": "b4",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "B"
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "b4",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "b4",
+       "piece": "Q",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle nTxc7"
+    },
+    {
+     "puzzleId": "tQuR4",
+     "fen": "r1b2rk1/1pq2p1p/p5p1/2b3B1/3n2Q1/1P3NP1/P1P2PBP/R4RK1 w - - 2 18",
+     "moves": [
+      "g4f4",
+      "d4e2",
+      "g1h1",
+      "e2f4"
+     ],
+     "lookFirst": "White has just moved the queen to f4. Black's knight on d4 can jump to several squares. For each one, ask what it would attack, and in particular whether it would hit the king on g1 and the queen at the same time.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Ne2+ gives check to the king on g1 and attacks the queen on f4 in the same move. No White piece attacks e2, so the knight cannot be captured."
+      },
+      {
+       "ply": 2,
+       "text": "White gets out of check with Kh1. The queen stays where it was, and the knight on e2 still attacks it."
+      },
+      {
+       "ply": 3,
+       "text": "Nxf4 takes the queen. White saved the king, and that cost the queen."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d4",
+       "piece": "N",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f4",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "e2",
+       "target": "g1"
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "e2",
+       "target": "f4"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "e2",
+       "by": "w",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e2",
+       "piece": "N",
+       "color": "b"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "e2",
+       "target": "f4"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "Q"
+      }
+     ],
+     "source": "lichess puzzle tQuR4"
+    }
+   ],
+   "verified": "Fork/target claims are chess.js assertions (tools/check_motifs.mjs); both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "pin",
+   "moduleId": "m1",
+   "order": 2,
+   "title": "The pin",
+   "summary": "A piece cannot move without exposing a more valuable piece behind it.",
+   "body": "A pin is an attack on a piece that cannot move without exposing a more valuable piece behind it. The attacker has to be a bishop, rook or queen, because only those pieces move along lines. The two enemy pieces must stand on the same line with nothing between them.\n\nThere are two kinds. In an absolute pin, the piece behind is the king. The pinned piece is not allowed to leave the line at all, because that would put its own king in check. In a relative pin, the piece behind is something valuable, such as a queen or rook. The pinned piece can legally move, but doing so loses the piece behind it.\n\nA pinned piece is weak even when it is not attacked a second time. An absolutely pinned piece cannot capture anything off the line, so it stops defending the squares it would otherwise guard. It can still move along the line of the pin, including capturing the attacker.\n\nThe usual way to win a pinned piece is to attack it again, with a pawn or another piece, since it cannot run away. Look for pins against your own pieces too: a knight pinned to your king is a target, not a defender.",
+   "spot": [
+    "An enemy king, queen or rook on the same rank, file or diagonal as a lesser piece of theirs, with your bishop, rook or queen able to reach that line.",
+    "Nothing standing between the pinned piece and the piece behind it.",
+    "A pinned piece with no defender, or one you can attack a second time with a pawn.",
+    "An enemy king on a line with another piece: a move that attacks the front piece may pin it.",
+    "For absolute pins, check that the pinned piece truly has no legal move off the line."
+   ],
+   "missTip": "When a king or queen stands on a line with another enemy piece, ask which of your bishops, rooks or queens can reach that line. A pinned piece cannot run, so attack it again.",
+   "examples": [
+    {
+     "puzzleId": "2WdJF",
+     "fen": "1k6/p1p2prp/1p2q3/8/4P3/1B3P2/KP1R2P1/7R b - - 2 25",
+     "moves": [
+      "e6c6",
+      "d2d8",
+      "b8b7",
+      "b3d5"
+     ],
+     "lookFirst": "Black has just put the queen on c6, and Black's king is on b8, next to the b7 square. If White could give a check that sent the king to b7, the king and queen would share a diagonal. White has a bishop on b3 and a rook on d2. See whether White has such a check, and a piece that can use the diagonal.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rd8+ is check along the eighth rank. Black has no way to take the rook or block, so the king has to move, and Kb7 is its only legal move."
+      },
+      {
+       "ply": 2,
+       "text": "Black plays Kb7, the only legal move. The king now stands next to its queen on the c6 square, on one diagonal."
+      },
+      {
+       "ply": 3,
+       "text": "Bd5 attacks the queen on c6. The king on b7 is directly behind the queen on that diagonal, so the queen is pinned to the king. It can only move along the diagonal, and the one move there is Qxd5, which gives up the queen for a bishop because the pawn on e4 and the rook on d8 both cover d5."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "c6",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b3",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d2",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 1,
+       "square": "b8",
+       "count": 1
+      },
+      {
+       "type": "clear",
+       "after": 2,
+       "from": "b7",
+       "to": "c6",
+       "except": []
+      },
+      {
+       "type": "piece",
+       "after": 2,
+       "square": "c6",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 2,
+       "square": "b7",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "line",
+       "after": 3,
+       "from": "d5",
+       "through": "c6",
+       "to": "b7"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "c6",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "b7",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 3,
+       "square": "c6",
+       "count": 1
+      },
+      {
+       "type": "legal",
+       "after": 3,
+       "san": "Qxd5"
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "d5",
+       "by": "w",
+       "count": 2
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "e4",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "d8",
+       "piece": "R",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle 2WdJF"
+    },
+    {
+     "puzzleId": "7d9yQ",
+     "fen": "8/8/3Kp3/k2bP1Rp/2r4P/6B1/8/8 b - - 1 54",
+     "moves": [
+      "c4c3",
+      "g3e1",
+      "a5a4",
+      "e1c3"
+     ],
+     "lookFirst": "Black's rook has just moved to c3, and Black's king is on a5. The rook has no defender. White's bishop on g3 can reach several squares, so look for the one that attacks the rook in a way that also involves the king.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Be1 attacks the rook on c3. The rook stands between the bishop and the king on a5 on one diagonal, so it is pinned to the king. A rook cannot move along a diagonal, so it has no legal move, and nothing defends it."
+      },
+      {
+       "ply": 2,
+       "text": "Black plays Ka4. The king has left the diagonal, so the pin is over, but the rook is still attacked and still has no defender."
+      },
+      {
+       "ply": 3,
+       "text": "Bxc3 wins the rook, and the bishop on c3 is not attacked by any Black piece."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "c3",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a5",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g3",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "c3",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "line",
+       "after": 1,
+       "from": "e1",
+       "through": "c3",
+       "to": "a5"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e1",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 1,
+       "square": "c3",
+       "count": 0
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "c3",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "e1",
+       "target": "c3"
+      },
+      {
+       "type": "attackerCount",
+       "after": 2,
+       "square": "c3",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "c3",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "c3",
+       "piece": "B",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle 7d9yQ"
+    }
+   ],
+   "verified": "Pin lines and \"no legal move\" claims are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "skewer",
+   "moduleId": "m1",
+   "order": 3,
+   "title": "The skewer",
+   "summary": "Attack a valuable piece in front; when it moves, you take what stands behind it.",
+   "body": "A skewer is a pin in reverse. You attack a valuable piece along a line, it has to move, and the piece standing behind it on the same line is left exposed and gets captured. Only bishops, rooks and queens can skewer, since they move along lines.\n\nThe classic skewer is a check. The king stands in front, another piece sits behind it on the same rank, file or diagonal, and you check the king from the other side. The king has to leave the line, and you take what was behind. The same works against a queen with a rook behind it: the queen moves and the rook falls.\n\nThe difference from a pin is the order of the pieces. In a pin, the less valuable piece is in front and the more valuable one is behind, so the front piece is stuck. In a skewer, the more valuable piece is in front, so it is forced to move and the lesser piece behind is what you win.\n\nSkewers appear whenever two enemy pieces share a line, most often a king and a rook, on the back rank or in a rook endgame. Before you play one, make sure the attacking piece is safe. If the king can simply capture it, or an enemy piece can block, the idea fails.",
+   "spot": [
+    "Two enemy pieces on one rank, file or diagonal, the more valuable one nearer to you.",
+    "A king and a rook (or queen) lined up, with your slider able to check from the far side.",
+    "A check from a long way off, so that the king cannot capture your piece.",
+    "The line behind the king empty up to the rear piece.",
+    "Rook and bishop endgames: any check where the king stands in line with another piece."
+   ],
+   "missTip": "When you see a check, look at what stands behind the king on the line of the check. If a piece does, the check may win it.",
+   "examples": [
+    {
+     "puzzleId": "MBETY",
+     "fen": "3r1k2/7R/p7/1p6/2p2P2/2Pr1P1P/2K1R3/8 b - - 2 41",
+     "moves": [
+      "d3f3",
+      "h7h8",
+      "f8f7",
+      "h8d8"
+     ],
+     "lookFirst": "Black's king is on f8 and Black's rook is on d8, both on the back rank. White's rook on h7 can get to that rank in one move. Think about which end of the rank to attack from.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rh8+ attacks the king along the eighth rank. The rook on d8 stands behind the king on the same line, so when the king steps away it will be exposed. That is a skewer: the more valuable piece is in front. No Black piece attacks the rook on h8."
+      },
+      {
+       "ply": 2,
+       "text": "Black plays Kf7, which gets the king off the rank. Now the rook on h8 attacks the rook on d8 with nothing in between, and no Black piece defends it."
+      },
+      {
+       "ply": 3,
+       "text": "Rxd8 takes the rook, and no Black piece can recapture."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h7",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "line",
+       "after": 1,
+       "from": "h8",
+       "through": "f8",
+       "to": "d8"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "h8",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "h8",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "h8",
+       "target": "d8"
+      },
+      {
+       "type": "attackerCount",
+       "after": 2,
+       "square": "d8",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "d8",
+       "by": "b",
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle MBETY"
+    },
+    {
+     "puzzleId": "Xbppt",
+     "fen": "8/r7/8/4P3/5Bp1/2k3P1/4K3/8 b - - 0 55",
+     "moves": [
+      "c3d4",
+      "f4e3",
+      "d4e5",
+      "e3a7"
+     ],
+     "lookFirst": "Black's king has just stepped to d4, and Black's rook is on a7. White has a bishop on f4 and a king on e2. Look for a bishop check that the White king protects, and then see what stands behind the Black king on the line of that check.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Be3+ attacks the king on d4 along the diagonal. Behind the king on that diagonal stands the rook on a7. The Black king cannot take the bishop, because the White king on e2 defends e3."
+      },
+      {
+       "ply": 2,
+       "text": "Black must get out of check, and Kxe5 does it by taking a pawn. The king has left the diagonal, so the rook on a7 is now attacked directly."
+      },
+      {
+       "ply": 3,
+       "text": "Bxa7 takes the rook. Black's king on e5 is far from a7, so nothing can recapture."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d4",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a7",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f4",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e2",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "line",
+       "after": 1,
+       "from": "e3",
+       "through": "d4",
+       "to": "a7"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "e3",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e3",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 2,
+       "piece": "P"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "e3",
+       "target": "a7"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "a7",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "e5",
+       "piece": "K",
+       "color": "b"
+      }
+     ],
+     "source": "lichess puzzle Xbppt"
+    }
+   ],
+   "verified": "Skewer lines (front piece, rear piece, empty squares between) are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "discoveredAttack",
+   "moduleId": "m1",
+   "order": 4,
+   "title": "The discovered attack",
+   "summary": "Move one piece to open a line for another, so two things are attacked at once.",
+   "body": "A discovered attack happens when you move one piece and, by doing so, open a line for another of your pieces that now attacks something. The piece that moves is the front piece. The piece whose line opens is behind it, and is usually a bishop, rook or queen.\n\nThe strength is that one move makes two threats: whatever the moving piece does, and whatever the piece behind it now attacks. The opponent can answer only one. It is strongest when the moving piece does something forcing, most of all when it gives check, because the opponent must answer the check and cannot save the piece that was uncovered. When the piece behind attacks the king, it is called a discovered check.\n\nBecause the opponent is busy, the moving piece is free to do things it normally could not. It can capture something, or even go to a square where it can be taken, as long as the threat behind is bigger. Giving up a piece with check while uncovering an attack on the queen is a typical pattern.\n\nTo look for it, find your own piece standing in front of a long-range piece of yours, on a line that points at something valuable. Then ask which move of the front piece creates a threat or a check of its own.",
+   "spot": [
+    "One of your pieces standing between your bishop, rook or queen and an enemy piece of value.",
+    "An enemy queen, rook or king on the line behind your own front piece.",
+    "A front piece with a check or a capture available: that makes the discovery decisive.",
+    "A move of the front piece to a square where it attacks a second target.",
+    "Before you play it, make sure the opponent has no check or capture of his own that comes first."
+   ],
+   "missTip": "Look at your own pieces that block your long-range pieces. Ask what happens if the blocker moves with check or with a capture.",
+   "examples": [
+    {
+     "puzzleId": "5xwaa",
+     "fen": "r2q3k/p1p3p1/3b1r1p/3Q3b/1P2p3/2P4P/P4PP1/RNB1NRK1 w - - 0 18",
+     "moves": [
+      "c1e3",
+      "d6h2",
+      "g1h2",
+      "d8d5"
+     ],
+     "lookFirst": "Black's queen is on d8 and White's queen is on d5. Black's own bishop on d6 sits between them on the d-file. Ask what would happen if that bishop moved with a threat of its own.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Bh2+ moves the bishop with check to the king on g1. This is the discovered attack: once the bishop leaves d6, Black's queen on d8 attacks White's queen on d5 down the open d-file. White must answer the check first, and then the queen is still attacked."
+      },
+      {
+       "ply": 2,
+       "text": "Kxh2 takes the bishop and gets out of check, but the queen on d5 is still attacked by the queen on d8."
+      },
+      {
+       "ply": 3,
+       "text": "Qxd5 takes the queen. Black gave a bishop for a queen, and White cannot recapture on d5."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d8",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d5",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d6",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "d8",
+       "to": "d5",
+       "except": [
+        "d6"
+       ]
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "d8",
+       "target": "d5"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "h2",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "g1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 2,
+       "piece": "B"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "d8",
+       "target": "d5"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "Q"
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "d5",
+       "by": "w",
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle 5xwaa"
+    },
+    {
+     "puzzleId": "0oDWd",
+     "fen": "4r1k1/R3Rpp1/p1p1r3/7p/PPbB3P/2P2P2/5K2/8 w - - 5 33",
+     "moves": [
+      "e7f7",
+      "e6e2",
+      "f2g3",
+      "c4f7"
+     ],
+     "lookFirst": "Black's bishop on c4 points along a diagonal at White's rook on f7, but Black's own rook on e6 is in the way. That rook can move along the e-file. Look for a rook move that gives check.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Re2+ moves the rook off e6 with check on the second rank. White's king cannot take it, since it is protected by the bishop on c4 and the rook on e8. The same move uncovers the bishop, which now attacks the rook on f7."
+      },
+      {
+       "ply": 2,
+       "text": "White's king steps away with Kg3. The check is over, but the bishop's line to f7 is still open."
+      },
+      {
+       "ply": 3,
+       "text": "Bxf7 takes the rook, using the line that Re2+ opened for the bishop."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "c4",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f7",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e6",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "c4",
+       "to": "f7",
+       "except": [
+        "e6"
+       ]
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "e2",
+       "by": "b",
+       "count": 2
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e2",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "c4",
+       "target": "f7"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "c4",
+       "target": "f7"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      }
+     ],
+     "source": "lichess puzzle 0oDWd"
+    }
+   ],
+   "verified": "Open-line and target claims are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "doubleCheck",
+   "moduleId": "m1",
+   "order": 5,
+   "title": "Double check",
+   "summary": "Two pieces give check at once, so the king has to move.",
+   "body": "A double check is a check from two pieces at the same time. It almost always comes from a discovered check: one piece moves and gives check itself, and by moving it uncovers a second piece that also gives check.\n\nA single check can be answered three ways: move the king, capture the checking piece, or block. Against two checking pieces, capturing and blocking do not work, because one move cannot deal with both checkers. The king has to move. That makes the opponent's reply forced, and if the king has no safe square, it is checkmate on the spot.\n\nSo when you look for a double check, count the king's flight squares first. If the king has only one or two squares, a double check can mate immediately, or drive the king to a square where the next move mates. The checking pieces can be of any kind, and the moving piece is often a knight or a rook that steps aside to unmask a bishop or queen.\n\nTo find one, look for a long-range piece of yours aimed at the enemy king with your own piece in the way. Then ask whether that piece has a move that also gives check.",
+   "spot": [
+    "Your bishop, rook or queen aimed at the enemy king with one of your own pieces in the way.",
+    "That blocking piece has a move that gives check on its own.",
+    "An enemy king with few flight squares.",
+    "An opponent whose last move opened a file or diagonal toward his king.",
+    "After the double check, list the king moves that remain and test each one."
+   ],
+   "missTip": "Check what is blocking your own bishop, rook or queen on the line to the enemy king. If that piece can move with check, you have a double check.",
+   "examples": [
+    {
+     "puzzleId": "ICc75",
+     "fen": "rnbqkb1r/ppp2ppp/3p1n2/4p3/3P4/5N2/PPP1BPPP/RNBQR1K1 b kq - 0 6",
+     "moves": [
+      "e5d4",
+      "e2b5"
+     ],
+     "lookFirst": "Black has just played exd4, which opened the e-file. White's rook on e1 now looks up the file at Black's king on e8, with only White's own bishop on e2 between them. Ask where that bishop could go with a check of its own.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Bb5# moves the bishop off the e-file, which uncovers the rook, and gives check along the diagonal from b5 at the same time. The king is attacked by two pieces at once: that is a double check. One move cannot capture or block both checkers, and the king has no square to go to, so it is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e2",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "e1",
+       "to": "e8",
+       "except": [
+        "e2"
+       ]
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "P"
+      },
+      {
+       "type": "doubleCheck",
+       "after": 1
+      },
+      {
+       "type": "checkmate",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "b5",
+       "target": "e8"
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "e1",
+       "target": "e8"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "b5",
+       "piece": "B",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle ICc75"
+    },
+    {
+     "puzzleId": "dYZYp",
+     "fen": "4r1kR/2q1pp2/p7/np1P2P1/3R4/1P3P2/PBr5/1K4N1 b - - 0 25",
+     "moves": [
+      "g8h8",
+      "d4h4",
+      "h8g8",
+      "h4h8"
+     ],
+     "lookFirst": "Black's king has just taken a rook on h8. White's bishop on b2 aims down the long diagonal at that king, but White's own rook on d4 is on the diagonal in the way. Ask where that rook could go with a check of its own.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rh4+ is a double check. The rook gives check along the h-file, and by leaving d4 it opens the long diagonal, so the bishop on b2 gives check as well. Against a double check the king must move, and here Kg8 is the only legal move."
+      },
+      {
+       "ply": 2,
+       "text": "Black plays Kg8, the only legal reply, because the rook covers h7 and the bishop covers g7."
+      },
+      {
+       "ply": 3,
+       "text": "Rh8# gives check along the eighth rank. The king cannot take the rook, because the bishop on b2 protects h8, and the king has no other square."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b2",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d4",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "b2",
+       "to": "h8",
+       "except": [
+        "d4"
+       ]
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "R"
+      },
+      {
+       "type": "doubleCheck",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "h4",
+       "target": "h8"
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "b2",
+       "target": "h8"
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "covers",
+       "after": 1,
+       "from": "h4",
+       "square": "h7"
+      },
+      {
+       "type": "covers",
+       "after": 1,
+       "from": "b2",
+       "square": "g7"
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "h8",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "h8",
+       "piece": "R",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle dYZYp"
+    }
+   ],
+   "verified": "Double-check, single-reply and mate claims are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "hangingPiece",
+   "moduleId": "m1",
+   "order": 6,
+   "title": "Hanging pieces",
+   "summary": "An attacked piece with too little defence can simply be taken.",
+   "body": "A hanging piece is one that is attacked and not defended enough, so it can be captured for free. It is the simplest tactic, and the one to check before anything else.\n\nA piece also counts as loose when it is defended but attacked by something cheaper: a pawn attacking a rook is a real threat even if the rook has a defender. And a piece is effectively hanging when its only defender is pinned, overloaded or about to be removed.\n\nHanging pieces usually appear in one of three ways. The opponent makes a move that leaves something undefended, for example a defender moves away or is captured. Or you make a forcing move that wins a tempo, and the piece is still loose afterward. Or a trade earlier in a sequence leaves a piece unprotected at the end.\n\nThe habit that finds them is a list. After every move by your opponent, name each of their pieces and ask what defends it. Then do the same for your own pieces, since the opponent is looking too. Pay special attention to the piece that just moved, and to any piece that used to be defended by the piece that moved.\n\nBefore you take, check the other side of the trade: can the capturing piece be recaptured, and does taking leave something of yours loose?",
+   "spot": [
+    "An enemy piece that none of his pieces defends.",
+    "A defender that has just moved away or been traded, leaving another piece unprotected.",
+    "An enemy piece attacked by a cheaper piece of yours.",
+    "Count attackers and defenders on any square where captures can start.",
+    "Your own loose pieces: assume the opponent will look for them."
+   ],
+   "missTip": "After the opponent moves, ask what the moved piece used to defend and whether anything is now undefended. List attackers and defenders before you look for anything clever.",
+   "examples": [
+    {
+     "puzzleId": "VyhUi",
+     "fen": "r1b1kbnr/pppp1q1p/6p1/4Q3/3pP3/3P4/PPP2PPP/RNB1K2R b KQkq - 1 8",
+     "moves": [
+      "g8e7",
+      "e5h8",
+      "f7g7",
+      "h8g7"
+     ],
+     "lookFirst": "Black has just moved a knight from g8 to e7. White's queen on e5 attacks one Black piece. Find it, and see whether anything defends it.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qxh8 takes the rook on h8. The rook was attacked by the queen along the diagonal from e5, and no Black piece defended it. No Black piece attacks the queen on h8 afterwards, so the capture is safe."
+      },
+      {
+       "ply": 2,
+       "text": "Black replies Qg7, offering a queen trade by attacking the queen on h8."
+      },
+      {
+       "ply": 3,
+       "text": "Qxg7 takes the queen. Black can recapture with Bxg7, but that only trades the queens, and White is still up the rook it took on the first move."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e5",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "attacks",
+       "after": 0,
+       "from": "e5",
+       "target": "h8"
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "h8",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "capture",
+       "ply": 1,
+       "piece": "R"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "h8",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "h8",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "g7",
+       "target": "h8"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "Q"
+      },
+      {
+       "type": "legal",
+       "after": 3,
+       "san": "Bxg7"
+      }
+     ],
+     "source": "lichess puzzle VyhUi"
+    },
+    {
+     "puzzleId": "KSpzS",
+     "fen": "1R4k1/5pp1/q1r1pn1p/3p4/3b4/3Q2B1/5PPP/6K1 b - - 1 28",
+     "moves": [
+      "c6c8",
+      "d3a6",
+      "c8b8",
+      "g3b8"
+     ],
+     "lookFirst": "Black's last move, Rc8, attacks White's rook on b8. Before reacting to that threat, list Black's pieces and see which have no defender. Look at the queen on a6: what was defending it a move ago, and is that still true?",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qxa6 takes the queen. The queen on d3 reaches a6 along the diagonal through c4 and b5, and since the rook left c6 nothing defends it."
+      },
+      {
+       "ply": 2,
+       "text": "Black takes the rook on b8 with Rxb8. White's rook was defended by the bishop on g3, so White can recapture."
+      },
+      {
+       "ply": 3,
+       "text": "Bxb8 recaptures. The rooks are traded, so White has won the queen for nothing."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "c8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b8",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a6",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": -1,
+       "square": "c6",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "attackerCount",
+       "after": -1,
+       "square": "a6",
+       "by": "b",
+       "count": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "a6",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d3",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "d3",
+       "to": "a6",
+       "except": []
+      },
+      {
+       "type": "capture",
+       "ply": 1,
+       "piece": "Q"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "b8",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "g3",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 2,
+       "piece": "R"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      }
+     ],
+     "source": "lichess puzzle KSpzS"
+    }
+   ],
+   "verified": "Attacker/defender counts (chess.js attackers, position before and after each move) are assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "deflection",
+   "moduleId": "m1",
+   "order": 7,
+   "title": "Deflection",
+   "summary": "Force a defender away from its job, then take what it was guarding.",
+   "body": "Deflection means forcing an enemy piece away from a square or a job it needs to do. The piece is usually a defender: it guards another piece, a key square, or the king. You drag it elsewhere, and what it guarded is left open.\n\nThe tools are checks, captures and threats that the piece has to answer. One version is to attack the defender with a check so it cannot stay where it is. Another is a sacrifice: you offer a piece that the defender captures, and the capture pulls it off its post. It works best when the defender has no good alternative, so count its legal moves.\n\nTo find deflections, turn the question around. Instead of asking what you can attack, ask what is holding the opponent's position together. Find the defender of the key piece or square, then ask which of your moves forces that defender to move or capture.\n\nDeflection and attraction are close cousins. A deflection pulls a piece away from a duty; an attraction, covered next, pulls a piece, often the king, onto a bad square. Some puzzles fit both names.\n\nCheck the follow-up before you start. After the defender has been drawn away, make sure your next move really wins something, and that the opponent has no better reply than the one you planned for.",
+   "spot": [
+    "An enemy piece that is defended by one piece only, especially the king.",
+    "A defender you can attack with a check or a capture it must answer.",
+    "A sacrifice the defender is forced, or tempted, to take.",
+    "A piece of yours attacking something that is \"protected\" by a piece with other duties.",
+    "Count the defender's legal replies: fewer replies makes the deflection reliable."
+   ],
+   "missTip": "Find the piece doing the defending and ask what it is guarding. Then look for a check or capture that it has to answer by leaving its post.",
+   "examples": [
+    {
+     "puzzleId": "PJ0k1",
+     "fen": "5k2/ppp1r2p/8/2N2pR1/1PP5/P4PP1/1b6/3r1K1R w - - 4 31",
+     "moves": [
+      "f1g2",
+      "e7e2",
+      "g2h3",
+      "d1h1"
+     ],
+     "lookFirst": "White's rook on h1 is attacked by Black's rook on d1, and the only White piece defending it is the king on g2. Ask what would happen to the rook if the king were forced to move away.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Re2+ gives check along the second rank, and White's only legal move is Kh3."
+      },
+      {
+       "ply": 2,
+       "text": "After Kh3 the king no longer defends the rook on h1, and nothing else does, while the rook on d1 still attacks it."
+      },
+      {
+       "ply": 3,
+       "text": "Rxh1# takes the rook and gives check on the h-file. The king on h3 has no move, so it is checkmate. The check deflected the king from its defensive job."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d1",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g2",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "attacks",
+       "after": 0,
+       "from": "d1",
+       "target": "h1"
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "h1",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e2",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "attackerCount",
+       "after": 2,
+       "square": "h1",
+       "by": "w",
+       "count": 0
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "d1",
+       "target": "h1"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "h3",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "h1",
+       "piece": "R",
+       "color": "b"
+      }
+     ],
+     "source": "lichess puzzle PJ0k1"
+    },
+    {
+     "puzzleId": "ByFuN",
+     "fen": "5b2/r7/1n6/1k3ppp/3p4/PB1P1P2/KN3P1P/7R w - - 5 33",
+     "moves": [
+      "h1e1",
+      "a7a3",
+      "a2b1",
+      "a3b3"
+     ],
+     "lookFirst": "White's bishop on b3 is defended only by the king on a2. Black's rook on a7 can reach the a-file. Look for a way to give check that drags the king away from that job.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rxa3+ takes the pawn with check. The rook on a3 is defended by the bishop on f8, so the king cannot take it, and Kb1 is White's only legal move."
+      },
+      {
+       "ply": 2,
+       "text": "Kb1 takes the king off a2, so it no longer defends the bishop on b3. The rook on a3 attacks that bishop, and nothing defends it."
+      },
+      {
+       "ply": 3,
+       "text": "Rxb3 takes the bishop. The check deflected the king from the bishop it was guarding."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b3",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a2",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "b3",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a7",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "capture",
+       "ply": 1,
+       "piece": "P"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "a3",
+       "by": "b",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "f8",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "a3",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "attackerCount",
+       "after": 2,
+       "square": "b3",
+       "by": "w",
+       "count": 0
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "a3",
+       "target": "b3"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "B"
+      }
+     ],
+     "source": "lichess puzzle ByFuN"
+    }
+   ],
+   "verified": "Defender counts and forced replies are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "attraction",
+   "moduleId": "m1",
+   "order": 8,
+   "title": "Attraction (decoy)",
+   "summary": "Sacrifice to drag the king, or another piece, onto a square where it can be attacked.",
+   "body": "Attraction, also called decoy, pulls an enemy piece onto a particular square, usually by sacrificing something it has to capture. The piece is often the king, and the square is one where it can be checked or mated.\n\nThe usual form is a sacrifice with check. Because the king has to deal with the check, and often can only do so by capturing, you decide where the king ends up. If your next move gives mate or wins material with the king on that square, the sacrifice pays for itself.\n\nIt differs from deflection in purpose. Deflection drives a piece away from a duty; attraction drags a piece to a bad square. The two can combine.\n\nTo find an attraction, start from the target position rather than the sacrifice. Ask which square the enemy king could be dragged to, and what you would play if it stood there. Then look for a way to force it there. A check that can only be met by capturing is the cleanest, since the king's reply is forced.\n\nCheck the whole line before you play it. Confirm that the king really has to take, that your follow-up works with the king on the new square, and that nothing in between, such as a capture of your sacrificed piece by a different enemy piece, spoils it.",
+   "spot": [
+    "A check that can only be answered by capturing the checking piece.",
+    "A king that would be in trouble on the square where the capture lands.",
+    "A second piece of yours that can reach the king on that new square.",
+    "A sacrifice that costs a rook or queen, but leaves the king with no flight squares.",
+    "Think backwards: where do I want the king, and what forces it there?"
+   ],
+   "missTip": "Ask where you would like the enemy king to stand, then look for a check or sacrifice it must capture to get there.",
+   "examples": [
+    {
+     "puzzleId": "R3HGE",
+     "fen": "2Q1rk2/5p2/p1b5/1p4R1/3q4/P7/2P2PPP/4rRK1 w - - 3 32",
+     "moves": [
+      "c8c6",
+      "e1f1",
+      "g1f1",
+      "d4a1"
+     ],
+     "lookFirst": "White's king on g1 is shut in by its own pawns, and White's rook on f1 stands next to it. Black has a rook on e1, a queen on d4 and another rook on e8. Count how many Black pieces already point at the first rank.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rxf1+ sacrifices the rook with check. White's only legal reply is Kxf1, which pulls the king off g1 and onto f1. That is the attraction."
+      },
+      {
+       "ply": 2,
+       "text": "Kxf1 puts the king on f1. Black's rook on e8 now controls e1 and e2, and the pawns on f2 and g2 are White's own."
+      },
+      {
+       "ply": 3,
+       "text": "Qa1# brings the queen onto the first rank with check. The king cannot move: the rook on e8 covers e1 and e2, the pawns on f2 and g2 are in the way, and the queen's check along the rank takes away g1."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e1",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d4",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 1,
+       "piece": "R"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "capture",
+       "ply": 2,
+       "piece": "R"
+      },
+      {
+       "type": "piece",
+       "after": 2,
+       "square": "f1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "covers",
+       "after": 2,
+       "from": "e8",
+       "square": "e1"
+      },
+      {
+       "type": "covers",
+       "after": 2,
+       "from": "e8",
+       "square": "e2"
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "e8",
+       "square": "e1"
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "e8",
+       "square": "e2"
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 3,
+       "square": "f1",
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle R3HGE"
+    },
+    {
+     "puzzleId": "KlGMk",
+     "fen": "2q4k/ppp1nBpp/3p4/2b1p2R/4P3/5KP1/PPP2P2/3R4 b - - 5 23",
+     "moves": [
+      "c8f8",
+      "h5h7",
+      "h8h7",
+      "d1h1"
+     ],
+     "lookFirst": "Black's king on h8 is hemmed in by its own pawns on g7 and h7, and White's bishop on f7 covers g8 and g6. White has rooks on h5 and d1. Look at what the rook on h5 can take, and what the rook on d1 could do if the h-file were open.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rxh7+ sacrifices the rook with check. Black's only legal reply is Kxh7, so the king is pulled onto h7."
+      },
+      {
+       "ply": 2,
+       "text": "Kxh7 takes the rook and puts the king on the h-file, where White's rook on d1 can swing to h1."
+      },
+      {
+       "ply": 3,
+       "text": "Rh1# gives check up the h-file. The bishop on f7 covers g8 and g6, the pawn on g7 blocks the king's own way, and the rook controls the file, so the king has no move."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f7",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "covers",
+       "after": 0,
+       "from": "f7",
+       "square": "g8"
+      },
+      {
+       "type": "covers",
+       "after": 0,
+       "from": "f7",
+       "square": "g6"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h5",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 1,
+       "piece": "P"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "capture",
+       "ply": 2,
+       "piece": "R"
+      },
+      {
+       "type": "clear",
+       "after": 2,
+       "from": "d1",
+       "to": "h1",
+       "except": []
+      },
+      {
+       "type": "clear",
+       "after": 2,
+       "from": "h1",
+       "to": "h7",
+       "except": []
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "f7",
+       "square": "g8"
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "f7",
+       "square": "g6"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "g7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 3,
+       "square": "h7",
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle KlGMk"
+    }
+   ],
+   "verified": "Forced captures, covered squares and mates are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN)."
+  },
+  {
+   "id": "backRankMate",
+   "moduleId": "m2",
+   "order": 1,
+   "title": "Back-rank mate",
+   "summary": "A rook or queen checks on the back rank while the king is boxed in by its own pawns.",
+   "body": "A back-rank mate is checkmate delivered along the first or eighth rank against a king that is boxed in by its own pawns. The king would normally step forward, but its own pawns block those squares. A rook or queen arrives on the back rank, gives check, and the king has nowhere to go.\n\nThe pattern appears when a player has castled, left the pawns in front of the king where they are, and has no rook or other piece guarding the back rank. Everything depends on whether anything can capture the checking piece or block the check.\n\nThe mating piece is a rook or a queen. It can arrive by an ordinary move down an open file, by a capture, or after a sacrifice or decoy removes the only defender of the back rank. A defender can also interpose, so check that nothing can block or capture the checking piece.\n\nIt works against your own king as well. That is why players make luft, a flight square, by moving a pawn such as h3 or h6, or keep a rook on the back rank.\n\nTo find it, look at the enemy back rank first. Are the squares in front of the king blocked by his own pawns? Which of his pieces guard the rank? If the answer is \"few\", look for a way to put a rook or queen there, even by sacrificing.",
+   "spot": [
+    "An enemy king that has castled, with its pawns still on their starting squares.",
+    "No enemy rook or queen left on the back rank to capture or block.",
+    "An open file or rank that your rook or queen can use to reach the back rank.",
+    "An enemy piece that guards the back rank and can be removed by a capture or exchange.",
+    "Check your own back rank for the same weakness before you attack."
+   ],
+   "missTip": "Look at the enemy back rank first: if the king has no pawn moves and nothing guards the rank, ask how a rook or queen could get there, even by sacrifice.",
+   "examples": [
+    {
+     "puzzleId": "u4b1w",
+     "fen": "5r2/ppp1k2p/1b1p4/4n2Q/2npN3/8/PPPN2PP/7K w - - 2 25",
+     "moves": [
+      "d2c4",
+      "f8f1"
+     ],
+     "lookFirst": "White's king on h1 is boxed in by its own pawns on g2 and h2. Black's rook on f8 has an open file down to f1, and no White piece covers that square.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rf1# is checkmate. The rook checks along the first rank. The king could only use g1, which the rook covers, while g2 and h2 are blocked by White's own pawns. No White piece can capture the rook on f1 or block."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "clear",
+       "after": 0,
+       "from": "f8",
+       "to": "f1",
+       "except": []
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "f1",
+       "by": "w",
+       "count": 0
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "N"
+      },
+      {
+       "type": "checkmate",
+       "after": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "f1",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "f1",
+       "by": "w",
+       "count": 0
+      },
+      {
+       "type": "covers",
+       "after": 1,
+       "from": "f1",
+       "square": "g1"
+      }
+     ],
+     "source": "lichess puzzle u4b1w"
+    },
+    {
+     "puzzleId": "3bSBl",
+     "fen": "3r2k1/5ppp/p2Qp3/1p1n4/6N1/8/P2q1PPP/2R2RK1 b - - 0 24",
+     "moves": [
+      "d8d6",
+      "c1c8",
+      "d6d8",
+      "c8d8"
+     ],
+     "lookFirst": "Black's king on g8 is shut in by pawns on f7, g7 and h7, and Black has just taken White's queen with a rook. White has rooks on c1 and f1. Ask whether Black's back rank is defended, and by what.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rc8+ gives check along the eighth rank. No Black piece attacks the rook on c8, and the king has no squares of its own, so Black's only legal reply is Rd8, blocking with the rook."
+      },
+      {
+       "ply": 2,
+       "text": "Black blocks with Rd8, the only legal move. But the blocking rook can be taken by the rook on c8."
+      },
+      {
+       "ply": 3,
+       "text": "Rxd8# takes the blocking rook and gives check again. The king still has no square, because its own pawns on f7, g7 and h7 stand in front of it, so it is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "c1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "Q"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "c8",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "c8",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "attacks",
+       "after": 2,
+       "from": "c8",
+       "target": "d8"
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "R"
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "d8",
+       "piece": "R",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle 3bSBl"
+    }
+   ],
+   "verified": "Mates, forced replies and attacker counts are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN, same final checkmate)."
+  },
+  {
+   "id": "smotheredMate",
+   "moduleId": "m2",
+   "order": 2,
+   "title": "Smothered mate",
+   "summary": "A knight checks a king whose own pieces fill every square around it.",
+   "body": "A smothered mate is a checkmate in which the king is surrounded by its own pieces, so it cannot move, and the checking piece is almost always a knight. A knight's check cannot be blocked, and with every neighbouring square occupied the king cannot step away either. Only a capture of the knight could save the king, so you need to be sure nothing can take it.\n\nThe king is usually in a corner. There it has only three neighbouring squares, and they are often filled by its own rook, bishop or pawns. A common picture is a king on h8 or a8 with a rook beside it and pawns in front, and a knight that can jump to f7 or c7.\n\nThe mate often arises after a sacrifice. You give a queen or rook with check, the king's own pieces end up crowding it, and the knight finishes. Sometimes the opponent's own capture, such as a rook taking your queen in the corner, is what fills the last square.\n\nTo look for it, start with a king that has little room. Count the neighbouring squares and note which are blocked by its own pieces. Then ask which knight move gives check on one of those blocked squares' diagonals, and whether any enemy piece can capture that knight.",
+   "spot": [
+    "An enemy king in a corner or on the edge, with its own pieces on most squares around it.",
+    "A knight of yours that can reach a square from which it checks that king.",
+    "No enemy piece able to capture the knight on that square.",
+    "A queen or rook sacrifice that forces the king's own pieces into the last free squares.",
+    "Count the king's neighbouring squares: every one must be blocked or covered."
+   ],
+   "missTip": "When the enemy king is cramped by its own pieces, list your knight checks. A knight check cannot be blocked, so only a capture of the knight can stop it.",
+   "examples": [
+    {
+     "puzzleId": "fgrT9",
+     "fen": "4r1Qk/1p4bp/p5pN/5p2/3p1B2/3P4/1q2r1PP/2R3K1 b - - 7 33",
+     "moves": [
+      "e8g8",
+      "h6f7"
+     ],
+     "lookFirst": "Black's rook has just taken White's queen on g8. Black's king on h8 now has a Black piece or pawn on every neighbouring square: the rook on g8, the bishop on g7 and the pawn on h7. White's knight on h6 has several moves.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Nf7# gives check to the king on h8, and the king cannot move because every square next to it is occupied by its own pieces. A knight's check cannot be blocked, and no Black piece attacks f7, so it is checkmate. This is a smothered mate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": -1,
+       "square": "g8",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "Q"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g7",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h6",
+       "piece": "N",
+       "color": "w"
+      },
+      {
+       "type": "checkmate",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "f7",
+       "target": "h8"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "f7",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle fgrT9"
+    },
+    {
+     "puzzleId": "OB6pz",
+     "fen": "kQ4r1/pp2P3/N1p3qp/3p4/6p1/6P1/PPP3PP/6K1 b - - 10 35",
+     "moves": [
+      "g8b8",
+      "a6c7"
+     ],
+     "lookFirst": "Black's rook has just taken White's queen on b8. Black's king on a8 sits in the corner, with the pawns on a7 and b7 and that rook on its other side. White's knight on a6 has several moves.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Nc7# gives check to the king on a8. The king cannot move, because a7, b7 and b8 hold its own pieces, and no Black piece attacks the knight on c7, so it is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": -1,
+       "square": "b8",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "Q"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "a6",
+       "piece": "N",
+       "color": "w"
+      },
+      {
+       "type": "checkmate",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "c7",
+       "target": "a8"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "c7",
+       "piece": "N",
+       "color": "w"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "c7",
+       "by": "b",
+       "count": 0
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle OB6pz"
+    }
+   ],
+   "verified": "Occupied neighbouring squares, knight check and no-recapture claims are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN, same final checkmate)."
+  },
+  {
+   "id": "mateIn1",
+   "moduleId": "m2",
+   "order": 3,
+   "title": "Mate in one",
+   "summary": "List the checks and test each one: can the king take, can anything block or capture, where can the king go?",
+   "body": "Mate in one means you can checkmate with this move. The method is to look at checks, and only checks, because a mating move has to be a check. List every check you have, including captures that give check, and test each one with three questions.\n\nFirst, can the king capture the checking piece? If the piece is protected, or is not next to the king, the answer is no. Second, can any other piece capture the checker or step in the way? A knight's check and a check from an adjacent piece cannot be blocked. Third, which squares can the king still reach? Count them, remembering that the checking piece covers more squares than it seems, including squares behind the king on the line of the check.\n\nA check that passes all three tests is mate.\n\nMany mates in one appear right after the opponent's move opens something up: a pawn that moved, a piece that left, or a capture that cleared a file. So re-scan the position from scratch after every opponent move instead of assuming the old picture still holds.\n\nQueen checks next to the king, protected by another piece of yours, are the quickest mates to spot. Start with those, then look at the long-range checks.",
+   "spot": [
+    "Every check available, including captures that give check.",
+    "A checking piece protected by another piece, so the king cannot take it.",
+    "The king's neighbouring squares: which are blocked by its own pieces, which are covered by yours?",
+    "Whether any enemy piece can capture the checker or block the line.",
+    "What the opponent's last move changed."
+   ],
+   "missTip": "List your checks, then test each one: can the king take it, can anything block or capture it, which squares are left. Re-scan the whole board after the opponent's last move.",
+   "examples": [
+    {
+     "puzzleId": "CN9w8",
+     "fen": "r5kN/pb3R2/1p2q2p/8/2Pp4/6Q1/PP4PP/6K1 b - - 2 24",
+     "moves": [
+      "g8h8",
+      "g3g7"
+     ],
+     "lookFirst": "Black's king has just taken a knight on h8 and now sits in the corner. White's queen is on g3 and White's rook is on f7. List White's checks. For each one, ask whether the king can take the checking piece, whether anything can block or capture it, and which squares the king can still reach.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qg7# is check from a square next to the king. The king cannot take the queen, because the rook on f7 defends g7. The queen also covers g8 and h7, so the king has no square. Black's only piece attacking g7 is the king itself, so nothing can capture the queen, and it is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": -1,
+       "square": "h8",
+       "piece": "N",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "N"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g3",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f7",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "checkmate",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "g7",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "covers",
+       "after": 1,
+       "from": "g7",
+       "square": "g8"
+      },
+      {
+       "type": "covers",
+       "after": 1,
+       "from": "g7",
+       "square": "h7"
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "g7",
+       "by": "b",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "f7",
+       "piece": "R",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle CN9w8"
+    },
+    {
+     "puzzleId": "tIjO4",
+     "fen": "rnbqkb1r/pp1np1pp/3p3B/4p3/7Q/5N2/PPP2PPP/RN2KB1R b KQkq - 1 8",
+     "moves": [
+      "g7h6",
+      "h4h5"
+     ],
+     "lookFirst": "Black has just taken the bishop on h6 with the g-pawn. That changes the position, so look at it again from the start: White's queen on h4, Black's king on e8, and the squares between them. List White's checks.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qh5# gives check along the diagonal from h5 to e8, and that diagonal is empty. Black has no way to capture the queen or block, and the other squares next to the king hold Black's own pieces, apart from f7, which is on the queen's line. It is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": -1,
+       "square": "h6",
+       "piece": "B",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "B"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h4",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "checkmate",
+       "after": 1
+      },
+      {
+       "type": "attacks",
+       "after": 1,
+       "from": "h5",
+       "target": "e8"
+      },
+      {
+       "type": "clear",
+       "after": 1,
+       "from": "h5",
+       "to": "e8",
+       "except": []
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "h5",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 0
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "d8",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "d7",
+       "piece": "N",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "e7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "f8",
+       "piece": "B",
+       "color": "b"
+      }
+     ],
+     "source": "lichess puzzle tIjO4"
+    }
+   ],
+   "verified": "Checks, protection of the mating piece and checkmate are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN, same final checkmate)."
+  },
+  {
+   "id": "mateIn2",
+   "moduleId": "m2",
+   "order": 4,
+   "title": "Mate in two",
+   "summary": "Make a forcing first move that leaves few replies, then have a mate ready for each.",
+   "body": "In a mate in two you make a forcing first move, the opponent replies, and your second move is checkmate. The skill is to pick a first move that leaves the opponent as few replies as possible, ideally one.\n\nStart with checks, because a check limits the replies. For each check, write down every legal answer: king moves, captures of the checker, and blocks. If there is one reply, play it out in your head and see whether your next move mates. If there are several replies, you need a mate against each of them, so a first move that leaves a single reply is far easier to verify.\n\nQuiet first moves can mate in two as well, usually by taking away the last flight square or by threatening a mate that cannot be stopped. But the first move is more often a check, and often a sacrifice. A capture with check is common when the king has to step to a bad square or into a net.\n\nWork backward from the final position. Where would the queen or rook need to be for mate, and what stops that now? The answer is a defender, a blocker or a flight square, and your first move should remove it by force.\n\nBefore you play, run the line to the end: the first move, the reply, the mate.",
+   "spot": [
+    "Checks first, and for each one a written list of the opponent's legal replies.",
+    "A first move that leaves exactly one reply, such as a single king move.",
+    "A mating piece of yours that is protected, so the king cannot take it.",
+    "Flight squares of the king: which ones does your first move take away?",
+    "Work backward from the mating picture to see which piece must be where."
+   ],
+   "missTip": "For each of your checks, count the opponent's legal replies. If one check leaves a single reply, play it out and see whether the next move is mate.",
+   "examples": [
+    {
+     "puzzleId": "Uc5sp",
+     "fen": "r4rk1/pR3pbp/6p1/2P4q/3p4/1Q3pP1/PP3P1P/R4K2 b - - 0 22",
+     "moves": [
+      "f8e8",
+      "b3f7",
+      "g8h8",
+      "f7g7"
+     ],
+     "lookFirst": "Black's king on g8 has pawns on g6 and h7 beside it and a bishop on g7. White has a queen on b3 and a rook on b7. Black's last move, Rfe8, took the rook off f8. The pawn on f7 is attacked twice and defended once. List every White check, including captures that give check.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qxf7+ takes the pawn with check. The king cannot take the queen, because the rook on b7 defends f7 along the seventh rank. Kh8 is Black's only legal move."
+      },
+      {
+       "ply": 2,
+       "text": "Black plays Kh8, the only legal reply. The bishop on g7 now stands next to its king."
+      },
+      {
+       "ply": 3,
+       "text": "Qxg7# takes the bishop. The rook on b7 defends g7 along the same rank, so the king cannot take the queen, and the king has no other square. It is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g6",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g7",
+       "piece": "B",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b3",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "b7",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f7",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "f7",
+       "by": "w",
+       "count": 2
+      },
+      {
+       "type": "attackerCount",
+       "after": 0,
+       "square": "f7",
+       "by": "b",
+       "count": 1
+      },
+      {
+       "type": "capture",
+       "ply": 1,
+       "piece": "P"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "f7",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "capture",
+       "ply": 3,
+       "piece": "B"
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "g7",
+       "by": "w",
+       "count": 1
+      }
+     ],
+     "source": "lichess puzzle Uc5sp"
+    },
+    {
+     "puzzleId": "MKMYZ",
+     "fen": "r4rk1/ppp2pbp/3p2p1/4n3/2PNPPn1/2N3qP/PP2Q1P1/R1B1R1K1 w - - 1 14",
+     "moves": [
+      "f4e5",
+      "g3h2",
+      "g1f1",
+      "h2h1"
+     ],
+     "lookFirst": "Black's queen on g3 and knight on g4 both aim at squares next to White's king on g1. White has just played fxe5, taking a knight, which put a pawn on e5. List Black's checks and ask which of them would be protected.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Qh2+ gives check from h2, where the knight on g4 protects the queen, so the king cannot take it. White's only legal move is Kf1."
+      },
+      {
+       "ply": 2,
+       "text": "White plays Kf1, the only legal reply. The knight on g4 still covers f2, and the queen covers h1."
+      },
+      {
+       "ply": 3,
+       "text": "Qh1# checks along the first rank. The king on f1 cannot reach h1, f2 is covered by the knight on g4, and e1, e2 and g2 hold White's own pieces, so it is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g3",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g4",
+       "piece": "N",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e5",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "N"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "h2",
+       "by": "b",
+       "count": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "h2",
+       "piece": "Q",
+       "color": "b"
+      },
+      {
+       "type": "covers",
+       "after": 2,
+       "from": "g4",
+       "square": "f2"
+      },
+      {
+       "type": "covers",
+       "after": 2,
+       "from": "h2",
+       "square": "h1"
+      },
+      {
+       "type": "checkmate",
+       "after": 3
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "f1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "g4",
+       "square": "f2"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "e1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "e2",
+       "piece": "Q",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "g2",
+       "piece": "P",
+       "color": "w"
+      }
+     ],
+     "source": "lichess puzzle MKMYZ"
+    }
+   ],
+   "verified": "Forced replies, protection of the mating piece and checkmate are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN, same final checkmate)."
+  },
+  {
+   "id": "mateIn3",
+   "moduleId": "m2",
+   "order": 5,
+   "title": "Mate in three",
+   "summary": "Use forcing moves and count the opponent's replies at each step.",
+   "body": "In a mate in three you have three moves, and the opponent has two replies in between. That is more to calculate, so you need a method rather than a guess.\n\nStart with forcing moves: checks first, then captures and threats that must be answered. Prefer lines where the opponent's replies are nearly forced. At each step, count the replies. A line where the king has exactly one legal move each time is no harder to check than a mate in one repeated, whereas a line where the opponent has a choice must be checked for every choice.\n\nLook at the king's escape squares before the first move. Often the idea is to take them away one at a time with checks, so that a rook ladder, a knight check or a queen move finishes the job. Pieces that are already near the king matter most. It helps to picture the final position and ask which of your pieces could reach the mating squares.\n\nDo not stop at the first idea. A line that looks like mate can fail to a block or a capture on the second reply. Calculate to the end every time, and name each reply the opponent has.\n\nWhen you cannot see the whole line, treat the checks as a search: try each check, list the replies, and drop any line where the king escapes.",
+   "spot": [
+    "Checks in a row against a king with few flight squares.",
+    "After each check, the number of legal replies: aim for one.",
+    "A knight or second piece that adds a check or covers a flight square on the second move.",
+    "Your rooks on open ranks: a rook on the back rank or seventh rank limits the king.",
+    "Write out the mating position and test that no piece can capture or block."
+   ],
+   "missTip": "Calculate checks one at a time and write down every reply. If the king has only one legal move each time, you can follow the line to the end with confidence.",
+   "examples": [
+    {
+     "puzzleId": "Tnd6r",
+     "fen": "2r3k1/6pp/R6n/1p3p2/3R4/P2P2P1/P4PP1/6K1 w - - 0 32",
+     "moves": [
+      "d4d5",
+      "c8c1",
+      "g1h2",
+      "h6g4",
+      "h2h3",
+      "c1h1"
+     ],
+     "lookFirst": "White's king on g1 has pawns on f2 and g2 beside it. Black has a rook on c8 and a knight on h6. A mate in three has three Black moves and two White replies, so look for checks and count White's legal replies after each.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rc1+ gives check along the first rank. White has exactly one legal reply, Kh2."
+      },
+      {
+       "ply": 2,
+       "text": "Kh2 is forced. It leaves the king on h2 with the pawns on g2 and g3 beside it."
+      },
+      {
+       "ply": 3,
+       "text": "Ng4+ is the second check: the knight attacks the king on h2. The rook on c1 still covers g1 and h1, so White again has exactly one legal reply, Kh3."
+      },
+      {
+       "ply": 4,
+       "text": "Kh3 is White's only legal move. The king now stands next to the knight on g4."
+      },
+      {
+       "ply": 5,
+       "text": "Rh1# checks up the h-file. The knight on g4 is protected by the pawn on f5, g2 and g3 hold White's own pawns, and the rook controls the h-file, so the king has no square. It is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g1",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g2",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "c8",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "h6",
+       "piece": "N",
+       "color": "b"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "legalReplies",
+       "after": 1,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 1,
+       "square": "c1",
+       "piece": "R",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 2,
+       "square": "h2",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 2,
+       "square": "g3",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "check",
+       "after": 3
+      },
+      {
+       "type": "attacks",
+       "after": 3,
+       "from": "g4",
+       "target": "h2"
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "c1",
+       "square": "g1"
+      },
+      {
+       "type": "covers",
+       "after": 3,
+       "from": "c1",
+       "square": "h1"
+      },
+      {
+       "type": "legalReplies",
+       "after": 3,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 4,
+       "square": "g4",
+       "piece": "N",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 4,
+       "square": "h3",
+       "piece": "K",
+       "color": "w"
+      },
+      {
+       "type": "checkmate",
+       "after": 5
+      },
+      {
+       "type": "attackerCount",
+       "after": 5,
+       "square": "g4",
+       "by": "b",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 5,
+       "square": "f5",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 5,
+       "square": "h3",
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle Tnd6r"
+    },
+    {
+     "puzzleId": "Kzjep",
+     "fen": "2r2k2/p2R4/b3p1p1/5p2/1p3P1P/4q3/P1B3P1/1K1R4 b - - 0 30",
+     "moves": [
+      "c8c2",
+      "d7d8",
+      "f8e7",
+      "d1d7",
+      "e7f6",
+      "d8f8"
+     ],
+     "lookFirst": "White has rooks on d7 and d1, and Black's king is on f8 with pawns on e6 and g6 near it. Black's last move was Rxc2, taking a bishop. Look at White's checks and count the squares Black's king can reach after each.",
+     "steps": [
+      {
+       "ply": 1,
+       "text": "Rd8+ moves the rook to the back rank with check. It is protected by the rook on d1, so the king cannot take it. Black answered with Ke7."
+      },
+      {
+       "ply": 2,
+       "text": "Black steps to e7 with Ke7. The king now stands on the seventh rank, where the second rook can check it."
+      },
+      {
+       "ply": 3,
+       "text": "R1d7+ puts the second rook on d7 with check along the seventh rank. The rook on d7 is protected by the rook on d8, and the rook on d8 by the rook on d7, so the king cannot take either. Black has exactly one legal reply, Kf6."
+      },
+      {
+       "ply": 4,
+       "text": "Kf6 is Black's only legal move. The king now stands on the f-file, and f7 and f8 above it are empty."
+      },
+      {
+       "ply": 5,
+       "text": "Rf8# gives check up the f-file. The pawn on f4 covers e5 and g5, the rook on d7 covers e7, f7 and g7, and Black's own pawns fill e6, g6 and f5, so the king has no square. It is checkmate."
+      }
+     ],
+     "assertions": [
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d7",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "d1",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "f8",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "e6",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "piece",
+       "after": 0,
+       "square": "g6",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "capture",
+       "ply": 0,
+       "piece": "B"
+      },
+      {
+       "type": "check",
+       "after": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 1,
+       "square": "d8",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "clear",
+       "after": 2,
+       "from": "d1",
+       "to": "d7",
+       "except": []
+      },
+      {
+       "type": "piece",
+       "after": 2,
+       "square": "e7",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "check",
+       "after": 3
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "d7",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "attackerCount",
+       "after": 3,
+       "square": "d8",
+       "by": "w",
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "d7",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "piece",
+       "after": 3,
+       "square": "d8",
+       "piece": "R",
+       "color": "w"
+      },
+      {
+       "type": "legalReplies",
+       "after": 3,
+       "count": 1
+      },
+      {
+       "type": "piece",
+       "after": 4,
+       "square": "f6",
+       "piece": "K",
+       "color": "b"
+      },
+      {
+       "type": "clear",
+       "after": 4,
+       "from": "f6",
+       "to": "f8",
+       "except": []
+      },
+      {
+       "type": "checkmate",
+       "after": 5
+      },
+      {
+       "type": "piece",
+       "after": 5,
+       "square": "f4",
+       "piece": "P",
+       "color": "w"
+      },
+      {
+       "type": "covers",
+       "after": 5,
+       "from": "f4",
+       "square": "e5"
+      },
+      {
+       "type": "covers",
+       "after": 5,
+       "from": "f4",
+       "square": "g5"
+      },
+      {
+       "type": "covers",
+       "after": 5,
+       "from": "d7",
+       "square": "e7"
+      },
+      {
+       "type": "covers",
+       "after": 5,
+       "from": "d7",
+       "square": "f7"
+      },
+      {
+       "type": "covers",
+       "after": 5,
+       "from": "d7",
+       "square": "g7"
+      },
+      {
+       "type": "piece",
+       "after": 5,
+       "square": "f5",
+       "piece": "P",
+       "color": "b"
+      },
+      {
+       "type": "legalMovesFrom",
+       "after": 5,
+       "square": "f6",
+       "count": 0
+      }
+     ],
+     "source": "lichess puzzle Kzjep"
+    }
+   ],
+   "verified": "Forced replies and the final checkmates are chess.js assertions; both lines replayed in chess.js and in checker/mini_chess.py (same SAN, same final checkmate)."
+  }
+ ]
+}

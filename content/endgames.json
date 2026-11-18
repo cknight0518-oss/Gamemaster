@@ -1,0 +1,818 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "eg01",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Key squares",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "4k3/8/8/4K3/4P3/8/8/8 w - - 0 1",
+   "accepted": [
+    "e5e6",
+    "e5f6",
+    "e5d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Ke6",
+    "Kf8",
+    "Kd7",
+    "Kg8",
+    "e5",
+    "Kh8",
+    "e6",
+    "Kh7"
+   ],
+   "note": "White wins by putting the king on a key square. For a pawn on e4 the key squares are d6, e6 and f6. Reach any of them and the pawn promotes whatever Black does. Every other move lets Black draw.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg02",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "King in front of the pawn",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "3k4/8/8/2K1P3/8/8/8/8 w - - 0 1",
+   "accepted": [
+    "c5d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd6",
+    "Ke8",
+    "Ke6",
+    "Kf8",
+    "Kd7",
+    "Kg8",
+    "e6",
+    "Kh8"
+   ],
+   "note": "Get the king in front of the pawn. Kd6 takes a key square and keeps Black's king away from the pawn's path. Pushing 1.e6? or any other king move throws away the win.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg03",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Support from the side",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "3k4/8/4PK2/8/8/8/8/8 w - - 0 1",
+   "accepted": [
+    "f6f7"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kf7",
+    "Kc7",
+    "e7",
+    "Kc8",
+    "e8=Q+"
+   ],
+   "note": "Kf7 covers e7 and e8, so the pawn walks in. The check 1.e7+? lets Black's king step in front of the pawn, and the win is gone.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg04",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Protect the pawn first",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/4K3/8/1kP5/8/8/8/8 w - - 0 1",
+   "accepted": [
+    "e7d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd6",
+    "Ka5",
+    "c6",
+    "Ka6",
+    "c7",
+    "Kb7",
+    "Kd7",
+    "Kb6"
+   ],
+   "note": "Black's king attacks c5. Kd6 defends the pawn and then escorts it. Pushing 1.c6? or any other king move lets Black win or block the pawn.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg05",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Avoid stalemate",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "4k3/4P3/4K3/8/8/8/8/8 w - - 0 1",
+   "accepted": [
+    "e6f6",
+    "e6d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kf6",
+    "Kd7",
+    "Kf7",
+    "Kd6",
+    "e8=Q"
+   ],
+   "note": "With White to move, Kd6 or Kf6 wins: Black's king must step aside and White's king covers e8. With Black to move this same position would be stalemate.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg06",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Time the pawn push",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "4k3/8/4PK2/8/8/8/8/8 w - - 0 1",
+   "accepted": [
+    "e6e7"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "e7",
+    "Kd7",
+    "Kf7",
+    "Kd6",
+    "e8=Q"
+   ],
+   "note": "Here the push is right. 1.e7 forces Black's king off e8 (to d7), then Kf7 covers e8 and the pawn queens. King moves let Black keep the blockade.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg07",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Rule of the square",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/8/8/5k2/P7/8/8/4K3 w - - 0 1",
+   "accepted": [
+    "a4a5"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "a5",
+    "Kf6",
+    "a6",
+    "Kf7",
+    "a7",
+    "Kf8",
+    "a8=Q+"
+   ],
+   "note": "Push now. After 1.a5 Black's king is outside the pawn's square and can't catch it. Any king move gives Black the tempo to step into the square.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg08",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Rook pawn: shut the king out",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "3k4/8/K7/8/P7/8/8/8 w - - 0 1",
+   "accepted": [
+    "a6b7"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kb7",
+    "Ke8",
+    "a5",
+    "Kf8",
+    "a6",
+    "Kg8",
+    "a7",
+    "Kh8"
+   ],
+   "note": "With a rook pawn the defender draws if the king reaches the corner area. Kb7 keeps Black's king out of c7 and c8, and the pawn walks home. 1.a5? lets Black's king reach c7 and draw.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg09",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Key squares: go around",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/8/2k5/4K3/3P4/8/8/8 w - - 0 1",
+   "accepted": [
+    "e5e6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Ke6",
+    "Kc7",
+    "d5",
+    "Kd8",
+    "Kd6",
+    "Ke8",
+    "Kc7",
+    "Kf8"
+   ],
+   "note": "For a pawn on d4 the key squares are c6, d6 and e6. Black's king is on c6, so take e6. The check 1.d5+? throws away the win.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg10",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Key squares: pawn on the second rank",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/8/8/8/5k2/3K4/4P3/8 w - - 0 1",
+   "accepted": [
+    "d3d4"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd4",
+    "Kf5",
+    "Kd5",
+    "Kf6",
+    "e4",
+    "Ke7",
+    "Ke5",
+    "Ke8"
+   ],
+   "note": "For a pawn on e2 the key squares are d4, e4 and f4. Black's king holds f4, so take d4 at once. Pushing the pawn first (e3+ or e4) throws away the win.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg11",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: step back in front",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/8/5k2/3KP3/8/8/8/8 b - - 0 1",
+   "accepted": [
+    "f6e7"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Ke7",
+    "Ke4",
+    "Ke8",
+    "Kf5",
+    "Kf7",
+    "e6+",
+    "Ke7",
+    "Kg6"
+   ],
+   "note": "Ke7 keeps your king on the pawn's file, ready to block it. Moving to the side (Kf7, Kg7 and so on) lets White's king reach a key square in front of the pawn, and White wins.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg12",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: get in front of the pawn",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "5k2/8/2K5/4P3/8/8/8/8 b - - 0 1",
+   "accepted": [
+    "f8e7"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Ke7",
+    "e6",
+    "Ke8",
+    "Kc7",
+    "Ke7",
+    "Kc8",
+    "Ke8",
+    "e7"
+   ],
+   "note": "Ke7 blocks the pawn's path now. Any other move lets White's king or pawn get ahead of yours.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg13",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: blockade",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/3k4/5K2/3P4/8/8/8/8 b - - 0 1",
+   "accepted": [
+    "d7d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd6",
+    "Kf7",
+    "Kd7",
+    "d6",
+    "Kd8",
+    "d7",
+    "Kxd7"
+   ],
+   "note": "Kd6 sits directly in front of the pawn. Retreating lets White's king get to the squares beside the pawn and push it through.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg14",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: hold the key square",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/8/5k2/8/3KP3/8/8/8 b - - 0 1",
+   "accepted": [
+    "f6e6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Ke6",
+    "Ke3",
+    "Ke7",
+    "Kf4",
+    "Ke8",
+    "e5",
+    "Kf8",
+    "Kf5"
+   ],
+   "note": "e6 is a key square for White's e4 pawn. Standing on it keeps White's king off it. Every other move loses.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg15",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: take the opposition",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/8/4k3/8/1P1K4/8/8/8 b - - 0 1",
+   "accepted": [
+    "e6d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd6",
+    "b5",
+    "Kd7",
+    "Kd5",
+    "Kc7",
+    "b6+",
+    "Kxb6"
+   ],
+   "note": "Kd6 puts the kings face to face on the d-file with one square between them and White to move. White's king has to give ground. Every other move loses.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg16",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: rule of the square",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/8/8/8/P4k2/8/8/7K b - - 0 1",
+   "accepted": [
+    "f4e4",
+    "f4e5"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Ke4",
+    "Kh2",
+    "Ke5",
+    "Kh3",
+    "Ke6",
+    "Kh4",
+    "Ke7",
+    "a5"
+   ],
+   "note": "The pawn's square runs a4-a8-e8-e4. Step into it with Ke4 or Ke5 and your king catches the pawn.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg17",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: direct opposition",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/8/2k5/8/3K4/3P4/8/8 b - - 0 1",
+   "accepted": [
+    "c6d6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd6",
+    "Ke4",
+    "Ke6",
+    "d4",
+    "Kd6",
+    "d5",
+    "Kd7",
+    "Ke5"
+   ],
+   "note": "Kd6 faces White's king on d4 with one square between them, and White must move. That's the opposition, and it holds the draw.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg18",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Defend: opposition with the pawn back",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "8/8/2k5/8/8/3K4/3P4/8 b - - 0 1",
+   "accepted": [
+    "c6d5"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kd5",
+    "Ke3",
+    "Ke5",
+    "d3",
+    "Kd5",
+    "d4",
+    "Kd6",
+    "Ke4"
+   ],
+   "note": "Kd5 faces White's king on d3, with d4 between them. Kd6 looks natural but is one square too far back, and it loses.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg19",
+   "module": 3,
+   "type": "endgame",
+   "family": "king and pawn vs king",
+   "title": "Key squares: the other side",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/8/4k3/6K1/5P2/8/8/8 w - - 0 1",
+   "accepted": [
+    "g5g6"
+   ],
+   "plausible": [],
+   "strict": true,
+   "line": [
+    "Kg6",
+    "Ke7",
+    "f5",
+    "Kf8",
+    "Kf6",
+    "Kg8",
+    "Ke7",
+    "Kh8"
+   ],
+   "note": "For a pawn on f4 the key squares are e6, f6 and g6. Black's king is on e6, so go to g6. The check 1.f5+? throws away the win.",
+   "verification": "exact: solved by an exhaustive king-and-pawn-vs-king solver; every move that keeps the result is listed in accepted",
+   "source": "computed; concepts per Opposition_(chess) and standard key-square theory"
+  },
+  {
+   "id": "eg20",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Lucena: start the bridge",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+   "accepted": [
+    "c1d1"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rd1+",
+    "Ke7",
+    "Rd4",
+    "Ra1",
+    "Kc7",
+    "Rc1+",
+    "Kb6",
+    "Rb1+",
+    "Kc6",
+    "Rc1+",
+    "Kb5",
+    "Rb1+",
+    "Rb4"
+   ],
+   "note": "Lucena position. Check the king one file further away first: 1.Rd1+. The plain 1...Ke7 2.Kc7? gets nowhere because Black checks from the side forever.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Lucena.pdf (project)"
+  },
+  {
+   "id": "eg21",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Lucena: rook to the fourth rank",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
+   "accepted": [
+    "d1d4"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rd4",
+    "Ra1",
+    "Kc7",
+    "Rc1+",
+    "Kb6",
+    "Rb1+",
+    "Kc6",
+    "Rc1+",
+    "Kb5",
+    "Rb1+",
+    "Rb4"
+   ],
+   "note": "Build the bridge: 2.Rd4! puts the rook where it can later block the checks. 2.Kc7? runs into endless side checks.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Lucena.pdf (project)"
+  },
+  {
+   "id": "eg22",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Lucena: the bridge",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/1P2k3/8/1K6/3R4/8/8/1r6 w - - 0 1",
+   "accepted": [
+    "d4b4"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rb4"
+   ],
+   "note": "7.Rb4! blocks the check. Black can't keep checking without trading rooks, and the pawn promotes.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Lucena.pdf (project)"
+  },
+  {
+   "id": "eg23",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Lucena: the fifth-rank trap",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/1P6/2K1k3/8/3R4/8/8/1r6 w - - 0 1",
+   "accepted": [
+    "d4d6",
+    "d4e4"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rd6+",
+    "Ke7",
+    "Rd5",
+    "Rc1+",
+    "Kb6",
+    "Rb1+",
+    "Rb5"
+   ],
+   "note": "Drive the king back first with 6.Rd6+ (6.Re4+ also works, per the source). 6.Rd5?? looks like a bridge but drops the pawn to 6...Rxb7.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Lucena.pdf (project)"
+  },
+  {
+   "id": "eg24",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Lucena, Black to move first",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "8/1P2k3/K7/8/8/8/1r6/3R4 w - - 0 1",
+   "accepted": [
+    "d1d5"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rd5"
+   ],
+   "note": "Black kept the rook off the fourth rank, but it's too close to keep checking. 6.Rd5 and then Rb5 blocks the checks on the fifth rank.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Lucena.pdf (project)"
+  },
+  {
+   "id": "eg25",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Philidor: check from behind",
+   "goal": "draw",
+   "sideToMove": "white",
+   "fen": "8/8/8/8/5k2/1R2p3/r7/4K3 w - - 0 1",
+   "accepted": [
+    "b3b8",
+    "b3b7"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rb8",
+    "Kf3",
+    "Rf8+",
+    "Ke4",
+    "Re8+",
+    "Kf4",
+    "Rf8+",
+    "Ke5",
+    "Re8+"
+   ],
+   "note": "Once the pawn reaches e3, Black's king has no shelter in front of it. Send the rook to the far end and check from behind. 4.Rb4+?? loses at once.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Philidor.pdf (project)"
+  },
+  {
+   "id": "eg26",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Back-rank defense: into the corner",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "1r4k1/6R1/6PK/8/8/8/8/8 b - - 0 1",
+   "accepted": [
+    "g8h8"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Kh8",
+    "Rh7+",
+    "Kg8",
+    "Ra7",
+    "Rc8"
+   ],
+   "note": "With a knight pawn, the defender goes to the corner: 3...Kh8!. 3...Kf8? 4.Kh7 lets White reach a Lucena position.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Rook_and_pawn_versus_rook_endgame (back-rank defense).pdf (project)"
+  },
+  {
+   "id": "eg27",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Back-rank defense: side check",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "1r4k1/R5P1/5K2/8/8/8/8/8 b - - 0 1",
+   "accepted": [
+    "b8b6"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rb6+"
+   ],
+   "note": "Answer 1.g7 with 1...Rb6+. White's king has no shelter from checks on the sixth rank, and it's a draw.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Rook_and_pawn_versus_rook_endgame (back-rank defense).pdf (project)"
+  },
+  {
+   "id": "eg28",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Short-side defense",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "5k2/R7/5K2/5P2/8/8/8/5r2 b - - 0 1",
+   "accepted": [
+    "f8g8"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Kg8",
+    "Ra8+",
+    "Kh7",
+    "Rf8",
+    "Ra1",
+    "Re8",
+    "Rf1"
+   ],
+   "note": "Move the king to the short side (fewer files to the edge), so it doesn't block your rook's checks from the long side. 2...Ke8? is the long-side blunder and loses.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Rook_and_pawn_versus_rook_endgame (short-side defense).pdf (project)"
+  },
+  {
+   "id": "eg29",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Short-side defense: checking distance",
+   "goal": "draw",
+   "sideToMove": "black",
+   "fen": "5R2/7k/5K2/5P2/8/8/8/5r2 b - - 0 1",
+   "accepted": [
+    "f1a1"
+   ],
+   "plausible": [
+    "f1b1"
+   ],
+   "strict": false,
+   "line": [
+    "Ra1",
+    "Re8",
+    "Rf1"
+   ],
+   "note": "Put the rook far away on the long side, so it can check from the side. There must be at least three files between your rook and the pawn.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Rook_and_pawn_versus_rook_endgame (short-side defense).pdf (project)"
+  },
+  {
+   "id": "eg30",
+   "module": 3,
+   "type": "endgame",
+   "family": "rook and pawn vs rook",
+   "title": "Exploit the long-side blunder",
+   "goal": "win",
+   "sideToMove": "white",
+   "fen": "R7/3k4/5K2/5P2/8/8/8/5r2 w - - 0 1",
+   "accepted": [
+    "a8f8"
+   ],
+   "plausible": [],
+   "strict": false,
+   "line": [
+    "Rf8",
+    "Rh1",
+    "Kg7",
+    "Ke7",
+    "f6+",
+    "Kd7",
+    "Kf7"
+   ],
+   "note": "Black's king went to the long side. 4.Rf8! guards the pawn and prepares Kg7 and f6, and Black has no room for side checks.",
+   "verification": "source: position rebuilt from the source's own move line and every source line replayed legally; the accepted move is the book move, other moves were not checked",
+   "source": "Rook_and_pawn_versus_rook_endgame (long-side blunder).pdf (project)"
+  }
+ ]
+}

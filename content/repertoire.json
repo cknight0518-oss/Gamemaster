@@ -1,0 +1,872 @@
+{
+ "version": 1,
+ "repertoire": {
+  "white": "Italian Game, Alapin vs the Sicilian, Advance vs the French and Caro-Kann",
+  "black_vs_e4": "1...e5",
+  "black_vs_d4": "Queen's Gambit Declined (1...d5, ...e6)"
+ },
+ "lines": [
+  {
+   "id": "w01",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "1...e5 2...Nc6 3...Bc5",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "c3",
+    "Nf6",
+    "d3",
+    "d6",
+    "O-O",
+    "O-O",
+    "Re1"
+   ],
+   "note": "Slow Italian: c3 and d3, castle, Re1. Later, expand with d4 or play on the kingside.",
+   "tsvAnchor": {
+    "name": "Italian Game: Classical Variation",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 5,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 12,
+   "deepestNamedPosition": "Italian Game: Classical Variation, Giuoco Pianissimo",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "w02",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Two Knights (3...Nf6)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Nf6",
+    "d3",
+    "Be7",
+    "O-O",
+    "O-O",
+    "Re1",
+    "d6",
+    "c3"
+   ],
+   "note": "Same setup as the main Italian: d3, castle, Re1, c3. No early Ng5 adventures.",
+   "tsvAnchor": {
+    "name": "Italian Game: Two Knights Defense, Modern Bishop's Opening",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 5,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "Italian Game: Two Knights Defense, Modern Bishop's Opening",
+   "movesUnconfirmed": 5
+  },
+  {
+   "id": "w03",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Hungarian Defense (3...Be7)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Be7",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Nf6",
+    "Nc3"
+   ],
+   "note": "Black is passive, so take the center at once with d4 and develop.",
+   "tsvAnchor": {
+    "name": "Italian Game: Hungarian Defense",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 5,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "Scotch Game: Benima Defense",
+   "movesUnconfirmed": 3
+  },
+  {
+   "id": "w04",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Philidor (2...d6)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Nf6",
+    "Nc3",
+    "Be7"
+   ],
+   "note": "Grab the center with d4 and recapture with the knight; Black's position is cramped.",
+   "tsvAnchor": {
+    "name": "Philidor Defense",
+    "pgn": "1. e4 e5 2. Nf3 d6 3. d4",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 5,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "Philidor Defense: Exchange Variation",
+   "movesUnconfirmed": 2
+  },
+  {
+   "id": "w05",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Petrov (2...Nf6)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nf3",
+    "Nxe4",
+    "d4",
+    "d5",
+    "Bd3"
+   ],
+   "note": "Take the pawn, retreat the knight before ...Nxe4 trouble, then d4 and Bd3.",
+   "tsvAnchor": {
+    "name": "Petrov's Defense",
+    "pgn": "1. e4 e5 2. Nf3 Nf6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 7,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 9,
+   "deepestNamedPosition": "Petrov's Defense: Classical Attack",
+   "movesUnconfirmed": 2
+  },
+  {
+   "id": "w06",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Sicilian (1...c5), 2...d5",
+   "moves": [
+    "e4",
+    "c5",
+    "c3",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "d4",
+    "Nf6",
+    "Nf3"
+   ],
+   "note": "Alapin: c3 prepares d4 for a full center, the same idea as the Italian.",
+   "tsvAnchor": {
+    "name": "Sicilian Defense: Alapin Variation, Barmen Defense",
+    "pgn": "1. e4 c5 2. c3 d5 3. exd5 Qxd5",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 3,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 6,
+   "deepestNamedPosition": "Sicilian Defense: Alapin Variation, Barmen Defense",
+   "movesUnconfirmed": 3
+  },
+  {
+   "id": "w07",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Sicilian (1...c5), 2...Nf6",
+   "moves": [
+    "e4",
+    "c5",
+    "c3",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "cxd4",
+    "Nf3"
+   ],
+   "note": "Chase the knight with e5, take space with d4, develop.",
+   "tsvAnchor": {
+    "name": "Sicilian Defense: Alapin Variation, Smith-Morra Declined",
+    "pgn": "1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 1,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "Sicilian Defense: Alapin Variation, Smith-Morra Declined",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "w08",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "French (1...e6)",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "e5",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nf3",
+    "Qb6",
+    "a3"
+   ],
+   "note": "Advance: lock the center with e5, support d4 with c3 and Nf3.",
+   "tsvAnchor": {
+    "name": "French Defense: Advance Variation",
+    "pgn": "1. e4 e6 2. d4 d5 3. e5 c5 4. c3",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 4,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 11,
+   "deepestNamedPosition": "French Defense: Advance Variation, Main Line",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "w09",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Caro-Kann (1...c6)",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "e5",
+    "Bf5",
+    "Nf3",
+    "e6",
+    "Be2"
+   ],
+   "note": "Advance with simple development: Nf3, Be2, castle.",
+   "tsvAnchor": {
+    "name": "Caro-Kann Defense: Advance Variation",
+    "pgn": "1. e4 c6 2. d4 d5 3. e5",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 4,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 7,
+   "deepestNamedPosition": "Caro-Kann Defense: Advance Variation, Short Variation",
+   "movesUnconfirmed": 2
+  },
+  {
+   "id": "w10",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Scandinavian (1...d5)",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nc3",
+    "Qa5",
+    "d4",
+    "Nf6",
+    "Nf3"
+   ],
+   "note": "Take on d5 and develop with tempo against the queen.",
+   "tsvAnchor": {
+    "name": "Scandinavian Defense: Main Line, Mieses Variation",
+    "pgn": "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 1,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "Scandinavian Defense: Main Line, Mieses Variation",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "w11",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Pirc (1...d6)",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "Nf3",
+    "Bg7",
+    "Be2",
+    "O-O",
+    "O-O"
+   ],
+   "note": "Classical setup: two center pawns, knights out, Be2, castle.",
+   "tsvAnchor": {
+    "name": "Pirc Defense: Classical Variation, Quiet System",
+    "pgn": "1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 2,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 9,
+   "deepestNamedPosition": "Pirc Defense: Classical Variation, Quiet System",
+   "movesUnconfirmed": 2
+  },
+  {
+   "id": "w12",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Modern (1...g6)",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Nc3",
+    "d6",
+    "Nf3"
+   ],
+   "note": "Same classical setup as against the Pirc.",
+   "tsvAnchor": {
+    "name": "Modern Defense",
+    "pgn": "1. e4 g6 2. d4 Bg7",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 3,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 7,
+   "deepestNamedPosition": "Modern Defense: Two Knights Variation",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "w13",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Alekhine (1...Nf6)",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "d6",
+    "Nf3"
+   ],
+   "note": "Take space with e5 and d4 but keep developing; Nf3 supports e5.",
+   "tsvAnchor": {
+    "name": "Alekhine Defense: Modern Variation",
+    "pgn": "1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 0,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 7,
+   "deepestNamedPosition": "Alekhine Defense: Modern Variation",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "b01",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Italian (3.Bc4) with 4.c3",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "c3",
+    "Nf6",
+    "d3",
+    "d6",
+    "O-O",
+    "O-O"
+   ],
+   "note": "Mirror White: ...Bc5, ...Nf6, ...d6, castle. Solid and active.",
+   "tsvAnchor": {
+    "name": "Italian Game: Classical Variation",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 4,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 12,
+   "deepestNamedPosition": "Italian Game: Classical Variation, Giuoco Pianissimo",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "b02",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Italian with 4.d3",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "d3",
+    "Nf6",
+    "O-O",
+    "d6",
+    "c3",
+    "O-O"
+   ],
+   "note": "Same setup; the slow d3 lines ask nothing special of you.",
+   "tsvAnchor": {
+    "name": "Italian Game: Giuoco Pianissimo",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 5,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 12,
+   "deepestNamedPosition": "Italian Game: Classical Variation, Giuoco Pianissimo",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "b03",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Evans Gambit (4.b4)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "b4",
+    "Bb6",
+    "a4",
+    "a6"
+   ],
+   "note": "Decline with ...Bb6 and meet a4 with ...a6; no gambit pawn to defend.",
+   "tsvAnchor": {
+    "name": "Italian Game: Evans Gambit Declined",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 2,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 9,
+   "deepestNamedPosition": "Italian Game: Evans Gambit Declined",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "b04",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Ruy Lopez (3.Bb5)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Ba4",
+    "Nf6",
+    "O-O",
+    "Be7",
+    "Re1",
+    "b5",
+    "Bb3",
+    "d6",
+    "c3",
+    "O-O"
+   ],
+   "note": "Closed Ruy: ...a6, ...Nf6, ...Be7, ...b5, ...d6, castle. Hold e5.",
+   "tsvAnchor": {
+    "name": "Ruy Lopez: Closed",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 6,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 16,
+   "deepestNamedPosition": "Ruy Lopez: Closed",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "b05",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Ruy Lopez Exchange (4.Bxc6)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Bxc6",
+    "dxc6",
+    "O-O",
+    "f6"
+   ],
+   "note": "Recapture with ...dxc6, which opens lines for your bishops; ...f6 shores up e5.",
+   "tsvAnchor": {
+    "name": "Ruy Lopez: Exchange Variation",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 3,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 10,
+   "deepestNamedPosition": "Ruy Lopez: Exchange Variation, Gligoric Variation",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "b06",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Scotch (3.d4)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Nf6",
+    "Nxc6",
+    "bxc6",
+    "e5",
+    "Qe7",
+    "Qe2",
+    "Nd5"
+   ],
+   "note": "Take on d4, hit e4 with ...Nf6; after e5 the queen pins it and the knight finds d5.",
+   "tsvAnchor": {
+    "name": "Scotch Game",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 8,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 11,
+   "deepestNamedPosition": "Scotch Game: Mieses Variation",
+   "movesUnconfirmed": 3
+  },
+  {
+   "id": "b07",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Four Knights (3.Nc3)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Bb4"
+   ],
+   "note": "Take on d4, then pin the c3 knight with ...Bb4 to pressure e4.",
+   "tsvAnchor": {
+    "name": "Four Knights Game: Scotch Variation",
+    "pgn": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. d4",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 3,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "Four Knights Game: Scotch Variation Accepted",
+   "movesUnconfirmed": 2
+  },
+  {
+   "id": "b08",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "King's Gambit (2.f4)",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "exf4",
+    "Nf3",
+    "d5",
+    "exd5",
+    "Nf6"
+   ],
+   "note": "Take the pawn, strike back with ...d5, develop. Return the pawn if needed.",
+   "tsvAnchor": {
+    "name": "King's Gambit Accepted: Modern Defense",
+    "pgn": "1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 1,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 8,
+   "deepestNamedPosition": "King's Gambit Accepted: Abbazia Defense",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "b09",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Vienna (2.Nc3)",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "Bc4",
+    "Nc6",
+    "d3",
+    "Bc5"
+   ],
+   "note": "Develop ...Nf6, ...Nc6, ...Bc5, the same pieces as in the Italian.",
+   "tsvAnchor": {
+    "name": "Vienna Game: Falkbeer Variation",
+    "pgn": "1. e4 e5 2. Nc3 Nf6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 4,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 7,
+   "deepestNamedPosition": "Bishop's Opening: Vienna Hybrid",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "d01",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Queen's Gambit (2.c4), 4.Bg5",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "Bg5",
+    "Be7",
+    "e3",
+    "O-O",
+    "Nf3",
+    "Nbd7"
+   ],
+   "note": "Orthodox QGD: hold d5, ...Be7, castle, ...Nbd7. Free the c8 bishop later with ...c5 or ...b6.",
+   "tsvAnchor": {
+    "name": "Queen's Gambit Declined: Orthodox Defense, Rubinstein Variation",
+    "pgn": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7 7. Qc2",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 0,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 12,
+   "deepestNamedPosition": "Queen's Gambit Declined: Orthodox Defense",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "d02",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Queen's Gambit, 4.cxd5 (Exchange)",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "cxd5",
+    "exd5",
+    "Bg5",
+    "c6",
+    "Qc2",
+    "Be7"
+   ],
+   "note": "Recapture with the e-pawn; ...c6 and ...Be7 keep the structure solid.",
+   "tsvAnchor": {
+    "name": "Queen's Gambit Declined: Exchange Variation, Reshevsky Variation",
+    "pgn": "1. d4 Nf6 2. c4 e6 3. Nc3 d5 4. cxd5 exd5 5. Bg5 c6 6. Qc2",
+    "match": "transposition"
+   },
+   "movesBeyondTSV": 1,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 11,
+   "deepestNamedPosition": "Queen's Gambit Declined: Exchange Variation, Reshevsky Variation",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "d03",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Queen's Gambit, 5.Bf4",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "Nf3",
+    "Be7",
+    "Bf4",
+    "O-O",
+    "e3",
+    "c6"
+   ],
+   "note": "Same development; ...c6 keeps d5 rock solid against the Bf4 setup.",
+   "tsvAnchor": {
+    "name": "Queen's Gambit Declined: Harrwitz Attack, Orthodox Defense",
+    "pgn": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bf4 O-O 6. e3 c6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 0,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 12,
+   "deepestNamedPosition": "Queen's Gambit Declined: Harrwitz Attack, Orthodox Defense",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "d04",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Catalan (g3)",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nf3",
+    "Nf6",
+    "g3",
+    "Be7",
+    "Bg2",
+    "O-O",
+    "O-O",
+    "dxc4"
+   ],
+   "note": "Develop and castle, then take on c4 when White castles.",
+   "tsvAnchor": {
+    "name": "Catalan Opening: Open Defense, Classical Line",
+    "pgn": "1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. g3 Be7 5. Bg2 O-O 6. O-O dxc4",
+    "match": "transposition"
+   },
+   "movesBeyondTSV": 0,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 12,
+   "deepestNamedPosition": "Catalan Opening: Open Defense, Classical Line",
+   "movesUnconfirmed": 0
+  },
+  {
+   "id": "d05",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "London System (2.Bf4)",
+   "moves": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "e6",
+    "Nf3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nbd2",
+    "Bd6"
+   ],
+   "note": "Challenge d4 with ...c5 and ...Nc6, then trade off the f4 bishop with ...Bd6.",
+   "tsvAnchor": {
+    "name": "Queen's Pawn Game: Accelerated London System",
+    "pgn": "1. d4 d5 2. Bf4",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 9,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 11,
+   "deepestNamedPosition": "Queen's Pawn Game: London System",
+   "movesUnconfirmed": 1
+  },
+  {
+   "id": "d06",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Colle System (Nf3, e3)",
+   "moves": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "e3",
+    "e6",
+    "Bd3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nbd2",
+    "Bd6"
+   ],
+   "note": "Hit d4 with ...c5 and ...Nc6 so White's e4 break isn't free.",
+   "tsvAnchor": {
+    "name": "Queen's Pawn Game: Colle System",
+    "pgn": "1. d4 d5 2. Nf3 Nf6 3. e3 e6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 6,
+   "verification": "legal (move checker); anchored to an exact lichess-org/chess-openings row; moves past the row are standard development from Claude, not checked against an engine or the opening explorer",
+   "confirmedPly": 9,
+   "deepestNamedPosition": "Queen's Pawn Game: Colle System, Traditional Colle",
+   "movesUnconfirmed": 3
+  }
+ ]
+}

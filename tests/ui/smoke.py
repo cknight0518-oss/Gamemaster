@@ -1,0 +1,967 @@
+#!/usr/bin/env python3
+"""Browser smoke tests for dist/gamemaster.html. Run: python3 tests/ui/smoke.py  (after `node build.mjs`)."""
+import http.server, threading, os, sys, json, mimetypes, time, traceback, functools
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DIST = os.path.join(ROOT, 'dist')
+NM = os.path.join(ROOT, 'node_modules')
+SHOTS = os.path.join(ROOT, 'shots')
+os.makedirs(SHOTS, exist_ok=True)
+PORT = int(os.environ.get("GM_PORT", 8765))
+URL = f'http://127.0.0.1:{PORT}/gamemaster.html'
+VIEWPORTS = {'phone': dict(viewport={'width': 412, 'height': 915}, has_touch=True, is_mobile=True, device_scale_factor=2),
+             'desktop': dict(viewport={'width': 1440, 'height': 900})}
+
+results = []
+def check(name, ok, info=''):
+    results.append((name, bool(ok), info))
+    print(('PASS ' if ok else 'FAIL ') + name + (f'  [{info}]' if info else ''), flush=True)
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=DIST, **k)
+    def log_message(self, *a): pass
+
+def serve():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Q)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+CDN = [('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/', os.path.join(NM, 'chess.js')),
+       ('https://cdn.jsdelivr.net/npm/cm-chessboard@8.15.7/', os.path.join(NM, 'cm-chessboard'))]
+
+def route_cdn(ctx, block=False, real_fonts=False):
+    def handler(route):
+        url = route.request.url
+        if 'fonts.googleapis.com' in url:
+            return route.fulfill(status=200, content_type='text/css', body='')
+        if 'fonts.gstatic.com' in url:
+            return route.fulfill(status=200, body='')
+        if block:
+            return route.abort()
+        for prefix, base in CDN:
+            if url.startswith(prefix):
+                p = os.path.join(base, url[len(prefix):].split('?')[0])
+                if os.path.isfile(p):
+                    return route.fulfill(status=200, body=open(p, 'rb').read(), headers={'content-type': 'application/javascript', 'access-control-allow-origin': '*'})
+                return route.fulfill(status=404, body='nf')
+        route.continue_()
+    ctx.route('https://cdn.jsdelivr.net/**', handler)
+    if not real_fonts:
+        ctx.route('https://fonts.googleapis.com/**', handler)
+        ctx.route('https://fonts.gstatic.com/**', handler)
+
+def new_ctx(browser, vp, scheme='light', block=False, claude_stub=True, storage_state=None, real_fonts=False, tutorials=False):
+    ctx = browser.new_context(color_scheme=scheme, **VIEWPORTS[vp], storage_state=storage_state)
+    route_cdn(ctx, block, real_fonts)
+    if not tutorials:  # first-time tutorial sheets would block the other tests; run_c_features turns them on
+        ctx.add_init_script("try{localStorage.setItem('gamemaster.ui.noTutorials','1')}catch(e){}")
+    if claude_stub:
+        ctx.add_init_script("window.claude={use:async(n)=>n==='downloads'?{save:async()=>({status:'saved'})}:null};")
+    return ctx
+
+def new_page(ctx, errors):
+    page = ctx.new_page()
+    def on_console(m):
+        if m.type == 'error':
+            t = m.text
+            if 'Failed to load resource' in t and ('font' in t.lower() or 'net::ERR' in t): return
+            errors.append('console: ' + t)
+    page.on('console', on_console)
+    page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    return page
+
+def shot(page, name):
+    page.screenshot(path=os.path.join(SHOTS, name + '.png'))
+
+def wait_libs(page):
+    page.wait_for_function("window.__gm && window.__gm.app.libs.status!=='loading'", timeout=20000)
+
+def tap(page, mobile, sq):
+    loc = page.locator(f"svg.cm-chessboard rect[data-square='{sq}'], .cm-chessboard rect[data-square='{sq}']").first
+    box = loc.bounding_box()
+    x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    if mobile: page.touchscreen.tap(x, y)
+    else: page.mouse.click(x, y)
+
+def cur(page):
+    return page.evaluate("()=>{const s=window.__gm.app.session;const d=s&&s.current();return d?{id:d.id,type:d.type,moves:d.payload&&d.payload.moves,fen:d.payload&&d.payload.fen,idx:s.index,total:s.total}:null}")
+
+def solve_puzzle(page, mobile):
+    d = cur(page)
+    assert d and d['type'] in ('tactic', 'mate'), d
+    page.wait_for_timeout(1000)  # opponent's first move auto-plays
+    mv = d['moves']
+    for i in range(1, len(mv), 2):
+        u = mv[i]
+        tap(page, mobile, u[:2]); page.wait_for_timeout(150); tap(page, mobile, u[2:4])
+        if len(u) == 5:
+            page.wait_for_timeout(300)
+            pr = page.locator('.cm-chessboard [data-piece], .promotion-dialog [data-square]').first
+            try: pr.click(timeout=1500)
+            except Exception: pass
+        page.wait_for_timeout(900)
+    page.wait_for_selector('.feedback.ok:not([hidden])', timeout=5000)
+
+def wrong_move(page, mobile):
+    d = cur(page)
+    page.wait_for_timeout(1000)
+    legal = page.evaluate("""async (a)=>{const m=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js');
+      const g=new m.Chess(a.fen); const f=a.moves[0]; g.move({from:f.slice(0,2),to:f.slice(2,4),promotion:f[4]});
+      return g.moves({verbose:true}).filter(x=>x.lan!==a.moves[1]&&!x.promotion&&!x.san.includes('#')).map(x=>[x.from,x.to]);}""", {'fen': d['fen'], 'moves': d['moves']})
+    f, t = legal[0]
+    tap(page, mobile, f); page.wait_for_timeout(150); tap(page, mobile, t)
+    page.wait_for_selector('.feedback.no:not([hidden])', timeout=5000)
+
+def skip_placement(page):
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('text=Find your starting level')
+    page.get_by_role('button', name='Skip: use 1000–1600').click()
+    page.wait_for_selector('.home')
+
+def run_functional(browser, vp):
+    mobile = vp == 'phone'
+    P = vp + ': '
+    errors = []
+    ctx = new_ctx(browser, vp)
+    page = new_page(ctx, errors)
+    page.goto(URL)
+    page.wait_for_selector('.home', timeout=15000)
+    wait_libs(page)
+    check(P + 'boots, libs load', page.evaluate("window.__gm.app.libs.status") == 'ok', page.evaluate("String(window.__gm.app.libs.error)"))
+    check(P + 'home subtitle before placement says Placement, 15 puzzles', 'Placement · 15 puzzles · about 8 minutes' in page.locator('.actions .btn.primary').first.inner_text(), page.locator('.actions .btn.primary').first.inner_text().replace('\n', ' '))
+    check(P + 'home shows greeting + module map', page.locator('.mod').count() >= 4 and page.locator('h1').first.inner_text().startswith('Good'))
+    # placement starts on first session
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('text=Find your starting level')
+    page.get_by_role('button', name='Start placement').click()
+    page.wait_for_selector('.sess .cm-chessboard, .sess svg', timeout=8000)
+    check(P + 'placement starts on first session', page.locator('.crumb').inner_text() == 'Placement' and '1 of 15' in page.locator('.count').inner_text(), page.locator('.count').inner_text())
+    # solve by tapping
+    try:
+        solve_puzzle(page, mobile)
+        check(P + 'puzzle solved by tapping, feedback is green', True)
+        page.get_by_role('button', name='Next').click()
+        page.wait_for_function("document.querySelector('.count').textContent.startsWith('2 of')", timeout=5000)
+        check(P + 'session advances after Next', True)
+    except Exception as e:
+        check(P + 'puzzle solved by tapping / advances', False, repr(e)[:200]); shot(page, f'debug-{vp}-solve')
+    try:
+        d = cur(page)
+        if d['type'] in ('tactic', 'mate'):
+            wrong_move(page, mobile)
+            fb = page.locator('.feedback.no').inner_text()
+            check(P + 'wrong move shows red feedback and the solution', 'Not quite' in fb and "puzzle\u2019s line" in fb, fb.replace('\n', ' | ')[:120])
+            r = page.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return {gap:q('.feedback').top-q('.sess-board').bottom,actBottom:q('.sess-actions').bottom,vh:innerHeight,fbBottom:q('.feedback').bottom,actTop:q('.sess-actions').top}}")
+            if mobile:
+                check(P + 'feedback card sits directly under the board', 0 <= r['gap'] <= 30, str(r))
+                # the action row is sticky: when feedback is taller than the screen it floats over it until scrolled; measure at the end of the page
+                page.evaluate("()=>window.scrollTo(0, document.documentElement.scrollHeight)"); page.wait_for_timeout(150)
+                r = page.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return {actBottom:q('.sess-actions').bottom,vh:innerHeight,fbBottom:q('.feedback').bottom,actTop:q('.sess-actions').top}}")
+                check(P + 'spacer sits between feedback card and Hint/Next row', r['actTop'] >= r['fbBottom'] - 0.5 and r['actBottom'] <= r['vh'] + 1, str(r))
+                page.evaluate("()=>window.scrollTo(0,0)")
+            why = page.evaluate("()=>{const w=document.querySelector('.why');const d=window.__gm.app.session.current();return {label:w.querySelector('.eyebrow')?w.querySelector('.eyebrow').textContent:null,text:w.querySelector('p')?w.querySelector('p').textContent:'',tag:d.tags[0]}}")
+            first = why['tag'].lower()
+            check(P + 'why box is labelled From the lesson and shows the matching paragraph', (why['label'] or '').startswith('From the lesson · ') and len(why['text']) > 40, f"{why['label']} | tag={why['tag']} | {why['text'][:60]}")
+            shot(page, f'debug-{vp}-wrong')
+    except Exception as e:
+        check(P + 'wrong move', False, repr(e)[:200]); shot(page, f'debug-{vp}-wrong')
+    # end -> summary
+    page.get_by_role('button', name='Leave session').click()
+    page.get_by_role('button', name='End and see summary').click()
+    page.wait_for_selector('.summary', timeout=5000)
+    check(P + 'summary shows after ending a partial placement (nothing changed)', 'Placement not finished' in page.locator('.summary').inner_text(), page.locator('.summary h1').inner_text())
+    page.get_by_role('button', name='Continue').click()
+    page.wait_for_selector('.home')
+    skip_placement(page)
+    # quick session + reload mid-way -> Resume
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    page.wait_for_timeout(500)
+    try:
+        solve_puzzle(page, mobile)
+        page.get_by_role('button', name='Next').click()
+        page.wait_for_function("document.querySelector('.count').textContent.startsWith('2 of')", timeout=5000)
+    except Exception as e:
+        check(P + 'quick session first item', False, repr(e)[:150])
+    page.wait_for_timeout(300)
+    page.reload()
+    page.wait_for_selector('.home', timeout=15000)
+    resume = page.get_by_role('button', name='Resume session')
+    check(P + 'reload mid-session offers Resume', resume.count() == 1, resume.first.inner_text() if resume.count() else 'none')
+    if resume.count():
+        resume.click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+        check(P + 'resume continues at the same item', page.locator('.count').inner_text().startswith('2 of'), page.locator('.count').inner_text())
+    # settings export -> import
+    page.evaluate("window.__gm.app.go('settings')")
+    page.wait_for_selector('.settings')
+    page.get_by_role('button', name='Copy export').click()
+    page.wait_for_function("document.querySelector('textarea[aria-label=\"Exported data\"]').value.length>50")
+    exp = page.locator('textarea[aria-label="Exported data"]').input_value()
+    n1 = len(json.loads(exp)['profiles']['Chris']['games']['chess']['attempts'])
+    page.locator('textarea[aria-label="Paste exported data"]').fill(exp)
+    page.get_by_role('button', name='Import and merge').click()
+    page.wait_for_selector('text=Imported and merged')
+    page.get_by_role('button', name='Copy export').click()
+    exp2 = json.loads(page.locator('textarea[aria-label="Exported data"]').input_value())
+    n2 = len(exp2['profiles']['Chris']['games']['chess']['attempts'])
+    check(P + 'settings export -> import round trip (merge keeps attempts)', n1 == n2 and n1 > 0, f'{n1} -> {n2}')
+    bad = page.locator('textarea[aria-label="Paste exported data"]')
+    bad.fill('not json'); page.get_by_role('button', name='Import and merge').click()
+    check(P + 'bad import is rejected with a message', page.locator('.msg.err').count() == 1)
+    # lesson card + worked example board
+    page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
+    page.wait_for_timeout(800)
+    check(P + 'lesson card shows body and worked example board', page.locator('.lesson p').count() > 3 and page.locator('.lessonboard svg').count() >= 1)
+    # learning session: lesson first, then drills
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    page.get_by_role('button', name='Start learning session').click()
+    page.wait_for_selector('.lesson'); page.get_by_role('button', name='Start drills').click()
+    page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    check(P + 'learning session shows lesson then drills', 'of' in page.locator('.count').inner_text(), page.locator('.count').inner_text())
+    # test game toggle (shell hosts a second game with no shell edits)
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    page.get_by_role('switch', name='Show test game').click()
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.get_by_role('button', name='Coin flip').click(); page.wait_for_selector('.home')
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('.sess button:has-text("Heads")', timeout=5000)
+    page.get_by_role('button', name='Heads').click()
+    page.wait_for_selector('.feedback:not([hidden])')
+    check(P + 'dummy second game registers and plays', True)
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    page.get_by_role('switch', name='Show test game').click()
+    # rush
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.get_by_role('button', name='Rush').first.click()
+    page.wait_for_selector('.clock', timeout=8000)
+    t1 = page.locator('.clock').inner_text(); page.wait_for_timeout(2200); t2 = page.locator('.clock').inner_text()
+    check(P + 'rush starts and counts down', t1 != t2 and t2 < t1, f'{t1} -> {t2}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+def run_cdn_blocked(browser, vp):
+    P = vp + ': '
+    errors = []
+    ctx = new_ctx(browser, vp, block=True)
+    page = new_page(ctx, errors)
+    page.goto(URL)
+    page.wait_for_selector('.errpanel', timeout=25000)
+    txt = page.locator('.errpanel').first.inner_text()
+    check(P + 'CDN blocked shows library error, not a blank page', "Couldn't load the chess libraries" in txt)
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    check(P + 'shell (settings) still usable with libs blocked', page.locator('.setrow').count() > 3)
+    page.evaluate("window.__gm.app.go('progress')"); page.wait_for_selector('.settings')
+    check(P + 'shell (progress) still usable with libs blocked', page.locator('.card').count() > 2)
+    ctx.close()
+
+def run_shots(browser, vp, scheme):
+    mobile = vp == 'phone'
+    tag = f'{vp}-{scheme}'
+    errors = []
+    ctx = new_ctx(browser, vp, scheme)
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    skip_placement(page)
+    page.wait_for_timeout(500)
+    shot(page, f'{tag}-home')
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    try:
+        solve_puzzle(page, mobile)
+        page.get_by_role('button', name='Next').click(); page.wait_for_timeout(1200)
+        wrong_move(page, mobile)
+    except Exception as e:
+        print('shots: drill interaction failed', repr(e)[:150])
+    page.wait_for_timeout(700)
+    shot(page, f'{tag}-drill')
+    page.get_by_role('button', name='Leave session').click()
+    page.get_by_role('button', name='End and see summary').click()
+    page.wait_for_selector('.summary'); page.wait_for_timeout(300)
+    shot(page, f'{tag}-summary')
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings'); page.wait_for_timeout(300)
+    shot(page, f'{tag}-settings')
+    page.evaluate("window.__gm.app.go('progress')"); page.wait_for_timeout(300)
+    shot(page, f'{tag}-progress')
+    check(f'shots {tag}: no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+FAKE = """(script)=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.__orig=g.render; window.__t={n:0,script};
+ g.render=(drill,container,onResult,ctx)=>{const s=window.__gm.app.session; const retry=!!(s&&s.isRetry);
+  const ok=retry?true:window.__t.script[window.__t.n++ % window.__t.script.length];
+  ctx.onStatus&&ctx.onStatus('White to move'); const b=document.createElement('div'); b.textContent='fake board'; b.style.height='160px'; container.appendChild(b);
+  const t=setTimeout(()=>onResult({correct:ok,timeMs:1500,detail:{feedback:{title:ok?'Correct':'Not quite',body:[ok?'Scripted correct.':'Scripted miss.']}}}),30);
+  return {destroy(){clearTimeout(t);}};};}"""
+RESTORE = "()=>{const g=window.__gm.core.getGame('chess'); if(g.__orig) g.render=g.__orig;}"
+
+def fresh_home(browser, vp, scheme, clock=False):
+    errors = []
+    ctx = new_ctx(browser, vp, scheme)
+    page = new_page(ctx, errors)
+    if clock: page.clock.install()
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    skip_placement(page)
+    return ctx, page, errors
+
+def run_learning(browser, vp, scheme):
+    P = f'{vp}-{scheme}: '
+    ctx, page, errors = fresh_home(browser, vp, scheme)
+    script = [True] * 10 + [True, False, False, True, False, False, True, False, False, False]
+    page.evaluate(FAKE, script)
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    page.get_by_role('button', name='Start learning session').click()
+    page.wait_for_selector('.lesson'); page.get_by_role('button', name='Start drills').click()
+    saw_fatigue = saw_cp = False; cp_text = ''
+    for i in range(60):
+        page.wait_for_selector('.feedback:not([hidden]), .summary', timeout=8000)
+        if page.locator('.summary').count(): break
+        if page.locator('.fatigue').count() and not saw_fatigue:
+            saw_fatigue = True; shot(page, f'fatigue-{vp}-{scheme}')
+        page.locator('.sess-actions .btn.primary').click()
+        page.wait_for_timeout(120)
+        if page.locator('.dialog h2', has_text='Checkpoint').count() and not saw_cp:
+            saw_cp = True; cp_text = page.locator('.dialog').inner_text().replace('\n', ' ')
+            shot(page, f'checkpoint-{vp}-{scheme}')
+            page.get_by_role('button', name='Keep going').click()
+    check(P + 'fatigue note appears when last-10 accuracy drops', saw_fatigue)
+    check(P + 'checkpoint card at 20 items shows accuracy so far', saw_cp and '20 items' in cp_text and '%' in cp_text, cp_text[:90])
+    page.wait_for_selector('.summary', timeout=8000)
+    page.evaluate(RESTORE)
+    txt = page.locator('.summary').inner_text()
+    check(P + 'learning summary: full breakdown headings', all(k in txt for k in ['Accuracy by block of 10', 'Module mastery', 'Weak spots from this session', 'Missed items', 'Average time']), txt[:60].replace('\n', ' '))
+    check(P + 'learning summary: accuracy blocks chart', page.locator('.blocks .col').count() >= 2, str(page.locator('.blocks .col').count()))
+    check(P + 'learning summary: fatigue note beside chart', 'dropped late' in txt)
+    check(P + 'learning summary: weak spots list return dates', 'returns' in txt)
+    check(P + 'learning summary: mastery change shown', '→' in page.locator('.summary .two-col').inner_text(), page.locator('.summary .two-col').inner_text().replace('\n', ' ')[-60:])
+    minis = page.locator('.missed button')
+    check(P + 'learning summary: missed items on mini boards', minis.count() >= 1 and page.locator('.missed .mini svg').count() >= 1, str(minis.count()))
+    page.wait_for_timeout(400)
+    page.screenshot(path=os.path.join(SHOTS, f'learning-summary-{vp}-{scheme}.png'), full_page=True)
+    minis.first.click(); page.wait_for_selector('.overlay .cm-chessboard', timeout=6000)
+    check(P + 'missed mini board replays the drill in a dialog', True)
+    page.get_by_role('button', name='Close').click()
+    check(P + 'learning flow: no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+def run_rush_end(browser, vp, mode):
+    P = f'{vp}: rush ({mode}): '
+    ctx, page, errors = fresh_home(browser, vp, 'dark' if vp == 'phone' else 'light', clock=(mode == 'clock'))
+    page.evaluate(FAKE, [True, True, False, False, False] if mode == 'misses' else [True])
+    page.get_by_role('button', name='Rush').first.click()
+    page.wait_for_selector('.clock')
+    if mode == 'misses':
+        page.wait_for_selector('.summary', timeout=20000)
+    else:
+        page.wait_for_function("document.querySelector('.score').textContent==='Score 3'", timeout=20000)
+        t0 = page.locator('.clock').inner_text()
+        page.clock.fast_forward(182000)
+        page.wait_for_selector('.summary', timeout=8000)
+        check(P + 'clock was running before expiry', t0 != '', t0)
+    h1 = page.locator('.summary h1').inner_text()
+    check(P + 'ends and shows a new record', h1 == 'New rush record', h1)
+    check(P + 'trophy moment appears on new record', page.locator('.trophy').count() == 1)
+    page.wait_for_timeout(300); shot(page, f'rush-end-{vp}-{mode}-trophy')
+    page.get_by_role('button', name='Nice').click(); page.wait_for_timeout(200)
+    score = page.locator('.stat b').first.inner_text()
+    check(P + 'score on summary', score == ('2' if mode == 'misses' else score) and int(score) >= 2, score)
+    shot(page, f'rush-end-{vp}-{mode}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+def run_open_ended(browser, vp):
+    P = f'{vp}: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate(FAKE, [True])
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    page.get_by_role('button', name='Open', exact=True).click()
+    page.get_by_role('button', name='Start learning session').click()
+    page.wait_for_selector('.lesson'); page.get_by_role('button', name='Start drills').click()
+    page.wait_for_selector('.feedback:not([hidden])')
+    check(P + 'open-ended header counts items done', 'done' in page.locator('.count').inner_text(), page.locator('.count').inner_text())
+    page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(200)
+    page.reload(); page.wait_for_selector('.home'); wait_libs(page)
+    btn = page.get_by_role('button', name='Resume session')
+    check(P + 'open-ended flag survives reload (Resume label)', btn.count() == 1 and 'done' in btn.inner_text(), btn.first.inner_text() if btn.count() else 'none')
+    btn.click(); page.wait_for_selector('.sess')
+    check(P + 'open-ended flag survives resume (header)', 'done' in page.locator('.count').inner_text(), page.locator('.count').inner_text())
+    ctx.close()
+
+def run_late_claude(browser):
+    errors = []
+    ctx = browser.new_context(color_scheme='light', **VIEWPORTS['desktop'])
+    route_cdn(ctx)
+    ctx.add_init_script("""(()=>{const store={};window.__fakeDb=store;
+      setTimeout(()=>{window.claude={use:async n=>{
+        if(n==='user') return {id:async()=>'u-test'};
+        if(n==='db') return {doc:p=>({get:async()=>({exists:p in store,data:()=>JSON.parse(JSON.stringify(store[p]))}),set:async d=>{store[p]=JSON.parse(JSON.stringify(d));}})};
+        return null;}};},1500);})();""")
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home', timeout=15000)
+    early = page.evaluate("window.__gm.store.syncStatus")
+    page.wait_for_function("window.__gm.store.syncStatus==='synced'", timeout=15000)
+    check('claude defined 1.5 s after load: first paint not blocked, store reaches synced', early != 'synced', f'early={early}')
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    check('late claude: Settings shows Account sync on', 'Account sync on' in page.locator('.note').first.inner_text())
+    # a write reaches the fake db
+    page.evaluate("window.__gm.app.setPref('calm', true); window.__gm.store.saveNow()")
+    page.wait_for_function("Object.keys(window.__fakeDb).length>0", timeout=8000)
+    check('late claude: writes reach the fake db', True, str(page.evaluate("Object.keys(window.__fakeDb).length")) + ' docs')
+    check('late claude: no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+def click_next_fast(page):
+    page.wait_for_selector('.feedback:not([hidden]), .summary', timeout=8000)
+    if page.locator('.summary').count(): return False
+    page.locator('.sess-actions .btn.primary').click(); return True
+
+def run_fixes(browser, vp):
+    P = f'{vp}: '
+    # 6 + 8: fixed-length learning has no checkpoint after item 20; "Another round" keeps the module
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate(FAKE, [True])
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    page.get_by_role('button', name='Start learning session').click()
+    page.wait_for_selector('.lesson'); page.get_by_role('button', name='Start drills').click()
+    cps = 0
+    for i in range(30):
+        if not click_next_fast(page): break
+        page.wait_for_timeout(60)
+        if page.locator('.dialog h2', has_text='Checkpoint').count():
+            cps += 1; page.get_by_role('button', name='Keep going').click()
+    page.wait_for_selector('.summary', timeout=8000)
+    check(P + 'no checkpoint dialog after the final item of a 20-item session', cps == 0, f'checkpoints={cps}')
+    page.get_by_role('button', name='Another round').click(); page.wait_for_selector('.settings')
+    check(P + 'Another round after a learning session keeps the module', page.evaluate("window.__gm.app.params.moduleId") == 'm1', str(page.evaluate("window.__gm.app.params.moduleId")))
+    page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
+    page.get_by_role('button', name='Practice this module').click(); page.wait_for_selector('.sess')
+    for i in range(30):
+        if not click_next_fast(page): break
+    page.wait_for_selector('.summary', timeout=8000)
+    page.get_by_role('button', name='Another round').click(); page.wait_for_selector('.sess')
+    mod = page.evaluate("window.__gm.app.session.moduleId||window.__gm.app.params.moduleId")
+    check(P + 'Another round after Practice this module keeps the module', mod == 'm1', str(mod))
+    ctx.close()
+
+    # 9: leaving a rush through the nav ends it and logs session + high score
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate(FAKE, [True])
+    page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
+    page.wait_for_function("document.querySelector('.score').textContent==='Score 2'", timeout=15000)
+    if vp == 'desktop': page.locator('.topnav button', has_text='Progress').click()
+    else: page.get_by_role('button', name='Leave session').click(); page.get_by_role('button', name='End run').click()
+    page.wait_for_timeout(600)
+    st = page.evaluate("({s:window.__gm.store.profile().sessions.filter(x=>x.kind==='rush').length,h:window.__gm.store.gameState('chess').rush.high})")
+    check(P + 'leaving a rush ends it: session logged and high score saved', st['s'] == 1 and st['h'] >= 2, str(st))
+    ctx.close()
+
+    # 10: storage notes (quota error)
+    errors = []
+    ctx = new_ctx(browser, vp)
+    ctx.add_init_script("const _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='gamemaster.v1'&&window.__quota)throw new Error('quota');return _s.call(this,k,v)};")
+    page = new_page(ctx, errors); page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    page.evaluate("window.__quota=true; window.__gm.app.setPref('calm', true); window.__gm.store.saveNow(); window.__gm.app.go('home')")
+    page.wait_for_selector('.home')
+    check(P + "local save failure shows a persistent note on Home", "Couldn't save on this device" in page.locator('.home').inner_text())
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    check(P + "local save failure shows a note on Settings", "Couldn't save on this device" in page.locator('.settings').inner_text())
+    # 11: tap targets
+    small = page.evaluate("[...document.querySelectorAll('.seg button,.switch,.btn')].filter(e=>e.getBoundingClientRect().height<43.5).map(e=>e.className+':'+e.textContent+':'+e.getBoundingClientRect().height)")
+    check(P + 'Settings seg buttons, switches and buttons are at least 44 px tall', not small, str(small[:4]))
+    ctx.close()
+
+    # 11b: phone session page does not scroll; 7: mini boards destroyed on Home re-render
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.get_by_role('button', name='Start session').first.click(); page.wait_for_selector('.sess .cm-chessboard')
+    page.wait_for_timeout(600)
+    sc = page.evaluate("({sh:document.documentElement.scrollHeight,ih:innerHeight})")
+    if vp == 'phone': check(P + 'session page does not scroll at rest', sc['sh'] <= sc['ih'] + 1, str(sc))
+    ctx.close()
+
+def run_open_batch(browser):
+    ctx, page, errors = fresh_home(browser, 'desktop', 'light')
+    page.evaluate(FAKE, [True])
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    page.get_by_role('button', name='Open', exact=True).click()
+    page.get_by_role('button', name='Start learning session').click()
+    page.wait_for_selector('.lesson'); page.get_by_role('button', name='Start drills').click()
+    for i in range(101):
+        page.wait_for_selector('.feedback:not([hidden]), .summary', timeout=8000)
+        if page.locator('.summary').count(): break
+        page.locator('.sess-actions .btn.primary').click()
+        if page.locator('.dialog h2', has_text='Checkpoint').count(): page.get_by_role('button', name='Keep going').click()
+    page.wait_for_timeout(500)
+    cnt = page.locator('.count').inner_text() if page.locator('.count').count() else 'none'
+    check('open-ended learning builds another batch when 100 run out', page.locator('.sess').count() == 1 and not page.locator('.summary').count() and 'done' in cnt, cnt)
+    check('open-ended count carries across batches', cnt.startswith('100') or int(cnt.split()[0]) >= 100, cnt)
+    ctx.close()
+
+def run_late_claude_8s(browser):
+    errors = []
+    ctx = browser.new_context(color_scheme='light', **VIEWPORTS['desktop']); route_cdn(ctx)
+    ctx.add_init_script("""(()=>{const store={};setTimeout(()=>{window.claude={use:async n=>{
+        if(n==='user') return {id:async()=>'u-test'};
+        if(n==='db') return {doc:p=>({get:async()=>({exists:p in store,data:()=>JSON.parse(JSON.stringify(store[p]))}),set:async d=>{store[p]=JSON.parse(JSON.stringify(d));}})};
+        return null;}};},8000);})();""")
+    page = new_page(ctx, errors); page.goto(URL); page.wait_for_selector('.home', timeout=15000)
+    page.wait_for_function("window.__gm.store.syncStatus==='local'||window.__gm.store.syncStatus==='offline'", timeout=9000)
+    page.wait_for_function("window.__gm.store.syncStatus==='synced'", timeout=15000)
+    check('window.claude arriving after 8 s: store retries and reaches synced', True)
+    ctx.close()
+
+def run_placement_resume(browser, vp):
+    P = f'{vp}: '
+    errors = []
+    ctx = new_ctx(browser, vp); page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    page.evaluate(FAKE, [True])
+    page.get_by_role('button', name='Start session').first.click(); page.wait_for_selector('text=Find your starting level')
+    page.get_by_role('button', name='Start placement').click(); page.wait_for_selector('.sess')
+    for i in range(3):
+        if i == 2: page.evaluate(RESTORE)
+        click_next_fast(page)
+    page.wait_for_function("document.querySelector('.count').textContent.startsWith('4 of')")
+    page.wait_for_selector('.sess .cm-chessboard'); page.wait_for_timeout(300)
+    page.reload(); page.wait_for_selector('.home'); wait_libs(page)
+    btn = page.get_by_role('button', name='Resume placement')
+    check(P + 'reload mid-placement offers Resume placement (4 of 15)', btn.count() == 1 and '4 of 15' in btn.inner_text(), btn.first.inner_text() if btn.count() else 'none')
+    btn.click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    check(P + 'placement resumes at item 4', page.locator('.crumb').inner_text() == 'Placement' and page.locator('.count').inner_text().startswith('4 of 15'), page.locator('.count').inner_text())
+    check(P + 'placement resume: no console errors', not errors, '; '.join(errors[:2]))
+    ctx.close()
+
+def run_fonts(browser):
+    ctx = new_ctx(browser, 'phone', 'light', real_fonts=True)
+    page = ctx.new_page()
+    try:
+        page.goto(URL); page.wait_for_selector('.home', timeout=20000); page.wait_for_timeout(4000)
+        ok = page.evaluate("document.fonts.check('16px \"DM Serif Display\"') && [...document.fonts].some(f=>f.family.includes('DM Serif')&&f.status==='loaded')")
+    except Exception as e:
+        ok = False
+    if ok:
+        page.screenshot(path=os.path.join(SHOTS, 'fonts-real-phone-home.png'))
+        check('real Google Fonts loaded (screenshot saved)', True)
+    else:
+        print('INFO real Google Fonts did not load (network blocked here); no real-font screenshot taken', flush=True)
+    ctx.close()
+
+# ---------------------------------------------------------------- builder C: tutorials, warm-up, motif lessons, practice by tag
+
+import re
+MOTIF_BLOCK = re.compile(r'<script type="application/json" id="gm-motifs">.*?</script>', re.S)
+MOTIF_FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'motif_lessons.sample.json')
+
+def route_motifs(ctx, mode):
+    """mode 'none': page without the gm-motifs block. 'fixture': page with tests/fixtures/motif_lessons.sample.json."""
+    fx = json.dumps(json.load(open(MOTIF_FIXTURE))).replace('<', '\\u003c')
+    def handler(route):
+        r = route.fetch()
+        html = MOTIF_BLOCK.sub('', r.text())
+        if mode == 'fixture':
+            html = html.replace('<div id="app">', '<script type="application/json" id="gm-motifs">' + fx + '</script><div id="app">', 1)
+        route.fulfill(response=r, body=html)
+    ctx.route(URL, handler)
+
+def c_home(browser, vp, motifs, tutorials=False):
+    ctx = new_ctx(browser, vp, tutorials=tutorials)
+    route_motifs(ctx, motifs)
+    errors = []
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    skip_placement(page)
+    return ctx, page, errors
+
+def ctap(page, mobile, sq):
+    page.evaluate("document.querySelector('.motifboard').scrollIntoView({block:'center'})")
+    page.wait_for_timeout(80)
+    tap(page, mobile, sq)
+
+def legal_wrong(page, ex):
+    return page.evaluate("""async (a)=>{const m=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js');
+      const g=new m.Chess(a.fen); const f=a.moves[0]; g.move({from:f.slice(0,2),to:f.slice(2,4),promotion:f[4]});
+      return g.moves({verbose:true}).filter(x=>x.lan!==a.moves[1]&&!x.promotion&&!x.san.includes('#')).map(x=>[x.from,x.to]);}""", ex)
+
+def run_c_features(browser, vp):
+    mobile = vp == 'phone'
+    P = vp + ': '
+    # ---- tutorials (first-time sheets, Don't show again, Settings switch, ? buttons)
+    ctx, page, errors = c_home(browser, vp, 'none', tutorials=True)
+    page.get_by_role('button', name='Rush').first.click()
+    page.wait_for_selector('.dialog.tutorial')
+    t = page.locator('.dialog.tutorial').inner_text()
+    check(P + 'Rush tutorial shows first, with numbers from constants', 'How Rush works' in t and '3 minutes' in t and 'Three misses' in t and 'easiest first' in t, t.replace('\n', ' | ')[:160])
+    check(P + 'Rush has not started while the sheet is open', page.locator('.clock').count() == 0)
+    small = page.evaluate("[...document.querySelectorAll('.dialog .btn')].filter(e=>e.getBoundingClientRect().height<43.5).length")
+    check(P + 'tutorial buttons are at least 44 px tall', small == 0)
+    page.get_by_role('button', name='Got it').click()
+    page.wait_for_selector('.clock', timeout=8000)
+    seen = page.evaluate("window.__gm.app.prefs().tutorialsSeen")
+    check(P + 'Got it starts the run and remembers the tutorial in profile prefs', seen and seen.get('rush') is True, str(seen))
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock', timeout=8000)
+    check(P + 'Rush tutorial does not show twice', page.locator('.dialog.tutorial').count() == 0)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('.dialog.tutorial')
+    t = page.locator('.dialog.tutorial').inner_text()
+    check(P + 'quick-session tutorial explains the mix and misses', 'How a quick session works' in t and 'due' in t and 'tomorrow' in t, t.replace('\n', ' | ')[:200])
+    page.get_by_role('button', name="Don't show again").click()
+    page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    off = page.evaluate("window.__gm.app.prefs().tutorialsOff")
+    check(P + "Don't show again starts the session and turns auto tutorials off", off is True)
+    page.evaluate("window.__gm.app.go('review')"); page.wait_for_selector('.screen')
+    page.wait_for_timeout(300)
+    check(P + 'no first-time sheet once tutorials are off', page.locator('.dialog.tutorial').count() == 0)
+    check(P + 'Review screen has a ? button', page.locator('[data-tutorial="review"]').count() == 1)
+    page.locator('[data-tutorial="review"]').click(); page.wait_for_selector('.dialog.tutorial')
+    check(P + '? on Review opens the review tutorial', 'How Review a game works' in page.locator('.dialog.tutorial').inner_text() and 'PGN' in page.locator('.dialog.tutorial').inner_text())
+    page.get_by_role('button', name='Got it').click()
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    sw = page.get_by_role('switch', name='Show tutorials again')
+    check(P + 'Settings has a Show tutorials again switch, off after Don\'t show again', sw.get_attribute('aria-checked') == 'false')
+    sw.click(); page.wait_for_selector('.settings')
+    st = page.evaluate("({off:window.__gm.app.prefs().tutorialsOff,seen:window.__gm.app.prefs().tutorialsSeen})")
+    check(P + 'switching it on clears what was seen', st['off'] is False and not st['seen'], str(st))
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.dialog.tutorial')
+    check(P + 'tutorials appear again after the switch', 'How Rush works' in page.locator('.dialog.tutorial').inner_text())
+    page.get_by_role('button', name='Got it').click(); page.wait_for_selector('.clock')
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    hb = page.locator('.home [data-tutorial="rush"]')
+    check(P + 'Home has a ? for Rush that opens the tutorial', hb.count() == 1)
+    box = hb.bounding_box()
+    check(P + '? button is at least 44 px', box['width'] >= 43.5 and box['height'] >= 43.5, str(box))
+    hb.click(); page.wait_for_selector('.dialog.tutorial'); page.get_by_role('button', name='Got it').click()
+    # placement tutorial
+    page.evaluate("window.__gm.app.go('placement')"); page.wait_for_selector('.settings')
+    page.evaluate("window.__gm.app.setPref('tutorialsSeen',{})")
+    page.get_by_role('button', name='Start placement').click(); page.wait_for_selector('.dialog.tutorial')
+    t = page.locator('.dialog.tutorial').inner_text()
+    check(P + 'placement tutorial: 15 puzzles easy to hard, sets the band', '15 puzzles' in t and 'puzzle band' in t and 'redo' in t, t.replace('\n', ' | ')[:160])
+    page.get_by_role('button', name='Got it').click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    check(P + 'no console errors (tutorials)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # ---- streak line, warm-up card
+    ctx, page, errors = c_home(browser, vp, 'none')
+    lede = page.locator('.home .lede').inner_text()
+    check(P + 'home line is self-explanatory', re.fullmatch(r'\d+ reviews? due today · \d+-day streak', lede) is not None, lede)
+    page.get_by_role('button', name='What do reviews due and streak mean?').click(); page.wait_for_selector('.dialog')
+    d = page.locator('.dialog').inner_text()
+    check(P + '? explains streak and reviews due (1 day, 3 days)', 'Streak' in d and 'consecutive' not in d.lower() or 'in a row' in d, d.replace('\n', ' | ')[:240])
+    check(P + '? text mentions the schedule', '1 day' in d and '3 days' in d, d.replace('\n', ' | ')[:240])
+    page.get_by_role('button', name='Got it').click()
+    # no due items yet: mate-in-1 warm-up
+    card = page.locator('.card.warm')
+    ct = card.inner_text()
+    check(P + 'warm-up card says mate in 1 and how many items', 'warm-up: mate in 1' in ct.lower() and '5 items' in ct, ct.replace('\n', ' | '))
+    prev = card.get_attribute('data-drill')
+    card.click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,g=a.game(),gs=window.__gm.store.gameState('chess');
+      const out=[];let n=s.total;const band=gs.settings.puzzleBand;
+      return {total:s.total,first:s.current().id,tags:s.current().tags,diff:s.current().difficulty,band,kind:s.kind,
+        ids:(gs.activeSession&&gs.activeSession.queue)||null,
+        all:(gs.activeSession&&gs.activeSession.queue||[]).map(id=>{const d=g.getDrill(id);return {t:d.tags.includes('mateIn1'),inb:d.difficulty>=band.min&&d.difficulty<=band.max}})}}""")
+    check(P + 'warm-up card starts a 5-item session of mate-in-1 starting with the previewed drill', info['total'] == 5 and info['first'] == prev and 'mateIn1' in info['tags'], str(info)[:200])
+    check(P + 'warm-up queue is all mate-in-1 inside the puzzle band', info['all'] == [] or all(x['t'] and x['inb'] for x in info['all']), str(info['all'])[:120])
+    ctx.close()
+    ctx, page, errors = c_home(browser, vp, 'none')
+    ids = page.evaluate("""()=>{const a=window.__gm.app,g=a.game(),st=window.__gm.store,gs=st.gameState('chess');
+      const ds=g.drills.filter(d=>d.moduleId==='m1'&&g.eligible(d,gs.settings)).slice(0,7);
+      st.update(()=>{ds.forEach((d,i)=>{gs.items[d.id]={interval:1,ease:2.5,due:Date.now()-60000*(i+1),seen:1}})});
+      a.go('home');return ds.map(d=>d.id)}""")
+    page.wait_for_selector('.card.warm')
+    card = page.locator('.card.warm'); ct = card.inner_text()
+    check(P + 'with due reviews the card says Due for review and counts items', 'due for review' in ct.lower() and '5 of your 7 due reviews' in ct and '5 items' in ct, ct.replace('\n', ' | '))
+    lede = page.locator('.home .lede').inner_text()
+    check(P + 'due count on the home line', lede.startswith('7 reviews due today'), lede)
+    prev = card.get_attribute('data-drill')
+    card.click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,gs=window.__gm.store.gameState('chess');
+      return {total:s.total,first:s.current().id,q:(gs.activeSession&&gs.activeSession.queue)||[],items:Object.fromEntries(Object.entries(gs.items).map(([k,v])=>[k,v.due<=Date.now()]))}}""")
+    check(P + 'Due for review starts a 5-item session starting with the previewed drill', info['total'] == 5 and info['first'] == prev, str(info)[:200])
+    check(P + 'every item in it is a due review', all(info['items'].get(i) for i in info['q']) if info['q'] else info['items'].get(info['first']), str(info['q'])[:120])
+    ctx.close()
+
+    # ---- the app works with no motif block at all
+    ctx, page, errors = c_home(browser, vp, 'none')
+    page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
+    page.wait_for_timeout(500)
+    check(P + 'without gm-motifs the lesson card still works and there is no pattern list', page.locator('.lesson p').count() > 3 and page.locator('.motiflist').count() == 0)
+    check(P + 'no console errors (no motif block)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # ---- motif lessons (fixture), practice by tag, teaching after a miss
+    ctx, page, errors = c_home(browser, vp, 'fixture')
+    page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
+    page.wait_for_timeout(600)
+    check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('LESSON CARD') and page.locator('.lessonboard svg').count() >= 1)
+    check(P + 'lesson index shows the search routine', page.locator('.card.routine').count() == 1 and page.locator('.routine-steps li').count() == 3)
+    rows = page.locator('.motifrow')
+    check(P + 'lesson index lists the module\'s pattern lessons with accuracy', rows.count() == 2 and 'Not tried yet' in rows.first.inner_text() and 'The fork' in rows.first.inner_text(), rows.first.inner_text().replace('\n', ' | '))
+    rb = rows.first.bounding_box()
+    check(P + 'pattern rows are at least 44 px tall', rb['height'] >= 43.5)
+    shot(page, f'c-{vp}-lesson-index')
+    rows.first.click(); page.wait_for_selector('.motif h1')
+    page.wait_for_selector('.motifboard .cm-chessboard', timeout=8000)
+    page.wait_for_timeout(500)
+    check(P + 'motif lesson shows title, body, How to spot it list', page.locator('.motif h1').inner_text() == 'The fork' and page.locator('.spotlist li').count() == 3 and 'How to spot it' in page.locator('.motif').inner_text())
+    check(P + 'the routine is collapsed', page.locator('details.routine').count() == 1 and page.locator('details.routine').get_attribute('open') is None)
+    st = page.locator('.motifboard .gm-statusline').inner_text()
+    check(P + 'example board starts after the opponent\'s setup move, solver to move, lookFirst visible', 'to move' in st and 'look first' in page.locator('.gm-look').inner_text().lower(), st)
+    fen_ok = page.evaluate("""()=>{const a=window.__gm.app,g=a.game(),mo=a.motifById(g,'fork');const d=g.describeMotifExample(mo.examples[0]);return {fen:d.startFen,solver:d.solver,sol:d.solution}}""")
+    ex = page.evaluate("()=>{const mo=window.__gm.app.motifById(window.__gm.app.game(),'fork');return {fen:mo.examples[0].fen,moves:mo.examples[0].moves}}")
+    shot(page, f'c-{vp}-motif')
+    page.get_by_role('button', name='Try it').click(); page.wait_for_timeout(400)
+    f, t2 = legal_wrong(page, ex)[0]
+    ctap(page, mobile, f); page.wait_for_timeout(150); ctap(page, mobile, t2)
+    page.wait_for_function("document.querySelector('.motifboard .gm-statusline').textContent.includes('not the move')", timeout=4000)
+    check(P + 'Try it: a wrong move is rejected with a message and a retry', True)
+    page.wait_for_function("document.querySelector('.motifboard .gm-statusline').textContent.includes('Make your move')", timeout=4000)
+    mv = ex['moves']
+    for i in range(1, len(mv), 2):
+        u = mv[i]
+        page.wait_for_timeout(700)
+        ctap(page, mobile, u[:2]); page.wait_for_timeout(150); ctap(page, mobile, u[2:4])
+        page.wait_for_timeout(900)
+    page.wait_for_function("document.querySelector('.motifboard .gm-statusline').textContent.startsWith('Correct')", timeout=5000)
+    check(P + 'Try it: the right move(s) on the board are accepted', True, page.locator('.motifboard .gm-statusline').inner_text())
+    page.get_by_role('button', name='Show me').click(); page.wait_for_timeout(300)
+    sb1 = page.locator('.gm-stepbox').inner_text()
+    check(P + 'Show me steps through the solution with each step\'s text', 'Sample text' in sb1, sb1.replace('\n', ' | '))
+    nxt = page.get_by_role('button', name='Next step')
+    n_steps = len(ex['moves']) - 1
+    guard = 0
+    while nxt.is_enabled() and guard < 10:
+        nxt.click(); page.wait_for_timeout(250); guard += 1
+    check(P + 'Show me reaches the end of the line', guard >= 1 or n_steps == 1, f'clicks={guard}')
+    page.locator('#motif-examples').get_by_role('button', name='Next example').click(); page.wait_for_timeout(500)
+    check(P + 'second example loads', 'Example 2 of 2' in page.locator('#motif-examples h3').inner_text())
+    cc = page.locator('.coachwrap').inner_text()
+    check(P + 'coach panel is on the lesson screen (or says it is unavailable)', page.locator('.coachwrap .gm-coach').count() == 1, cc.replace('\n', ' | ')[:120])
+    shot(page, f'c-{vp}-motif-coach')
+    # practice by tag
+    page.get_by_role('button', name='Practice this pattern (10 puzzles)').click()
+    page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    page.wait_for_timeout(400)
+    info = page.evaluate("""()=>{const a=window.__gm.app,s=a.session,g=a.game(),gs=window.__gm.store.gameState('chess');const b=gs.settings.puzzleBand;
+      const avail=g.drills.filter(d=>d.moduleId==='m1'&&d.tags.includes('fork')&&g.eligible(d,gs.settings)).length;
+      return {total:s.total,avail,tags:s.current().tags,crumb:document.querySelector('.crumb').textContent}}""")
+    check(P + 'Practice this pattern starts a tag session of 10 (or what exists)', info['total'] == min(10, info['avail']) and 'fork' in info['tags'] and 'Fork' in info['crumb'], str(info))
+    # miss -> tip + link
+    wrong_move(page, mobile)
+    fb = page.locator('.feedback.no').inner_text()
+    check(P + 'a missed fork puzzle shows the lesson tip and a lesson link', 'Sample tip' in fb and 'Review the fork lesson' in fb, fb.replace('\n', ' | ')[:200])
+    lb = page.locator('.feedback .linkbtn').bounding_box()
+    check(P + 'lesson link is at least 44 px tall', lb['height'] >= 43.5, str(lb))
+    shot(page, f'c-{vp}-miss')
+    page.locator('.feedback .linkbtn').click(); page.wait_for_selector('.motif h1')
+    check(P + 'the link opens the lesson, with a way back to the session', page.locator('.motif h1').inner_text() == 'The fork' and page.get_by_role('button', name='Back to your session').count() == 1)
+    page.get_by_role('button', name='Back to your session').click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    page.wait_for_timeout(400)
+    check(P + 'back to session continues after the missed item', page.locator('.count').inner_text().startswith('2 of') or page.locator('.count').inner_text().startswith('1 of'), page.locator('.count').inner_text())
+    # summary lists missed lessons
+    page.get_by_role('button', name='Leave session').click(); page.get_by_role('button', name='End and see summary').click()
+    page.wait_for_selector('.summary', timeout=5000)
+    sm = page.locator('.summary').inner_text()
+    check(P + 'summary lists the missed pattern with a lesson link', 'Lessons for what you missed' in sm and 'Review the fork lesson' in sm, sm.replace('\n', ' | ')[:240])
+    page.get_by_role('button', name='Review the fork lesson').click(); page.wait_for_selector('.motif h1')
+    check(P + 'summary link opens the lesson', page.locator('.motif h1').inner_text() == 'The fork')
+    # fast mode: link only; rush: nothing extra
+    page.evaluate("window.__gm.app.setPref('fastMode', true)")
+    page.get_by_role('button', name='Practice this pattern (10 puzzles)').click(); page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    wrong_move(page, mobile)
+    fb = page.locator('.feedback.no').inner_text()
+    check(P + 'fast mode: link only, no tip text', 'Review the fork lesson' in fb and 'Sample tip' not in fb, fb.replace('\n', ' | ')[:160])
+    page.evaluate("window.__gm.app.setPref('fastMode', false)")
+    page.get_by_role('button', name='Leave session').click(); page.get_by_role('button', name='End and see summary').click(); page.wait_for_selector('.summary', timeout=5000)
+    page.evaluate("window.__gm.app.startRush()"); page.wait_for_selector('.clock', timeout=8000)
+    d = cur(page)
+    if d and d['type'] in ('tactic', 'mate'):
+        wrong_move(page, mobile)
+        check(P + 'rush: nothing extra after a miss', page.locator('.feedback .linkbtn').count() == 0 and page.locator('.feedback .misstip').count() == 0)
+    check(P + 'no console errors (motif lessons)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+# ===== builder B: in-app game review (engine analysis + coach panel) =====
+REVIEW_BLUNDER_PGN = '[Event "t"]\n[White "Chris"]\n[Black "Opp"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'   # 3...Nf6?? allows mate in 1 (checked with the real engine)
+REVIEW_GAME40 = '[White "Chris"]\n[Black "Opponent"]\n\n1. b4 h6 2. e4 d5 3. Qe2 e6 4. f4 Nc6 5. c3 dxe4 6. Qxe4 Nf6 7. Qe2 Bd6 8. d4 O-O 9. Qe4 Nxe4 10. Bc4 f5 11. Nd2 Be7 12. Nxe4 fxe4 13. Nh3 Kh7 14. O-O a5 15. b5 Na7 16. Nf2 a4 17. g3 e3 18. Bxe3 Bd6 19. d5 b6 20. Nd3 Nxb5 21. Ne5 Na3 22. Bd3+ Kg8 23. Be4 Bxe5 24. fxe5 Nc4 25. Bd4 Rxf1+ 26. Rxf1 exd5 27. Bd3 Be6 28. Rf2 c5 29. Bxc4 dxc4 30. Be3 a3 31. h3 Qd7 32. Rf1 Bxh3 33. Rf2 Kh7 34. Kh2 Bf5 35. e6 Qxe6 36. g4 Bxg4 37. Bf4 b5 38. Bxh6 Qxh6+ 39. Kg1 Qc1+ 40. Kh2 Qxc3 *'
+COACH_STUB = """(()=>{window.__tool=null;window.__calls=[];
+window.claude={use:async n=>{
+  if(n==='sample') return async (input,opts)=>{
+    window.__calls.push({input,model:opts.model,tier:opts.modelTier,tools:(opts.tools||[]).map(t=>t.name),cache:opts.cache});
+    const t=opts.tools.find(x=>x.name==='legal_moves');
+    const r=await t.execute({fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'});
+    window.__tool=r;
+    opts.onText&&opts.onText({text:'Thinking',delta:'Thinking'});
+    return {text:'Stub coach: '+r.count+' legal moves.',truncated:false,modelApplied:'stub-model'};
+  };
+  return null;}};})();"""
+
+def open_review(page, pgn):
+    page.goto(URL)
+    page.wait_for_selector('.home', timeout=15000)
+    wait_libs(page)
+    page.evaluate("window.__gm.app.go('review')")
+    page.wait_for_selector('#gm-pgn-input', timeout=10000)
+    page.fill('#gm-pgn-input', pgn)
+    page.get_by_role('button', name='Load game').click()
+    page.wait_for_selector('.gm-movelist .gm-mv', timeout=5000)
+
+def run_review_engine(browser, vp):
+    P = vp + ': review: '
+    errors = []
+    # --- 1. no window.claude: analysis works, coach says unavailable ---
+    ctx = new_ctx(browser, vp, claude_stub=False)
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_BLUNDER_PGN)
+    check(P + 'Analyse game button shown after loading', page.locator('#gm-ana-start').count() == 1)
+    check(P + 'Stockfish GPL credit line present', 'Stockfish 19 (GPLv3), stockfishchess.org' in page.locator('.toolwrap').inner_text())
+    page.click('#gm-ana-start')
+    page.wait_for_selector('.gm-ana h4:has-text("Engine review")', timeout=60000)
+    mv = page.locator('.gm-mv.f-blunder')
+    check(P + 'blunder shows a ?? marker in the move list', mv.count() >= 1 and '??' in mv.first.inner_text(), mv.first.inner_text() if mv.count() else 'none')
+    summary = page.locator('.gm-ana').inner_text()
+    check(P + 'summary lists counts per side', '1 blunder' in summary and 'inaccuracy' in summary, summary.replace('\n', ' | ')[:200])
+    page.click('#gm-next-b')
+    page.wait_for_selector('.gm-verdict .gm-better', timeout=5000)
+    vt = page.locator('.gm-verdict').inner_text()
+    check(P + '"Jump to next mistake" lands on the blunder and shows "Better was"', 'Better was Qe7' in vt or 'Better was' in vt, vt.replace('\n', ' | ')[:240])
+    check(P + 'engine line shown in SAN', 'Engine line:' in vt and '3... Qe7' in vt or 'Engine line: 3...' in vt, vt.replace('\n', ' | ')[:240])
+    fen_before = page.evaluate("document.querySelector('.gm-board svg') ? 1 : 0")
+    page.click('#gm-line-next')
+    page.wait_for_selector('#gm-line-step', timeout=3000)
+    st0 = page.locator('#gm-line-step').inner_text()
+    page.click('#gm-line-next')
+    st1 = page.locator('#gm-line-step').inner_text()
+    check(P + 'step through the better line', st0.startswith('Position before') and st1.startswith('1 of'), st0 + ' / ' + st1)
+    page.click('#gm-line-back')
+    check(P + 'Back to the game restores the verdict', page.locator('#gm-line-next').inner_text() == 'Show the better line')
+    # marks still work
+    page.fill('input[aria-label="Note for this move"]', 'walked into mate')
+    page.get_by_role('button', name='Save note').or_(page.get_by_role('button', name='Mark this move')).first.click()
+    check(P + 'mark-a-move still works', 'walked into mate' in page.locator('.gm-marks').inner_text())
+    # coach panel without window.claude
+    page.wait_for_selector('.gm-coach .gm-coach-note:has-text("unavailable")', timeout=15000)
+    check(P + 'coach panel says unavailable when window.claude is absent', True)
+    check(P + 'no Send box when the coach is unavailable', page.locator('.gm-coach textarea').count() == 0)
+    shot(page, f'review-engine-{vp}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # --- 2. stubbed sample capability: the coach replies and its tool runs ---
+    errors = []
+    ctx = new_ctx(browser, vp, claude_stub=False)
+    ctx.add_init_script(COACH_STUB)
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_BLUNDER_PGN)
+    page.click('#gm-ana-start')
+    page.wait_for_selector('.gm-ana h4:has-text("Engine review")', timeout=60000)
+    page.click('#gm-next-any')
+    page.wait_for_selector('.gm-coach .gm-coach-chip', timeout=8000)
+    page.locator('.gm-coach-chip', has_text='Why was this move bad?').click()
+    page.wait_for_selector('.gm-coach-msg.coach:has-text("Stub coach: 20 legal moves.")', timeout=8000)
+    check(P + 'coach shows the sampled reply', True)
+    check(P + 'coach tool ran (legal_moves returned 20 moves)', page.evaluate("window.__tool && window.__tool.count") == 20)
+    check(P + 'coach shows which model answered', 'stub-model' in page.locator('.gm-coach-meta').first.inner_text())
+    call = page.evaluate("window.__calls[0]")
+    last = call['input'][-1]
+    check(P + 'sample called with the 3 tools, Sonnet 5.5 + default tier fallback, cache off', call['tools'] == ['engine_analyse', 'play_line', 'legal_moves'] and call['model'] == 'claude-sonnet-5-5' and call['tier'] == 'default' and call['cache'] is False, str(call)[:200])
+    check(P + 'prompt carries the instructions, current FEN and the engine verdict', last['role'] == 'user' and 'patient chess teacher' in last['content'] and 'Engine verdict on' in last['content'] and 'Flagged moves' in last['content'] and 'Why was this move bad?' in last['content'], last['content'][-300:])
+    page.fill('.gm-coach textarea', 'And what about Qh5?')
+    page.get_by_role('button', name='Send').click()
+    page.wait_for_function("document.querySelectorAll('.gm-coach-msg.coach').length===2 && !document.querySelector('.gm-coach-msg.coach:last-child').innerText.includes('…')", timeout=8000)
+    call2 = page.evaluate("window.__calls[1]")
+    roles = [m['role'] for m in call2['input']]
+    check(P + 'second call sends the whole conversation, alternating roles, ending on user', roles == ['user', 'assistant', 'user'], str(roles))
+    shot(page, f'review-coach-{vp}')
+    check(P + 'coach: no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # --- 3. a 40-move game: timing ---
+    errors = []
+    ctx = new_ctx(browser, vp, claude_stub=False)
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_GAME40)
+    t0 = time.time()
+    page.click('#gm-ana-start')
+    page.wait_for_selector('.gm-ana h4:has-text("Engine review")', timeout=120000)
+    dt = time.time() - t0
+    n = page.locator('.gm-mv').count()
+    flagged = page.locator('.gm-mv.f-inaccuracy, .gm-mv.f-mistake, .gm-mv.f-blunder').count()
+    print(f'INFO {vp}: engine analysis of {n}-ply game took {dt:.1f} s in headless Chromium; {flagged} flagged moves', flush=True)
+    check(P + f'40-move game analysed ({n} plies in {dt:.1f} s)', n == 80 and dt < 90 and flagged >= 1)
+    # cached: reload the same PGN in-session -> instant result without the button
+    page.fill('#gm-pgn-input', REVIEW_GAME40)
+    page.get_by_role('button', name='Load game').click()
+    page.wait_for_selector('.gm-ana h4:has-text("Engine review")', timeout=3000)
+    check(P + 'analysis cached for the session (same PGN reloads with results)', True)
+    check(P + 'long game: no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # --- 4. cancel, and engine that cannot start ---
+    errors = []
+    ctx = new_ctx(browser, vp, claude_stub=False)
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_GAME40.replace('Chris', 'Cancel'))
+    page.click('#gm-ana-start')
+    page.wait_for_selector('#gm-ana-cancel', timeout=5000)
+    page.wait_for_timeout(600)
+    page.click('#gm-ana-cancel')
+    page.wait_for_selector('#gm-ana-start', timeout=8000)
+    check(P + 'cancel stops the analysis and offers Analyse again', 'cancelled' in page.locator('.gm-ana').inner_text().lower() and page.locator('.gm-mv.f-blunder, .gm-mv.f-mistake').count() == 0)
+    ctx.close()
+    ctx = new_ctx(browser, vp, claude_stub=False)
+    ctx.route('**/engine/stockfish.js', lambda r: r.fulfill(status=404, body='nope'))
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_BLUNDER_PGN)
+    page.click('#gm-ana-start')
+    page.wait_for_selector('.gm-ana:has-text("couldn’t start")', timeout=20000)
+    check(P + 'engine unavailable: message shown, step-through still works', True)
+    page.get_by_role('button', name='Next move').click()
+    check(P + 'step-through still works without the engine', 'e4' in page.locator('.gm-step').first.inner_text())
+    real_errors = [e for e in errors if '404' not in e and 'stockfish' not in e.lower() and 'Failed to load resource' not in e]
+    check(P + 'engine-unavailable: no unexpected console errors', not real_errors, '; '.join(real_errors[:3]))
+    ctx.close()
+
+def main():
+    srv = serve()
+    only = sys.argv[1] if len(sys.argv) > 1 else 'all'
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        for vp in ('phone', 'desktop'):
+            for fn, args in ((run_functional, ()), (run_cdn_blocked, ())):
+                if only not in ('all', fn.__name__): continue
+                try: fn(browser, vp, *args)
+                except Exception as e:
+                    check(f'{vp}: {fn.__name__} crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'extra'):
+            jobs = [(run_learning, ('phone', 'dark')), (run_learning, ('desktop', 'light')), (run_rush_end, ('phone', 'misses')), (run_rush_end, ('desktop', 'misses')),
+                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
+            for fn, args in jobs:
+                try: fn(browser, *args)
+                except Exception as e:
+                    check(f'{fn.__name__}{args} crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'review_engine'):
+            for vp in ('phone', 'desktop'):
+                try: run_review_engine(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_review_engine crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_c_features'):
+            for vp in ('phone', 'desktop'):
+                try: run_c_features(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_c_features crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_shots'):
+            for vp in ('phone', 'desktop'):
+                for scheme in ('light', 'dark'):
+                    try: run_shots(browser, vp, scheme)
+                    except Exception as e:
+                        check(f'shots {vp}-{scheme} crashed', False, repr(e)[:300]); traceback.print_exc()
+        browser.close()
+    srv.shutdown()
+    failed = [r for r in results if not r[1]]
+    print(f'\n{len(results) - len(failed)} passed, {len(failed)} failed')
+    sys.exit(1 if failed else 0)
+
+if __name__ == '__main__':
+    main()

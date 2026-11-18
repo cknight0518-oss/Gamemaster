@@ -1,0 +1,5 @@
+node_modules/
+dist/
+shots/
+tests/chess/browser/out/
+__pycache__/
