@@ -69,3 +69,5 @@ export async function copyText(text, fallbackTextarea) {
     return ok;
   } catch (e) { return false; }
 }
+/** Short module name for headers and cards: the module's `short` if set, else the first word of its title. */
+export function moduleShort(m) { return m ? (m.short || String(m.title || '').split(/[ :]/)[0]) : ''; }

@@ -1,4 +1,4 @@
-import { h, humanize, greeting, plural, pct01 } from '../util.js';
+import { h, humanize, greeting, plural, pct01, moduleShort } from '../util.js';
 import { icon } from '../icons.js';
 import { readMeta } from './session.js';
 
@@ -20,7 +20,7 @@ export function modStatusText(app, game, m, gs) {
 const WARMUP_ITEMS = 5;
 function moduleWord(app, game, drill) {
   const m = drill && app.module(game, drill.moduleId);
-  return m ? m.title.split(/[ :]/)[0] : (drill ? humanize(drill.type) : '');
+  return m ? moduleShort(m) : (drill ? humanize(drill.type) : '');
 }
 
 export function warmup(app, game, gs, now = Date.now()) {

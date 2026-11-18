@@ -193,7 +193,7 @@ export function buildModules(content, drills) {
   });
   // Drills made from the user's own games (src/chess/owndrills.js). Standalone: always open, outside the unlock
   // chain, never mastered; its drills come from the saved record (game.setUserDrills), not from content.
-  mods.push({ id: 'own', title: MODULE_TITLES.own, level: 'adult', lessonCard: null, drillIds: [], standalone: true });
+  mods.push({ id: 'own', title: MODULE_TITLES.own, short: 'Your games', level: 'adult', lessonCard: null, drillIds: [], standalone: true });
   return mods;
 }
 

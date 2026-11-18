@@ -1090,9 +1090,11 @@ def run_own_drills(browser, vp):
     page.wait_for_timeout(400)
     before = (page.locator('.sess-title').inner_text() + ' ' + page.locator('.boardwrap').inner_text()).lower()
     check(P + 'the drill\'s own text does not name the theme before the attempt', 'back' not in before and 'mate' not in before and 'Find the best move' in page.locator('.sess-title').inner_text(), before.replace('\n', ' | ')[:200])
+    check(P + 'header names the module, not the theme, before the attempt', page.locator('.crumb').inner_text() == 'Your games', page.locator('.crumb').inner_text())
     acc = r['accepted'][0]
     play_own(page, mobile, acc)
     page.wait_for_selector('.feedback.ok:not([hidden])', timeout=6000)
+    check(P + 'header reveals the theme after the attempt', page.locator('.crumb').inner_text() == 'Your games · Back rank mate', page.locator('.crumb').inner_text())
     ft = page.locator('.feedback').inner_text()
     check(P + 'correct answer: engine line, game move, note, game info and theme after the attempt',
           'Engine line:' in ft and 'In the game, Black played 3... Nf6' in ft and 'Your note: missed the threat on f7' in ft and 'Chris vs Opp' in ft and 'Theme: Back-rank mate' in ft, ft.replace('\n', ' | ')[:400])

@@ -1,4 +1,4 @@
-import { h, clear, humanize, fmtDuration, paragraphs, shuffleSeed } from '../util.js';
+import { h, clear, humanize, fmtDuration, paragraphs, shuffleSeed, moduleShort } from '../util.js';
 import { icon } from '../icons.js';
 import { play } from '../sound.js';
 import { lessonLinkLabel } from './motifutil.js';
@@ -125,11 +125,12 @@ export function sessionScreen(app, params, host) {
   // once the attempt has a result, unless the session was started for that theme (pattern practice).
   function shownTag(drill, revealed) {
     if (meta.tag) return meta.tag;
-    return revealed ? (drill.tags || [])[0] || null : null;
+    // 'ownGame' only says where the drill came from, which the module name already shows
+    return revealed ? (drill.tags || []).filter(t => t !== 'ownGame')[0] || null : null;
   }
   function drawCrumb(drill, revealed) {
     const m = app.module(game, drill.moduleId);
-    const first = m ? (m.title.split(/[ :]/)[0]) : game.name;
+    const first = m ? moduleShort(m) : game.name;
     const tag = shownTag(drill, revealed);
     crumb.textContent = kind === 'placement' ? 'Placement' : kind === 'rush' ? 'Rush' : `${first}${tag ? ' · ' + humanize(tag) : ''}`;
   }
