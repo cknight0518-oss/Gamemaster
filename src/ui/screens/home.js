@@ -18,6 +18,11 @@ export function modStatusText(app, game, m, gs) {
  * Returns {drill, label, line, start} or null.
  */
 const WARMUP_ITEMS = 5;
+function moduleWord(app, game, drill) {
+  const m = drill && app.module(game, drill.moduleId);
+  return m ? m.title.split(/[ :]/)[0] : (drill ? humanize(drill.type) : '');
+}
+
 export function warmup(app, game, gs, now = Date.now()) {
   const { core } = app;
   const N = WARMUP_ITEMS;
@@ -28,7 +33,8 @@ export function warmup(app, game, gs, now = Date.now()) {
     try { total = core.dueCount(game, gs, now) || dueQ.length; } catch (e) { /* */ }
     const n = dueQ.length;
     return {
-      drill: app.drill(game, dueQ[0]), label: 'Due for review', n,
+      // the card previews the first item of a mixed session, so it names the module, not the item's theme
+      drill: app.drill(game, dueQ[0]), label: 'Due for review', n, title: moduleWord(app, game, app.drill(game, dueQ[0])),
       line: (total > n ? `${n} of your ${total} due reviews` : plural(n, 'due review')) + ', starting with this one',
       start: () => app.startQuick(null, { dueOnly: true, length: n, first: dueQ[0] }),
     };
@@ -120,7 +126,7 @@ export function homeScreen(app, params, host) {
     const mini = h('div', { class: 'mini' });
     const card = h('button', { class: 'card warm', 'data-drill': w.drill.id, onClick: () => w.start() },
       mini,
-      h('div', null, h('div', { class: 'eyebrow' }, w.label), h('div', { class: 't' }, humanize((w.drill.tags || [])[0] || w.drill.type)), h('small', { class: 'muted' }, w.line), h('small', { class: 'muted' }, w.n ? `${plural(w.n, 'item')} · tap to start` : '')));
+      h('div', null, h('div', { class: 'eyebrow' }, w.label), h('div', { class: 't' }, w.title || humanize((w.drill.tags || [])[0] || w.drill.type)), h('small', { class: 'muted' }, w.line), h('small', { class: 'muted' }, w.n ? `${plural(w.n, 'item')} · tap to start` : '')));
     left.append(card);
     try { miniHandle = game.renderMini(w.drill, mini, app.ctx('lesson')); } catch (e) { mini.remove(); }
   }

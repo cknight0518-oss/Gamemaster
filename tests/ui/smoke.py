@@ -499,6 +499,60 @@ def run_fixes(browser, vp):
     if vp == 'phone': check(P + 'session page does not scroll at rest', sc['sh'] <= sc['ih'] + 1, str(sc))
     ctx.close()
 
+# A fake renderer that waits: window.__answer(ok) gives the result, so the screen can be read before the attempt.
+HOLD = """()=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.__orig=g.render;
+ g.render=(drill,container,onResult,ctx)=>{ctx.onStatus&&ctx.onStatus('White to move'); const b=document.createElement('div'); b.textContent='fake board'; b.style.height='160px'; container.appendChild(b);
+  window.__answer=ok=>onResult({correct:ok,timeMs:1500,detail:{feedback:{title:ok?'Correct':'Not quite',body:['Scripted.']}}}); return {destroy(){}};};}"""
+
+def run_theme_hidden(browser, vp):
+    # The drill screen must not name the puzzle's theme before the attempt (a fork is half the solution);
+    # it names it once the result is in. Pattern practice was started for that theme, so it keeps it.
+    P = f'{vp}: theme hidden: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate(HOLD)
+    read = r"""()=>{const a=window.__gm.app,d=a.session.current(),g=a.game(),m=g.modules.find(x=>x.id===d.moduleId);
+      const ps=String(m.lessonCard.body).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+      const w=document.querySelector('.why p');
+      return {crumb:document.querySelector('.crumb').textContent,tag:d.tags[0],why:w?w.textContent:'',p0:ps[0],status:document.querySelector('.sess-title').textContent}}"""
+    for mod, word in (('m1', 'Tactics'), ('m2', 'Checkmate')):
+        page.evaluate(f"window.__gm.app.go('session',{{kind:'quick',moduleId:'{mod}',length:3}})"); page.wait_for_selector('.sess .crumb')
+        before = page.evaluate(read)
+        check(P + f'{word} module session: crumb shows only the module before the attempt', before['crumb'] == word, str(before)[:200])
+        check(P + f'{word}: why box shows the lesson opening, not the pattern paragraph, before the attempt', before['why'] == before['p0'], before['why'][:80])
+        check(P + f'{word}: title line does not name the theme', 'back-rank' not in before['status'].lower() and 'smothered' not in before['status'].lower() and 'fork' not in before['status'].lower(), before['status'])
+        page.evaluate("window.__answer(false)"); page.wait_for_selector('.feedback:not([hidden])')
+        after = page.evaluate(read)
+        check(P + f'{word}: crumb reveals the theme once the result is in', after['crumb'].startswith(word + ' · ') and len(after['crumb']) > len(word) + 3, str(after)[:200])
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(150)
+        nxt = page.evaluate(read)
+        check(P + f'{word}: the next item hides its theme again', nxt['crumb'] == word, nxt['crumb'])
+        page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # pattern practice: the user chose the theme, so it stays in the crumb
+    page.evaluate("window.__gm.app.startQuick('m1',{tag:'fork',length:3})"); page.wait_for_selector('.sess .crumb')
+    c = page.locator('.crumb').inner_text()
+    check(P + 'pattern practice keeps the theme in the crumb before the attempt', c == 'Tactics · Fork', c)
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+    c = page.locator('.crumb').inner_text()
+    check(P + 'pattern practice crumb unchanged after the result', c == 'Tactics · Fork', c)
+    page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # rush: just 'Rush', before and after
+    page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
+    c1 = page.locator('.crumb').inner_text()
+    page.evaluate("window.__answer(true)"); page.wait_for_timeout(100)
+    c2 = page.locator('.crumb').inner_text()
+    check(P + 'rush crumb is just Rush', c1 == 'Rush' and c2 == 'Rush', f'{c1} / {c2}')
+    page.evaluate(RESTORE)
+    # the real puzzle renderer's instruction states the goal, not the pattern
+    prompts = page.evaluate("""()=>{const a=window.__gm.app,g=a.game(),out={};
+      for(const t of ['backRankMate','smotheredMate','fork']){const d=g.drills.find(x=>x.tags.includes(t)&&(x.type==='tactic'||x.type==='mate')&&!x.tags.some(y=>/^mateIn/.test(y)));
+        if(!d) continue; const box=document.createElement('div'); document.body.appendChild(box); let got=[];
+        const hd=g.render(d,box,()=>{},Object.assign(a.ctx('session'),{onStatus:(s,p)=>{got.push(p||'')}}));
+        out[t]=got.join(' | '); hd&&hd.destroy&&hd.destroy(); box.remove();}
+      return out}""")
+    check(P + 'puzzle instructions do not name the pattern', prompts and all(v and 'back-rank' not in v.lower() and 'smothered' not in v.lower() and 'fork' not in v.lower() for v in prompts.values()), str(prompts))
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def run_train_refresh(browser, vp):
     # The app redraws live screens on sync-status, theme and layout changes (app.refresh).
     # Choices made on the Train screen must survive that redraw.
@@ -716,6 +770,8 @@ def run_c_features(browser, vp):
     page.wait_for_selector('.card.warm')
     card = page.locator('.card.warm'); ct = card.inner_text()
     check(P + 'with due reviews the card says Due for review and counts items', 'due for review' in ct.lower() and '5 of your 7 due reviews' in ct and '5 items' in ct, ct.replace('\n', ' | '))
+    t = card.locator('.t').inner_text()
+    check(P + 'Due for review card names the module, not the first item theme', t == 'Tactics', t)
     lede = page.locator('.home .lede').inner_text()
     check(P + 'due count on the home line', lede.startswith('7 reviews due today'), lede)
     prev = card.get_attribute('data-drill')
@@ -980,7 +1036,7 @@ def main():
                     check(f'{vp}: {fn.__name__} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'extra'):
             jobs = [(run_learning, ('phone', 'dark')), (run_learning, ('desktop', 'light')), (run_rush_end, ('phone', 'misses')), (run_rush_end, ('desktop', 'misses')),
-                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_lesson_caption, ('phone',)), (run_lesson_caption, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
+                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_theme_hidden, ('phone',)), (run_theme_hidden, ('desktop',)), (run_lesson_caption, ('phone',)), (run_lesson_caption, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
             for fn, args in jobs:
                 try: fn(browser, *args)
                 except Exception as e:

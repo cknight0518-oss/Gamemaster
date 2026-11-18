@@ -13,19 +13,20 @@ export function masterySnapshot(app, game) {
   for (const m of game.modules) { try { o[m.id] = Math.round(app.core.moduleMastery(game, gs, m.id).pct || 0); } catch (e) { o[m.id] = 0; } }
   return o;
 }
-function whyText(game, drill) {
+// The lesson paragraph for this item. `tag` is the theme it may be matched by (null = not yet revealed:
+// only the lesson's opening paragraph, so the box does not name the pattern before the attempt).
+function whyText(game, drill, tag) {
   const m = game.modules.find(x => x.id === drill.moduleId);
   const card = m && m.lessonCard; if (!card) return null;
   const ps = paragraphs(card.body); if (!ps.length) return null;
-  const tag = (drill.tags || [])[0];
   const pl = drill.payload || {};
   const terms = [];
   if (tag) {
     const full = humanize(tag).toLowerCase();
     terms.push(full, full.replace(/ (mate|endgame|piece|attack|check)$/, ''), full.split(' ')[0]);
+    const extra = String((pl.title || '') + ' ' + (pl.family || '')).toLowerCase();
+    for (const k of ['opposition', 'lucena', 'philidor']) if (extra.includes(k)) terms.unshift(k);
   }
-  const extra = String((pl.title || '') + ' ' + (pl.family || '')).toLowerCase();
-  for (const k of ['opposition', 'lucena', 'philidor']) if (extra.includes(k)) terms.unshift(k);
   let hit = null;
   for (const t of terms) { if (t.length < 3) continue; hit = ps.find(p => p.toLowerCase().includes(t)); if (hit) break; }
   return { label: 'From the lesson \u00b7 ' + m.title, text: hit || ps[0] };
@@ -120,21 +121,33 @@ export function sessionScreen(app, params, host) {
   function drawSound() { soundBtn.innerHTML = (app.prefs().sound !== false && !app.prefs().calm) ? icon.sound : icon.mute; }
   function toggleSound() { app.setPref('sound', app.prefs().sound === false); drawSound(); }
   const total = () => session.total || 0;
-  function updateHeader(drill) {
+  // The item's theme, or null while it should stay hidden. A theme gives half the solution away, so it shows only
+  // once the attempt has a result, unless the session was started for that theme (pattern practice).
+  function shownTag(drill, revealed) {
+    if (meta.tag) return meta.tag;
+    return revealed ? (drill.tags || [])[0] || null : null;
+  }
+  function drawCrumb(drill, revealed) {
     const m = app.module(game, drill.moduleId);
     const first = m ? (m.title.split(/[ :]/)[0]) : game.name;
-    const tag = (drill.tags || [])[0];
+    const tag = shownTag(drill, revealed);
     crumb.textContent = kind === 'placement' ? 'Placement' : kind === 'rush' ? 'Rush' : `${first}${tag ? ' · ' + humanize(tag) : ''}`;
+  }
+  function drawWhy(drill, revealed) {
+    const w = kind === 'rush' ? null : whyText(game, drill, shownTag(drill, revealed));
+    clear(why);
+    if (w) why.append(h('div', { class: 'eyebrow' }, w.label), h('p', { class: 'muted', style: { margin: '4px 0 0', fontSize: '14px' } }, w.text));
+    why.style.display = w ? '' : 'none';
+  }
+  function updateHeader(drill) {
+    drawCrumb(drill, false);
     if (kind === 'rush') count.textContent = '';
     else if (meta.openEnded) count.textContent = `${(meta.carried || 0) + session.index} done`;
     else count.textContent = `${Math.min(session.index + 1, total())} of ${total()}`;
     barFill.style.width = (kind === 'rush' ? 0 : Math.min(100, (session.index / Math.max(1, total())) * 100)) + '%';
     streakNum.textContent = String(session.streak || 0);
     prompt.textContent = PROMPTS[drill.type] || '';
-    const w = kind === 'rush' ? null : whyText(game, drill);
-    clear(why);
-    if (w) why.append(h('div', { class: 'eyebrow' }, w.label), h('p', { class: 'muted', style: { margin: '4px 0 0', fontSize: '14px' } }, w.text));
-    why.style.display = w ? '' : 'none';
+    drawWhy(drill, false);
   }
 
   function showDrill() {
@@ -161,6 +174,7 @@ export function sessionScreen(app, params, host) {
     if (answered || finished) return;
     answered = true;
     res = res || {};
+    const answeredDrill = session.current(); // before record(): current() is null once the session has ended
     let r = {};
     try { r = session.record({ correct: !!res.correct, timeMs: res.timeMs || 0, detail: res.detail || null }) || {}; }
     catch (e) { console.error(e); }
@@ -174,6 +188,7 @@ export function sessionScreen(app, params, host) {
     }
     barFill.style.width = Math.min(100, ((session.index + 1) / Math.max(1, total())) * 100) + '%';
     const drill = session.current() || {};
+    if (answeredDrill) { drawCrumb(answeredDrill, true); drawWhy(answeredDrill, true); } // the result is in: name the theme
     const fb = d.feedback || null;
     let body = [];
     if (fb && Array.isArray(fb.body)) body = fb.body.slice();

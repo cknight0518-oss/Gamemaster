@@ -17,13 +17,14 @@ import { intentOrientation } from './drills.js';
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
+// The instruction states the goal (mate, and in how many moves), never the pattern: naming a back-rank or
+// smothered mate before the attempt gives half the solution away.
 const PUZZLE_PROMPTS = {
   mateIn1: 'Find the checkmate in 1.',
   mateIn2: 'Find the checkmate in 2.',
   mateIn3: 'Find the checkmate in 3.',
-  backRankMate: 'Find the back-rank mate.',
-  smotheredMate: 'Find the smothered mate.',
 };
+const isMateTag = t => t === 'mate' || /Mate$/.test(t);
 
 class Run {
   constructor(game, drill, container, onResult, ctx) {
@@ -154,7 +155,9 @@ class PuzzleRun extends Run {
   }
 
   prompt() {
-    for (const t of this.drill.tags) if (PUZZLE_PROMPTS[t]) return PUZZLE_PROMPTS[t];
+    const tags = this.drill.tags || [];
+    for (const t of tags) if (PUZZLE_PROMPTS[t]) return PUZZLE_PROMPTS[t];
+    if (tags.some(isMateTag)) return 'Find the checkmate.';
     return 'Find the best move.';
   }
 
