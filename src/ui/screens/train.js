@@ -1,3 +1,4 @@
+import { tagAccuracyText } from './motifutil.js';
 import { h, plural } from '../util.js';
 
 // Learning-session setup (also the "Train" nav target).
@@ -47,6 +48,27 @@ export function trainScreen(app, params, host) {
     else app.go('session', then);
   } }, 'Start learning session'));
   wrap.append(card);
+  const pats = patternCard(app, game, gs);
+  if (pats) wrap.append(pats);
+}
+
+/** Every pattern lesson (pin, skewer, fork...), grouped by module, one tap from Train. Each opens its lesson, which
+ *  has the worked examples and "Practice this pattern". Locked modules' lessons can still be read, as on the lesson card. */
+function patternCard(app, game, gs) {
+  const groups = game.modules.map(m => ({ m, list: app.motifsFor(game, m.id) })).filter(g => g.list.length);
+  if (!groups.length) return null;
+  const card = h('div', { class: 'card motiflist train-patterns' }, h('h3', null, 'Pattern lessons'),
+    h('p', { class: 'muted' }, 'Pick one pattern to study and practise on its own.'));
+  for (const { m, list } of groups) {
+    const locked = app.core.moduleStatus(game, gs, m.id) === 'locked';
+    card.append(h('div', { class: 'eyebrow patgroup' }, m.title + (locked ? ' · locked' : '')));
+    for (const mo of list) {
+      const acc = tagAccuracyText(app, gs, mo.id);
+      card.append(h('button', { class: 'motifrow', 'aria-label': `${mo.title}. ${acc ? 'Accuracy ' + acc : 'Not tried yet'}`, onClick: () => app.go('motif', { moduleId: m.id, motifId: mo.id, from: 'train' }) },
+        h('span', { class: 'mt' }, mo.title), h('span', { class: 'ms' }, mo.summary || ''), h('span', { class: 'ma' }, acc ? `Your accuracy: ${acc}` : 'Not tried yet')));
+    }
+  }
+  return card;
 }
 
 export function placementIntroScreen(app, params, host) {

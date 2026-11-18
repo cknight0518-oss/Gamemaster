@@ -17,7 +17,7 @@ export function motifScreen(app, params, host) {
   const mo = game && app.motifById(game, params.motifId);
   const wrap = h('div', { class: 'lesson motif stack-gap' });
   host.appendChild(wrap);
-  const goBack = () => (params.backTo === 'session' ? app.resume(params.resumeKind || null) : app.go('lesson', { moduleId: params.moduleId || (mo && mo.moduleId), from: params.from || 'home' }));
+  const goBack = () => (params.backTo === 'session' ? app.resume(params.resumeKind || null) : params.from === 'train' ? app.go('train') : app.go('lesson', { moduleId: params.moduleId || (mo && mo.moduleId), from: params.from || 'home' }));
   wrap.append(h('div', { class: 'homebar', style: { justifyContent: 'flex-start', gap: '10px' } },
     h('button', { class: 'iconbtn', 'aria-label': 'Back', onClick: goBack }, '←'),
     h('h2', null, mo ? mo.title : 'Lesson')));
