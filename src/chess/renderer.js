@@ -4,7 +4,8 @@
 //
 // detail = {movesPlayed:[uci], failedAt: ply index | null, choice: idx | [i,j] | null, hinted?: true, feedback: {...}, ...}
 // detail.feedback = {title, body:[string], fine?: string}: the explanation text, also drawn inside the container
-// unless ctx.feedbackInRenderer === false.
+// unless ctx.feedbackInRenderer === false. Moves in it are in figurines.
+// detail.sheet = {your, book}: SAN (or a short label) for the session scoresheet.
 
 import { GmBoard } from './board.js';
 import { installCss } from './css.js';
@@ -15,8 +16,10 @@ import {
 } from './logic.js';
 import { intentOrientation } from './drills.js';
 import { gradeOwnGame, ownFeedback } from './owndrills.js';
+import { figurine, figurineLine } from './figurine.js';
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const clip = (s, n = 24) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
 
 // The instruction states the goal (mate, and in how many moves), never the pattern: naming a back-rank or
 // smothered mate before the attempt gives half the solution away.
@@ -73,6 +76,7 @@ class Run {
     this.done = true;
     const timeMs = this.t0 ? Math.max(0, Date.now() - this.t0) : 0;
     if (this.hinted) detail.hinted = true;
+    if (this.sheet) detail.sheet = this.sheet;
     detail.feedback = fb;
     if (this.ctx.feedbackInRenderer !== false && fb) this.renderFeedback(correct, fb);
     this.snd(correct ? 'good' : 'bad');
@@ -119,6 +123,20 @@ class Run {
     return true;
   }
 
+  /** SAN of `uci` played from `fen`, or null. */
+  sanAt(fen, uci) { try { const m = uci && tryMove(new this.Chess(fen), uci); return m ? m.san : null; } catch (e) { return null; } }
+
+  /** After the result: play the solution again (this.replayLine = {fen, ucis}). */
+  canReplay() { return !!(this.done && !this.dead && this.board && this.replayLine && this.replayLine.ucis.length); }
+  replay() {
+    if (!this.canReplay()) return false;
+    const d = this.demo;
+    if (d && d.active) { d.ids.forEach(id => this.timers.cancel(id)); d.active = false; }
+    this.board.clearHint();
+    this.playDemo(this.replayLine.fen, this.replayLine.ucis, { revert: true, gap: this.fast ? 420 : 700 });
+    return true;
+  }
+
   hint() { return false; }
   answer() { return false; }
   flip() { if (this.board) { this.board.flip(); return true; } return false; }
@@ -138,6 +156,8 @@ class Run {
       flip: () => this.flip(),
       skipDemo: () => this.skipDemo(),
       answer: n => this.answer(n),
+      replay: () => this.replay(),
+      canReplay: () => this.canReplay(),
     };
   }
 }
@@ -164,6 +184,8 @@ class PuzzleRun extends Run {
 
   intro() {
     const r = this.machine.setup();
+    this.setupFen = r.fenAfter;
+    this.replayLine = { fen: r.fenAfter, ucis: this.p.moves.slice(1) };
     this.board.setPosition(r.fenAfter, true);
     this.board.showLast(r.move.from, r.move.to);
     this.snd(r.move.captured ? 'capture' : 'move');
@@ -180,7 +202,7 @@ class PuzzleRun extends Run {
   solutionText() {
     try {
       const items = uciLine(this.Chess, this.p.fen, this.p.moves);
-      return formatSanLine(items.slice(1));
+      return figurineLine(formatSanLine(items.slice(1)));
     } catch (e) { return ''; }
   }
 
@@ -192,12 +214,14 @@ class PuzzleRun extends Run {
     const r = this.machine.userMove(uci);
     if (r.type !== 'correct' && r.type !== 'wrong') { b.setPosition(this.machine.fen(), true); b.setAccepting(true); return; }
     const mv = r.move;
+    if (!this.firstSan) this.firstSan = mv.san;
     b.setPosition(r.fenAfterMove, true);
     b.clearLast();
     this.snd(mv.captured ? 'capture' : 'move');
     if (r.type === 'correct') {
       b.flash([mv.from, mv.to], 'good');
       if (r.done) {
+        this.sheet = { your: this.firstSan, book: this.sanAt(this.setupFen, this.p.moves[1]) };
         b.showLast(mv.from, mv.to);
         const line = this.solutionText();
         this.finish(true, this.machine.detail(), {
@@ -219,11 +243,12 @@ class PuzzleRun extends Run {
     // wrong move: the played squares stay tinted red, the book move's square outlined in chalk
     b.flash([mv.from, mv.to], 'bad');
     if (r.expected) b.showMiss(mv.from, mv.to, String(r.expected).slice(2, 4));
+    this.sheet = { your: mv.san, book: this.sanAt(r.fenBefore, r.expected) };
     this.vibrate(60);
     const line = this.solutionText();
     this.finish(false, this.machine.detail(), {
       title: 'Not quite',
-      body: ['The move ' + mv.san + ' isn’t the one this puzzle wants.', line ? 'The puzzle’s line: ' + line : ''],
+      body: ['The move ' + figurine(mv.san) + ' isn’t the one this puzzle wants.', line ? 'The puzzle’s line: ' + line : ''],
     });
     this.timers.later(() => {
       this.say('Here is the solution.');
@@ -259,7 +284,7 @@ class EndgameRun extends Run {
   }
 
   bookLineText() {
-    try { return formatSanLine(uciLine(this.Chess, this.p.fen, this.lineUci)); } catch (e) { return ''; }
+    try { return figurineLine(formatSanLine(uciLine(this.Chess, this.p.fen, this.lineUci))); } catch (e) { return ''; }
   }
 
   onUserMove(uci) {
@@ -277,6 +302,8 @@ class EndgameRun extends Run {
     if (!g.correct) this.vibrate(60);
     const title = g.verdict === 'accepted' ? 'Correct' : g.verdict === 'plausible' ? 'A reasonable try' : g.verdict === 'other' ? 'Not the book move' : 'Not quite';
     const lineText = this.bookLineText();
+    this.sheet = { your: mv.san, book: this.sanAt(p.fen, this.lineUci[0] || p.accepted[0]) };
+    this.replayLine = { fen: p.fen, ucis: this.lineUci.slice() };
     this.finish(g.correct, { movesPlayed: [uci], failedAt: g.correct ? null : 0, choice: null, verdict: g.verdict }, {
       title,
       body: [g.message, p.note, lineText ? 'Book line: ' + lineText : ''],
@@ -327,9 +354,11 @@ class OwnGameRun extends Run {
     this.snd(mv.captured ? 'capture' : 'move');
     b.flash([mv.from, mv.to], g.correct ? 'good' : 'bad');
     if (!g.correct) this.vibrate(60);
+    const line = p.line && p.line.length ? p.line : [p.best || p.accepted[0]];
+    this.sheet = { your: mv.san, book: this.sanAt(p.fen, p.best || p.accepted[0]) };
+    this.replayLine = { fen: p.fen, ucis: line.slice() };
     this.finish(g.correct, { movesPlayed: [uci], failedAt: g.correct ? null : 0, choice: null, verdict: g.verdict }, ownFeedback(this.Chess, p, g));
     if (g.correct && this.fast) return;           // fast mode: no demonstration after a correct answer
-    const line = p.line && p.line.length ? p.line : [p.best || p.accepted[0]];
     this.timers.later(() => {
       this.say('Engine line');
       if (line[0] === uci) this.playDemo(probe.fen(), line.slice(1), { gap: this.fast ? 420 : 800 });
@@ -403,7 +432,8 @@ class RepertoireRun extends Run {
     // wrong: flash, take the move back, show the book move, play it, carry on
     b.flash([mv.from, mv.to], 'bad');
     this.vibrate(60);
-    this.say('Not in your line. The line plays ' + r.expected.san + ' here.');
+    if (!this.sheet) this.sheet = { your: mv.san, book: r.expected.san };
+    this.say('Not in your line. The line plays ' + figurine(r.expected.san) + ' here.');
     this.timers.later(() => {
       b.setPosition(r.fenBefore, true);
       b.clearLast();
@@ -424,9 +454,10 @@ class RepertoireRun extends Run {
     const ok = n === 0;
     this.board.setAccepting(false);
     this.say('');
+    if (ok) { const first = this.p.moves[this.machine.userColor === 'w' ? 0 : 1]; this.sheet = { your: first || null, book: first || null }; }
     this.finish(ok, m.detail(), {
       title: ok ? 'Line played cleanly' : (n === 1 ? '1 wrong move in the line' : n + ' wrong moves in the line'),
-      body: [this.p.against ? 'Against: ' + this.p.against : '', this.p.note, 'The line: ' + formatSanMoves(this.p.moves)],
+      body: [this.p.against ? 'Against: ' + this.p.against : '', this.p.note, 'The line: ' + figurineLine(formatSanMoves(this.p.moves))],
     });
   }
 
@@ -552,6 +583,7 @@ class RecognitionRun extends ChoiceRun {
       if (k !== j && k !== filed) b.classList.add('dim');
     });
     if (!g.correct) this.vibrate(60);
+    this.sheet = { your: clip(p.familyChoices[this.fIdx]), book: clip(p.family) };
     this.finish(g.correct, g.detail, recognitionFeedback(p, g));
   }
 }
@@ -598,6 +630,7 @@ class IntentRun extends ChoiceRun {
       else b.classList.add('dim');
     });
     if (!g.correct) this.vibrate(60);
+    this.sheet = { your: clip(p.choices[i]), book: clip(p.choices[p.answer]) };
     this.finish(g.correct, g.detail, { title: g.correct ? 'Correct' : 'Not quite', body: [p.explanation] });
   }
 }

@@ -113,7 +113,6 @@ function build(game, store, state, clock) {
 
     /** Record the answer for current(); see BRIEF "Session runner". Does not advance; call next(). */
     record({ correct, timeMs, detail } = {}) {
-      void detail;
       const drill = session.current();
       if (!drill) return { requeued: false, newBest: false, ended: true };
       if (answered) return lastOutcome; // double submit guard
@@ -123,7 +122,11 @@ function build(game, store, state, clock) {
       const mode = state.kind;
       let requeued = false, newBest = false;
 
-      state.results.push({ drillId: drill.id, moduleId: drill.moduleId, correct, timeMs: Math.max(0, Math.round(timeMs || 0)), at, retry });
+      const entry = { drillId: drill.id, moduleId: drill.moduleId, correct, timeMs: Math.max(0, Math.round(timeMs || 0)), at, retry };
+      // what the game wants on the scoresheet (opaque to core): {your, book}, kept with the result so it survives a resume
+      const sh = detail && detail.sheet;
+      if (sh) entry.sheet = { your: sh.your == null ? null : String(sh.your), book: sh.book == null ? null : String(sh.book) };
+      state.results.push(entry);
       if (!retry) {
         if (correct) {
           state.streak++;
