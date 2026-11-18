@@ -21,9 +21,7 @@ Playwright's own Chromium; set `GM_CHROME` to use another browser). Run them aft
 - `.venv/Scripts/python.exe tests/ui/smoke.py` (whole app; serves `dist/` on port 8765)
 - `node tests/chess/browser/build.mjs` then `.venv/Scripts/python.exe tests/chess/browser/smoke.py`
 
-Set `PYTHONIOENCODING=utf-8` so the output's chess symbols print on Windows. Known failures as
-of 2026-11-17: 8 checks in `tests/ui/smoke.py` around open-ended sessions (the length choice
-"Open" is lost and a 20-item session starts). Not yet investigated.
+Set `PYTHONIOENCODING=utf-8` so the output's chess symbols print on Windows.
 
 ## Publishing
 

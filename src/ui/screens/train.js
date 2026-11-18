@@ -12,8 +12,15 @@ export function trainScreen(app, params, host) {
 
   const unlocked = game.modules.filter(m => core.moduleStatus(game, gs, m.id) !== 'locked');
   const current = unlocked.find(m => core.moduleStatus(game, gs, m.id) !== 'mastered') || unlocked[0];
-  let moduleId = (params.moduleId) || (current && current.id) || '';
-  let length = app.learningLength();
+  // Choices are kept on `params` (the same object app.refresh redraws with), so a redraw on a
+  // sync-status, theme or layout change keeps them. '' is a real choice: "Mixed".
+  const fallback = (current && current.id) || '';
+  let moduleId = params.moduleId != null ? params.moduleId : fallback;
+  // a remembered module may have been locked since (e.g. a reset synced from another device)
+  if (moduleId && !unlocked.some(m => m.id === moduleId)) moduleId = fallback;
+  let length = params.length || app.learningLength();
+  let openEnded = !!params.openEnded;
+  const remember = () => { params.moduleId = moduleId; params.length = length; params.openEnded = openEnded; };
 
   wrap.append(h('div', { class: 'card' },
     h('h3', null, 'Quick session'),
@@ -23,13 +30,12 @@ export function trainScreen(app, params, host) {
   const card = h('div', { class: 'card' });
   card.append(h('h3', null, 'Learning session'),
     h('p', { class: 'muted' }, 'Longer, for sitting down. Starts with the lesson card and worked example, then drills, with a checkpoint every 20 items.'));
-  const sel = h('select', { 'aria-label': 'Module', onChange: e => { moduleId = e.target.value; } },
+  const sel = h('select', { 'aria-label': 'Module', onChange: e => { moduleId = e.target.value; remember(); } },
     [h('option', { value: '' }, 'Mixed (all unlocked modules)'), ...unlocked.map(m => h('option', { value: m.id, selected: m.id === moduleId }, m.title))]);
   card.append(h('div', { class: 'setrow' }, h('label', null, 'Module'), h('div', { style: { width: '60%' } }, sel)));
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Length' });
   const lens = [[20, '20'], [40, '40'], [60, '60'], [0, 'Open']];
-  let openEnded = false;
-  const drawSeg = () => { seg.replaceChildren(...lens.map(([n, l]) => h('button', { 'aria-pressed': String(n === 0 ? openEnded : (!openEnded && n === length)), onClick: () => { if (n === 0) openEnded = true; else { openEnded = false; length = n; } drawSeg(); } }, l))); };
+  const drawSeg = () => { seg.replaceChildren(...lens.map(([n, l]) => h('button', { 'aria-pressed': String(n === 0 ? openEnded : (!openEnded && n === length)), onClick: () => { if (n === 0) openEnded = true; else { openEnded = false; length = n; } remember(); drawSeg(); } }, l))); };
   drawSeg();
   card.append(h('div', { class: 'setrow' }, h('label', null, 'Length', h('small', null, 'Open-ended runs until you finish it')), seg));
   card.append(h('button', { class: 'btn primary block', style: { marginTop: '12px' }, onClick: () => {

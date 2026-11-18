@@ -477,6 +477,28 @@ def run_fixes(browser, vp):
     if vp == 'phone': check(P + 'session page does not scroll at rest', sc['sh'] <= sc['ih'] + 1, str(sc))
     ctx.close()
 
+def run_train_refresh(browser, vp):
+    # The app redraws live screens on sync-status, theme and layout changes (app.refresh).
+    # Choices made on the Train screen must survive that redraw.
+    P = f'{vp}: train refresh: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    pressed = lambda: page.evaluate("[...document.querySelectorAll('.seg[aria-label=Length] button')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent).join(',')")
+    module = lambda: page.locator('select[aria-label=Module]').input_value()
+    page.locator('select[aria-label=Module]').select_option('')
+    page.get_by_role('button', name='Open', exact=True).click()
+    page.evaluate("window.__gm.app.refresh()"); page.wait_for_selector('.settings')
+    check(P + 'Open length survives a redraw', pressed() == 'Open', pressed())
+    check(P + 'Mixed module survives a redraw', module() == '', repr(module()))
+    page.get_by_role('button', name='40', exact=True).click()
+    page.evaluate("window.__gm.app.refresh()"); page.wait_for_selector('.settings')
+    check(P + '40 length survives a redraw', pressed() == '40', pressed())
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.settings')
+    check(P + 'opening Train fresh starts from the defaults', pressed() == '20' and module() != '', f'{pressed()} {module()!r}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def run_open_batch(browser):
     ctx, page, errors = fresh_home(browser, 'desktop', 'light')
     page.evaluate(FAKE, [True])
@@ -936,7 +958,7 @@ def main():
                     check(f'{vp}: {fn.__name__} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'extra'):
             jobs = [(run_learning, ('phone', 'dark')), (run_learning, ('desktop', 'light')), (run_rush_end, ('phone', 'misses')), (run_rush_end, ('desktop', 'misses')),
-                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
+                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
             for fn, args in jobs:
                 try: fn(browser, *args)
                 except Exception as e:
