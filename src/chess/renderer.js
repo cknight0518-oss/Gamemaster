@@ -465,10 +465,12 @@ class RecognitionRun extends ChoiceRun {
     if (this.fIdx != null || this.done) return;
     this.fIdx = i;
     this.famSet.btns.forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add('sel'); else b.classList.add('dim'); });
-    this.status('What kind of player?', 'Pick the player type this opening points to.');
+    this.status('What kind of player?', 'Your read, not graded. Pick the type you think fits.');
     this.timers.later(() => {
       this.typeSet = this.optionButtons(this.p.typeChoices.map(cap), j => this.onType(j));
-      this.typeBlock = h('div', { style: 'margin-top:14px' }, h('p', { class: 'gm-ask-title', text: 'What kind of player plays this?' }), this.typeSet.wrap);
+      this.typeBlock = h('div', { style: 'margin-top:14px' },
+        h('p', { class: 'gm-ask-title' }, 'What kind of player plays this? ', h('span', { class: 'gm-ask-note', text: '(your read, not graded)' })),
+        this.typeSet.wrap);
       this.askEl.appendChild(this.typeBlock);
       this.activeSet = this.typeSet;
     }, this.fast ? 60 : 220);
@@ -479,22 +481,41 @@ class RecognitionRun extends ChoiceRun {
     const p = this.p;
     const g = gradeRecognition(p, this.fIdx, j);
     this.activeSet = null;
-    const mark = (set, picked, rightIdx) => set.btns.forEach((b, k) => {
+    // Family: graded, so right/wrong colours.
+    const famRight = p.familyChoices.indexOf(p.family);
+    this.famSet.btns.forEach((b, k) => {
       b.disabled = true;
       b.classList.remove('sel', 'dim');
-      if (k === rightIdx) b.classList.add('good');
-      else if (k === picked) b.classList.add('bad');
+      if (k === famRight) b.classList.add('good');
+      else if (k === this.fIdx) b.classList.add('bad');
       else b.classList.add('dim');
     });
-    mark(this.famSet, this.fIdx, p.familyChoices.indexOf(p.family));
-    mark(this.typeSet, j, p.typeChoices.indexOf(p.playerType));
-    if (!g.correct) this.vibrate(60);
-    const title = g.correct ? 'Correct' : g.familyOk ? 'Right family, wrong player type' : g.typeOk ? 'Right player type, wrong family' : 'Not quite';
-    this.finish(g.correct, g.detail, {
-      title,
-      body: [p.name + ' — family: ' + p.family + '; player type: ' + cap(p.playerType) + '.', p.aim],
+    // Player type: not graded. Keep the user's pick neutral ('sel') and tag the table's type.
+    const filed = p.typeChoices.indexOf(p.playerType);
+    this.typeSet.btns.forEach((b, k) => {
+      b.disabled = true;
+      b.classList.remove('sel', 'dim');
+      if (k === j) b.classList.add('sel');
+      if (k === filed) { b.classList.add('filed'); b.appendChild(h('span', { class: 'gm-opt-tag', text: 'table' })); }
+      if (k !== j && k !== filed) b.classList.add('dim');
     });
+    if (!g.correct) this.vibrate(60);
+    this.finish(g.correct, g.detail, recognitionFeedback(p, g));
   }
+}
+
+/** Feedback for a recognition answer: the family is graded; the player type is discussed, never marked wrong. */
+function recognitionFeedback(p, g) {
+  const what = p.name && p.name !== p.family ? 'These moves are the ' + p.name + ', from the ' + p.family + ' family.' : 'These moves are the ' + p.family + '.';
+  const body = [g.familyOk ? what : 'You picked ' + p.familyChoices[g.detail.choice[0]] + '. ' + what];
+  const type = cap(p.playerType);
+  body.push('Player type: the table files this under ' + type + '. ' + (p.aim || ''));
+  if (g.typePicked && !g.typeMatches) {
+    body.push('You said ' + cap(g.typePicked) + ". That's a defensible read: labels like these are conventions, and openings can fit more than one.");
+  } else if (g.typePicked) {
+    body.push('You said ' + type + ' too.');
+  }
+  return { title: g.familyOk ? 'Right family' : 'Wrong family', body, fine: 'Only the family is graded. Player types are a way to think about an opening, not a fixed fact.' };
 }
 
 class IntentRun extends ChoiceRun {
