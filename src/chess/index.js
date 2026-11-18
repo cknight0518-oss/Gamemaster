@@ -15,7 +15,6 @@ import { ensureHosts } from './board.js';
 import { isOwnDrill, OWN_MODULE } from './owndrills.js';
 
 export { boardCss, installCss } from './css.js';
-export { boardTexture } from './texture.js';
 export * as logic from './logic.js';
 export * as drills from './drills.js';
 export { playLine, legalMoves, chessCoachTools, describeMotifExample, motifShowPlan } from './lesson.js';

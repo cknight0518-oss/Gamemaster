@@ -78,7 +78,7 @@ export function createApp({ root, store, hooks = {} }) {
   app.ctx = (mode, onStatus) => {
     const p = app.prefs();
     return {
-      theme: app.theme(), fastMode: !!p.fastMode, calm: !!p.calm, subtleTexture: !!p.subtleTexture, pieceSet: p.pieceSet || 'staunty',
+      theme: app.theme(), fastMode: !!p.fastMode, calm: !!p.calm, pieceSet: p.pieceSet || 'staunty',
       feedbackInRenderer: mode === 'lesson',
       sound: k => play(k), vibrate: ms => vibrate(ms), mode, onStatus: onStatus || (() => {}),
     };

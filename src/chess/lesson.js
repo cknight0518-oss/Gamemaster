@@ -33,7 +33,7 @@ export function renderLesson(game, card, container, ctx = {}) {
     // uci examples come from Lichess puzzles: the first move is the opponent's, so the board faces the other side
     const turn = turnOfFen(ex.fen);
     const orientation = colorWord(ex.notation === 'san' ? turn : opposite(turn));
-    board = new GmBoard(deps, root, { fen: ex.fen, orientation, theme: ctx.theme, subtle: ctx.subtleTexture, calm: ctx.calm, interactive: false });
+    board = new GmBoard(deps, root, { fen: ex.fen, orientation, theme: ctx.theme, calm: ctx.calm, interactive: false });
     let k = 0;
     // the caption explains the solution, so it stays hidden until the last move is shown
     const caption = ex.caption ? h('div', { class: 'gm-caption', text: ex.caption }) : null;
@@ -109,7 +109,7 @@ export function renderMini(game, drill, container, ctx = {}) {
   if (!deps) throw new Error('chess: init(deps) has not been called');
   const v = miniView(deps.Chess, drill);
   const board = new GmBoard(deps, container, {
-    fen: v.fen, orientation: v.orientation, theme: ctx.theme, subtle: ctx.subtleTexture, calm: ctx.calm,
+    fen: v.fen, orientation: v.orientation, theme: ctx.theme, calm: ctx.calm,
     mini: true, interactive: false, coordinates: false, animationMs: 0,
   });
   if (v.last) board.showLast(v.last[0], v.last[1]);
@@ -175,7 +175,7 @@ export function renderMotifExample(game, ex, container, ctx = {}) {
   const solverCode = info.solver === 'white' ? 'w' : 'b';
   const plan = motifShowPlan(ex, info.items);
   const board = new GmBoard(deps, root, {
-    fen: info.startFen, orientation: info.solver, theme: ctx.theme, subtle: ctx.subtleTexture, calm: ctx.calm,
+    fen: info.startFen, orientation: info.solver, theme: ctx.theme, calm: ctx.calm,
     interactive: true, animationMs: ctx.fastMode ? 140 : 260,
   });
   board.showLast(info.setupMove[0], info.setupMove[1]);

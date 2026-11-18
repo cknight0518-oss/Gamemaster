@@ -1,12 +1,11 @@
 // GmBoard: a thin wrapper around cm-chessboard 8.15.7 that gives the drills what they need:
-//  - wood texture background, transparent squares, touch-action:none (no page scroll/zoom while touching the board)
+//  - flat park squares in a floating frame, touch-action:none (no page scroll/zoom while touching the board)
 //  - tap-to-move (default) and drag, legal-move dots, promotion dialog
 //  - illegal drops / off-board drops / drops on the start square just snap back and are never reported as answers
 //  - flash / last-move / hint / "answer" markers that clean up after themselves
 // The libraries come in through `deps` (loaded by dynamic import in the UI layer); nothing here imports a CDN.
 
 import { installCss } from './css.js';
-import { boardTexture } from './texture.js';
 import { MARKERS_SVG } from './markers-sprite.js';
 import { h, Timers, prefersReducedMotion } from './dom.js';
 
@@ -37,7 +36,7 @@ export class GmBoard {
   /**
    * @param deps  {Chessboard, COLOR, INPUT_EVENT_TYPE, Markers, MARKER_TYPE, PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE, spriteHost}
    * @param host  element to put the board in
-   * @param opts  {fen, orientation:'white'|'black', theme, subtle, calm, mini, interactive, animationMs, coordinates}
+   * @param opts  {fen, orientation:'white'|'black', theme, calm, mini, interactive, animationMs, coordinates}
    */
   constructor(deps, host, opts = {}) {
     this.deps = deps;
@@ -45,7 +44,6 @@ export class GmBoard {
     this.dead = false;
     this.timers = new Timers();
     this.theme = opts.theme === 'dark' ? 'dark' : 'light';
-    this.subtle = !!opts.subtle;
     this.accepting = false;
     this.promoOpen = false;
     this.inputOn = false;
@@ -62,10 +60,13 @@ export class GmBoard {
       bad: { class: 'gm-m-bad', slice: 'markerSquare' },
       answer: { class: 'gm-m-answer', slice: 'markerSquare' },
       hint: { class: 'gm-m-hint', slice: 'markerCircle' },
+      miss: { class: 'gm-m-miss', slice: 'markerSquare' },
+      book: { class: 'gm-m-book', slice: 'markerInset' },
+      bookRing: { class: 'gm-m-book-ring', slice: 'markerInsetRing' },
     };
 
     this.el = h('div', { class: 'gm-board' });
-    this.wrap = h('div', { class: 'gm-board-wrap' + (opts.mini ? ' gm-mini' : '') + (opts.calm ? ' gm-calm' : '') }, this.el);
+    this.wrap = h('div', { class: 'gm-board-wrap' + (opts.mini ? ' gm-mini' : ' lift') + (opts.calm ? ' gm-calm' : '') }, this.el);
     host.appendChild(this.wrap);
 
     const extensions = [{ class: Markers, props: { autoMarkers: opts.interactive ? MARKER_TYPE.frame : null } }];
@@ -91,17 +92,14 @@ export class GmBoard {
   _skin() {
     const svg = this.board.view && this.board.view.svg;
     if (!svg) return;
-    svg.style.backgroundImage = 'url("' + boardTexture(this.theme, this.subtle) + '")';
-    svg.style.backgroundSize = '100% 100%';
     svg.style.touchAction = 'none';
     this.el.style.touchAction = 'none';
     this.wrap.style.touchAction = 'none';
   }
 
-  setTheme(theme, subtle) {
+  setTheme(theme) {
     if (this.dead) return;
     this.theme = theme === 'dark' ? 'dark' : 'light';
-    if (subtle != null) this.subtle = !!subtle;
     installCss(this.theme);
     this._skin();
   }
@@ -140,6 +138,9 @@ export class GmBoard {
   clearMarks(kind) { this._remove(kind); }
   showHint(square) { this.clearHint(); this._add('hint', square); }
   clearHint() { this._remove('hint'); }
+  /** After a miss: the played move's squares tinted red, the book move's square outlined in chalk. Stays until cleared. */
+  showMiss(from, to, bookSquare) { this.clearMiss(); this._add('miss', from); this._add('miss', to); this._add('bookRing', bookSquare); this._add('book', bookSquare); }
+  clearMiss() { this._remove('miss'); this._remove('book'); this._remove('bookRing'); }
   clearAllMarks() { if (!this.dead) try { this.board.removeMarkers(); } catch (e) { /* ignore */ } }
 
   // ---- move input ----

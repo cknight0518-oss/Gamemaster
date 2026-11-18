@@ -1156,6 +1156,7 @@ def run_park(browser, vp, scheme):
     want = ('rgb(34, 45, 42)', 'rgb(236, 239, 234)') if dark else ('rgb(251, 250, 247)', 'rgb(28, 31, 30)')
     check(P + 'card surface and text colours', (cbg, cfg) == want, f'{cbg} / {cfg}')
     check(P + 'settings: no sideways scroll', no_sideways(page))
+    check(P + 'Settings has no Subtle texture row', page.locator('.setrow', has_text='Subtle texture').count() == 0)
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
 

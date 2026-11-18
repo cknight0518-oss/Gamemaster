@@ -56,7 +56,7 @@ class Run {
 
   makeBoard(opts) {
     this.board = new GmBoard(this.deps, this.root, {
-      theme: this.ctx.theme, subtle: this.ctx.subtleTexture, calm: this.ctx.calm,
+      theme: this.ctx.theme, calm: this.ctx.calm,
       animationMs: this.fast ? 140 : 260, ...opts,
     });
     this.statusEl = h('div', { class: 'gm-statusline', 'aria-live': 'polite' });
@@ -216,8 +216,9 @@ class PuzzleRun extends Run {
       }
       return;
     }
-    // wrong move
+    // wrong move: the played squares stay tinted red, the book move's square outlined in chalk
     b.flash([mv.from, mv.to], 'bad');
+    if (r.expected) b.showMiss(mv.from, mv.to, String(r.expected).slice(2, 4));
     this.vibrate(60);
     const line = this.solutionText();
     this.finish(false, this.machine.detail(), {

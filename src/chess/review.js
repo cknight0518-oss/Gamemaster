@@ -15,11 +15,11 @@ import { analyseForDrill, buildOwnDrill, suggestTheme, THEMES, THEME_LABELS, LIM
 const LABEL_TEXT = { inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder' };
 
 const REVIEW_CSS = `
-.gm-ana{margin:14px 0;padding:12px 14px;border:1.5px solid var(--line,#ccc);border-radius:14px;background:var(--surface,#fff)}
-.gm-ana h4{margin:0 0 6px;font:400 17px/1.2 "DM Serif Display",Georgia,serif}
+.gm-ana{margin:14px 0;padding:14px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
+.gm-ana h4{margin:0 0 6px;font:800 17px/1.2 var(--display,sans-serif);font-stretch:112%}
 .gm-ana p{margin:4px 0;font-size:14px;line-height:1.5}
-.gm-ana .gm-bar{height:10px;border-radius:6px;background:var(--track,#e4dccb);overflow:hidden;margin:8px 0}
-.gm-ana .gm-bar>i{display:block;height:100%;width:0;background:var(--accent,#2f5d46);transition:width .2s}
+.gm-ana .gm-bar{height:10px;border-radius:6px;background:var(--trackCard,#e2dfd7);overflow:hidden;margin:8px 0}
+.gm-ana .gm-bar>i{display:block;height:100%;width:0;background:var(--green,#1f6b3b);transition:width .2s}
 .gm-ana table{border-collapse:collapse;font-size:14px;margin:6px 0}
 .gm-ana th,.gm-ana td{padding:3px 12px 3px 0;text-align:left;font-weight:400}
 .gm-ana th{font-weight:600}
@@ -29,13 +29,13 @@ const REVIEW_CSS = `
 .gm-mv.f-inaccuracy:not(.cur){color:#8a6d00}
 .gm-mv.f-mistake:not(.cur){color:#a85a10}
 .gm-mv.f-blunder:not(.cur){color:var(--bad,#9b3b2e)}
-.gm-verdict{margin:10px 0;padding:10px 12px;border-left:4px solid var(--line,#ccc);background:var(--surface,#fff);border-radius:0 10px 10px 0;font-size:14px;line-height:1.5}
+.gm-verdict{margin:10px 0;padding:10px 14px;border-left:4px solid var(--line,#ccc);background:var(--surface,#fff);border-radius:0 14px 14px 0;box-shadow:var(--shadow-soft,none);font-size:14px;line-height:1.5}
 .gm-verdict.f-inaccuracy{border-left-color:#c9a227}.gm-verdict.f-mistake{border-left-color:#d9822b}.gm-verdict.f-blunder{border-left-color:var(--bad,#9b3b2e)}
 .gm-verdict .gm-vh{font-weight:700}
 .gm-verdict .gm-pv{font-variant-numeric:tabular-nums;margin:4px 0}
-.gm-credit{margin:14px 2px 0;font-size:12px;color:var(--muted,#56625b)}
-.gm-drillbox{margin:10px 0;padding:10px 12px;border:1.5px dashed var(--line,#ccc);border-radius:12px;font-size:14px;line-height:1.5}
-.gm-drillbox h4{margin:0 0 4px;font:400 16px/1.2 "DM Serif Display",Georgia,serif}
+.gm-credit{margin:14px 2px 0;font-size:12px;color:var(--muted,#4e5552)}
+.gm-drillbox{margin:12px 0;padding:14px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none);font-size:14px;line-height:1.5}
+.gm-drillbox h4{margin:0 0 4px;font:800 17px/1.2 var(--display,sans-serif);font-stretch:112%}
 .gm-drillbox p{margin:4px 0}
 .gm-drillbox label{display:block;margin:8px 0 2px;font-weight:600}
 .gm-drillbox select,.gm-drillbox input{width:100%;max-width:420px;box-sizing:border-box}
@@ -167,7 +167,7 @@ export function reviewTool(game) {
         gameArea.appendChild(h('h3', { class: 'gm-game-head', text: players + (parsed.result && parsed.result !== '*' ? '  ·  ' + parsed.result : '') }));
         if (metaBits.length) gameArea.appendChild(h('div', { class: 'gm-game-meta', text: metaBits.join('  ·  ') }));
 
-        board = new GmBoard(deps, gameArea, { fen: parsed.startFen, orientation: 'white', theme: ctx.theme, subtle: ctx.subtleTexture, calm: ctx.calm, interactive: false });
+        board = new GmBoard(deps, gameArea, { fen: parsed.startFen, orientation: 'white', theme: ctx.theme, calm: ctx.calm, interactive: false });
 
         stepEl = h('span', { class: 'gm-step', 'aria-live': 'polite' });
         const mk = (key, label, aria, fn, cls) => (navBtns[key] = h('button', { type: 'button', class: 'gm-btn' + (cls ? ' ' + cls : ''), 'aria-label': aria, text: label, onclick: fn }));
