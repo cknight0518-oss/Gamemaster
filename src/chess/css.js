@@ -83,6 +83,10 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-opt.good{background:${t.good};border-color:${t.good};color:${t.goodInk}}
 .gm-opt.bad{background:${t.badLine};border-color:${t.bad};color:${t.bad}}
 .gm-opt.dim{opacity:.55}
+.gm-opt.filed{border-style:dashed;border-color:${t.accent}}
+.gm-opt.sel.filed{border-style:solid}
+.gm-opt-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid ${t.accent};font-size:11px;font-weight:600;letter-spacing:.02em;color:${t.accentInk};vertical-align:1px}
+.gm-ask-note{font-weight:500;font-size:13px;color:${t.muted}}
 .gm-opt .gm-key{display:inline-block;min-width:1.4em;margin-right:6px;opacity:.6;font-weight:700}
 .gm-explain{margin-top:14px;padding:14px 16px;border-radius:16px;background:${t.surface};border:1.5px solid ${t.line}}
 .gm-explain.good{border-color:${t.goodLine}}

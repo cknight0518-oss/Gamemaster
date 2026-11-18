@@ -281,11 +281,15 @@ export function gradeRepertoireLine(Chess, payload, userUcis) {
 
 // ---------- recognition and intent grading ----------
 
+// Only the family answer is graded. Player types are teaching conventions (SPEC "Opening intent
+// module"): the first moves suggest a type, they do not prove one. The type pick is reported
+// (typePicked, typeMatches) so the feedback can discuss it, but it never affects `correct`.
 export function gradeRecognition(payload, familyIdx, typeIdx) {
   const familyOk = payload.familyChoices[familyIdx] === payload.family;
-  const typeOk = payload.typeChoices[typeIdx] === payload.playerType;
+  const typePicked = typeIdx == null ? null : (payload.typeChoices[typeIdx] ?? null);
+  const typeMatches = typePicked === payload.playerType;
   return {
-    correct: familyOk && typeOk, familyOk, typeOk,
+    correct: familyOk, familyOk, typePicked, typeMatches,
     detail: { movesPlayed: [], failedAt: null, choice: [familyIdx, typeIdx] },
   };
 }

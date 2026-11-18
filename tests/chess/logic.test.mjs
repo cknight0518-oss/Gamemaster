@@ -316,16 +316,29 @@ test('pgnToSan and slug', () => {
   assert.equal(slug('Réti Opening'), 'reti-opening');
 });
 
-test('recognition grading: correct iff both answers are right', () => {
+test('recognition grading: only the family is graded; the type pick is reported, not graded', () => {
   const p = byType('openingRecognition')[0].payload;
   const fi = p.familyChoices.indexOf(p.family), ti = p.typeChoices.indexOf(p.playerType);
   const wf = (fi + 1) % 4, wt = (ti + 1) % 5;
+  const row = g => [g.correct, g.familyOk, g.typePicked, g.typeMatches];
   let g = gradeRecognition(p, fi, ti);
-  assert.deepEqual([g.correct, g.familyOk, g.typeOk], [true, true, true]);
+  assert.deepEqual(row(g), [true, true, p.playerType, true]);
   assert.deepEqual(g.detail, { movesPlayed: [], failedAt: null, choice: [fi, ti] });
-  g = gradeRecognition(p, wf, ti); assert.deepEqual([g.correct, g.familyOk, g.typeOk], [false, false, true]);
-  g = gradeRecognition(p, fi, wt); assert.deepEqual([g.correct, g.familyOk, g.typeOk], [false, true, false]);
-  g = gradeRecognition(p, wf, wt); assert.deepEqual([g.correct, g.familyOk, g.typeOk], [false, false, false]);
+  // right family, different type: still correct, and the pick is reported
+  g = gradeRecognition(p, fi, wt);
+  assert.deepEqual(row(g), [true, true, p.typeChoices[wt], false]);
+  assert.deepEqual(g.detail.choice, [fi, wt]);
+  // wrong family: incorrect whatever the type
+  g = gradeRecognition(p, wf, ti); assert.deepEqual(row(g), [false, false, p.playerType, true]);
+  g = gradeRecognition(p, wf, wt); assert.deepEqual(row(g), [false, false, p.typeChoices[wt], false]);
+  // every type pick gives the same verdict for every recognition drill
+  for (const d of byType('openingRecognition')) {
+    const q = d.payload, f = q.familyChoices.indexOf(q.family);
+    for (let t = 0; t < q.typeChoices.length; t++) {
+      assert.equal(gradeRecognition(q, f, t).correct, true, d.id + ' type ' + t);
+      assert.equal(gradeRecognition(q, (f + 1) % q.familyChoices.length, t).correct, false, d.id + ' type ' + t);
+    }
+  }
 });
 
 test('every intent question converts to a drill with a legal position; grading by answer index', () => {
