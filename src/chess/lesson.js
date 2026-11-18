@@ -35,6 +35,8 @@ export function renderLesson(game, card, container, ctx = {}) {
     const orientation = colorWord(ex.notation === 'san' ? turn : opposite(turn));
     board = new GmBoard(deps, root, { fen: ex.fen, orientation, theme: ctx.theme, subtle: ctx.subtleTexture, calm: ctx.calm, interactive: false });
     let k = 0;
+    // the caption explains the solution, so it stays hidden until the last move is shown
+    const caption = ex.caption ? h('div', { class: 'gm-caption', text: ex.caption }) : null;
     const stepLabel = h('span', { class: 'gm-step' });
     const back = h('button', { type: 'button', class: 'gm-btn', 'aria-label': 'Previous move', text: '◀ Back' });
     const next = h('button', { type: 'button', class: 'gm-btn primary', 'aria-label': 'Next move', text: 'Next ▶' });
@@ -45,13 +47,14 @@ export function renderLesson(game, card, container, ctx = {}) {
       if (k === 0) board.clearLast(); else board.showLast(items[k - 1].from, items[k - 1].to);
       if (sound && k > 0) snd(items[k - 1].captured ? 'capture' : 'move');
       back.disabled = k === 0; reset.disabled = k === 0; next.disabled = k === items.length;
+      if (caption) caption.hidden = items.length > 0 && k !== items.length;
       stepLabel.textContent = items.length ? (k === 0 ? 'Start position' : 'Move ' + k + ' of ' + items.length + ': ' + items[k - 1].san) : '';
     };
     back.addEventListener('click', () => go(k - 1, true, true));
     next.addEventListener('click', () => go(k + 1, true, true));
     reset.addEventListener('click', () => go(0, true));
     if (items.length) root.appendChild(h('div', { class: 'gm-ctrls' }, back, next, reset, stepLabel));
-    if (ex.caption) root.appendChild(h('div', { class: 'gm-caption', text: ex.caption }));
+    if (caption) root.appendChild(caption);
     go(0, false);
   }
 

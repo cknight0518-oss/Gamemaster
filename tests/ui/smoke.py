@@ -414,6 +414,28 @@ def click_next_fast(page):
     if page.locator('.summary').count(): return False
     page.locator('.sess-actions .btn.primary').click(); return True
 
+def run_lesson_caption(browser, vp):
+    # The worked example's caption explains the answer: hidden until the last move, shown once.
+    P = f'{vp}: lesson caption: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate("window.__gm.app.go('lesson', {moduleId: 'm1'})"); page.wait_for_selector('.lessonboard .gm-ctrls')
+    text = page.evaluate("window.__gm.core.getGame('chess').modules.find(m=>m.id==='m1').lessonCard.example.caption")
+    # number of visible elements on the lesson screen whose text is exactly the caption
+    visible = lambda: page.evaluate(
+        "(t)=>[...document.querySelectorAll('.lesson *')].filter(e=>e.childElementCount===0&&e.textContent===t&&e.offsetParent!==null).length", text)
+    check(P + 'hidden at the start position', visible() == 0, visible())
+    nxt = page.get_by_role('button', name='Next move')
+    steps, early = 0, []
+    while not nxt.is_disabled() and steps < 30:
+        if steps and visible(): early.append(steps)
+        nxt.click(); steps += 1; page.wait_for_timeout(50)
+    check(P + 'hidden before the last move', not early, f'visible at steps {early}')
+    check(P + 'shown exactly once at the last move', visible() == 1, f'{visible()} after {steps} steps')
+    page.get_by_role('button', name='Back to the start').click(); page.wait_for_timeout(50)
+    check(P + 'hidden again after going back to the start', visible() == 0, visible())
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def run_fixes(browser, vp):
     P = f'{vp}: '
     # 6 + 8: fixed-length learning has no checkpoint after item 20; "Another round" keeps the module
@@ -958,7 +980,7 @@ def main():
                     check(f'{vp}: {fn.__name__} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'extra'):
             jobs = [(run_learning, ('phone', 'dark')), (run_learning, ('desktop', 'light')), (run_rush_end, ('phone', 'misses')), (run_rush_end, ('desktop', 'misses')),
-                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
+                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_lesson_caption, ('phone',)), (run_lesson_caption, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
             for fn, args in jobs:
                 try: fn(browser, *args)
                 except Exception as e:

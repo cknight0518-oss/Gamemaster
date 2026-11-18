@@ -24,7 +24,9 @@ export function lessonScreen(app, params, host) {
       if (!app.needsLibs(game) || app.libs.status === 'ok') {
         try { handle = game.renderLesson(card, bh, { ...app.ctx('lesson'), noBody: true }); } catch (e) { bh.append(h('p', { class: 'muted' }, 'The example board could not be drawn.')); }
       } else body.append(app.libError());
-      if (card.example.caption) body.append(h('p', { class: 'muted', style: { fontSize: '14px' } }, card.example.caption));
+      // a drawn example board carries the caption itself (shown once its last move is reached);
+      // add it here only when the board could not include it
+      if (card.example.caption && !bh.querySelector('.gm-caption')) body.append(h('p', { class: 'muted', style: { fontSize: '14px' } }, card.example.caption));
       var cleanup = () => { try { handle && handle.destroy && handle.destroy(); } catch (e) { /* */ } };
     }
   }
