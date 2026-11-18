@@ -1,6 +1,7 @@
 // Record shape, defaults and migrate(). Schema 1 is described in BRIEF.md ("Logical record").
 import { SCHED } from './constants.js';
 import { clone, hash32, stableStringify } from './util.js';
+import { normUserDrills } from './userdrills.js';
 
 export const SCHEMA = 1;
 export const DEFAULT_PROFILE = 'Chris';
@@ -21,6 +22,7 @@ export const defaultPlacement = () => ({ done: false, estimate: null, at: 0, upd
 export const defaultGameState = () => ({
   attempts: [], items: {}, modules: {}, settings: defaultSettings(),
   bests: {}, bestsAt: {}, bestsImp: {}, rush: { high: 0, at: 0 }, placement: defaultPlacement(), activeSession: null, activePlacement: null,
+  userDrills: {}, // optional (added after schema 1 shipped; absent in older saves): see userdrills.js
 });
 
 export const defaultProfile = () => ({ prefs: defaultPrefs(), sessions: [], games: {}, resetAt: 0 });
@@ -119,6 +121,7 @@ function normGame(g) {
   // activeSession: null (never set), a live session object, or a tombstone {cleared:true, updatedAt}
   if (isObj(g.activeSession)) out.activeSession = { ...g.activeSession, updatedAt: num(g.activeSession.updatedAt) };
   if (isObj(g.activePlacement)) out.activePlacement = { ...g.activePlacement, updatedAt: num(g.activePlacement.updatedAt) };
+  out.userDrills = normUserDrills(g.userDrills);
   return out;
 }
 

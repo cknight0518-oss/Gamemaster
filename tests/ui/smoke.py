@@ -499,6 +499,60 @@ def run_fixes(browser, vp):
     if vp == 'phone': check(P + 'session page does not scroll at rest', sc['sh'] <= sc['ih'] + 1, str(sc))
     ctx.close()
 
+# A fake renderer that waits: window.__answer(ok) gives the result, so the screen can be read before the attempt.
+HOLD = """()=>{const g=window.__gm.core.getGame('chess'); if(!g.__orig) g.__orig=g.render;
+ g.render=(drill,container,onResult,ctx)=>{ctx.onStatus&&ctx.onStatus('White to move'); const b=document.createElement('div'); b.textContent='fake board'; b.style.height='160px'; container.appendChild(b);
+  window.__answer=ok=>onResult({correct:ok,timeMs:1500,detail:{feedback:{title:ok?'Correct':'Not quite',body:['Scripted.']}}}); return {destroy(){}};};}"""
+
+def run_theme_hidden(browser, vp):
+    # The drill screen must not name the puzzle's theme before the attempt (a fork is half the solution);
+    # it names it once the result is in. Pattern practice was started for that theme, so it keeps it.
+    P = f'{vp}: theme hidden: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    page.evaluate(HOLD)
+    read = r"""()=>{const a=window.__gm.app,d=a.session.current(),g=a.game(),m=g.modules.find(x=>x.id===d.moduleId);
+      const ps=String(m.lessonCard.body).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+      const w=document.querySelector('.why p');
+      return {crumb:document.querySelector('.crumb').textContent,tag:d.tags[0],why:w?w.textContent:'',p0:ps[0],status:document.querySelector('.sess-title').textContent}}"""
+    for mod, word in (('m1', 'Tactics'), ('m2', 'Checkmate')):
+        page.evaluate(f"window.__gm.app.go('session',{{kind:'quick',moduleId:'{mod}',length:3}})"); page.wait_for_selector('.sess .crumb')
+        before = page.evaluate(read)
+        check(P + f'{word} module session: crumb shows only the module before the attempt', before['crumb'] == word, str(before)[:200])
+        check(P + f'{word}: why box shows the lesson opening, not the pattern paragraph, before the attempt', before['why'] == before['p0'], before['why'][:80])
+        check(P + f'{word}: title line does not name the theme', 'back-rank' not in before['status'].lower() and 'smothered' not in before['status'].lower() and 'fork' not in before['status'].lower(), before['status'])
+        page.evaluate("window.__answer(false)"); page.wait_for_selector('.feedback:not([hidden])')
+        after = page.evaluate(read)
+        check(P + f'{word}: crumb reveals the theme once the result is in', after['crumb'].startswith(word + ' · ') and len(after['crumb']) > len(word) + 3, str(after)[:200])
+        page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(150)
+        nxt = page.evaluate(read)
+        check(P + f'{word}: the next item hides its theme again', nxt['crumb'] == word, nxt['crumb'])
+        page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # pattern practice: the user chose the theme, so it stays in the crumb
+    page.evaluate("window.__gm.app.startQuick('m1',{tag:'fork',length:3})"); page.wait_for_selector('.sess .crumb')
+    c = page.locator('.crumb').inner_text()
+    check(P + 'pattern practice keeps the theme in the crumb before the attempt', c == 'Tactics · Fork', c)
+    page.evaluate("window.__answer(true)"); page.wait_for_selector('.feedback:not([hidden])')
+    c = page.locator('.crumb').inner_text()
+    check(P + 'pattern practice crumb unchanged after the result', c == 'Tactics · Fork', c)
+    page.evaluate("window.__gm.app.session=null; window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    # rush: just 'Rush', before and after
+    page.get_by_role('button', name='Rush').first.click(); page.wait_for_selector('.clock')
+    c1 = page.locator('.crumb').inner_text()
+    page.evaluate("window.__answer(true)"); page.wait_for_timeout(100)
+    c2 = page.locator('.crumb').inner_text()
+    check(P + 'rush crumb is just Rush', c1 == 'Rush' and c2 == 'Rush', f'{c1} / {c2}')
+    page.evaluate(RESTORE)
+    # the real puzzle renderer's instruction states the goal, not the pattern
+    prompts = page.evaluate("""()=>{const a=window.__gm.app,g=a.game(),out={};
+      for(const t of ['backRankMate','smotheredMate','fork']){const d=g.drills.find(x=>x.tags.includes(t)&&(x.type==='tactic'||x.type==='mate')&&!x.tags.some(y=>/^mateIn/.test(y)));
+        if(!d) continue; const box=document.createElement('div'); document.body.appendChild(box); let got=[];
+        const hd=g.render(d,box,()=>{},Object.assign(a.ctx('session'),{onStatus:(s,p)=>{got.push(p||'')}}));
+        out[t]=got.join(' | '); hd&&hd.destroy&&hd.destroy(); box.remove();}
+      return out}""")
+    check(P + 'puzzle instructions do not name the pattern', prompts and all(v and 'back-rank' not in v.lower() and 'smothered' not in v.lower() and 'fork' not in v.lower() for v in prompts.values()), str(prompts))
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def run_train_refresh(browser, vp):
     # The app redraws live screens on sync-status, theme and layout changes (app.refresh).
     # Choices made on the Train screen must survive that redraw.
@@ -716,6 +770,8 @@ def run_c_features(browser, vp):
     page.wait_for_selector('.card.warm')
     card = page.locator('.card.warm'); ct = card.inner_text()
     check(P + 'with due reviews the card says Due for review and counts items', 'due for review' in ct.lower() and '5 of your 7 due reviews' in ct and '5 items' in ct, ct.replace('\n', ' | '))
+    t = card.locator('.t').inner_text()
+    check(P + 'Due for review card names the module, not the first item theme', t == 'Tactics', t)
     lede = page.locator('.home .lede').inner_text()
     check(P + 'due count on the home line', lede.startswith('7 reviews due today'), lede)
     prev = card.get_attribute('data-drill')
@@ -967,6 +1023,111 @@ def run_review_engine(browser, vp):
     check(P + 'engine-unavailable: no unexpected console errors', not real_errors, '; '.join(real_errors[:3]))
     ctx.close()
 
+def own_record(page):
+    return page.evaluate("""()=>{const gs=window.__gm.store.gameState('chess');const ud=gs.userDrills||{};
+      return Object.values(ud).map(d=>d.deleted?{deleted:true}:{id:d.id,accepted:d.payload.accepted,played:d.payload.played,fen:d.payload.fen,theme:d.payload.theme,note:d.payload.note,tags:d.tags,seen:(gs.items[d.id]||{}).seen});}""")
+
+def play_own(page, mobile, uci):
+    page.wait_for_selector('.sess .cm-chessboard, .sess svg', timeout=8000)
+    page.wait_for_timeout(500)
+    tap(page, mobile, uci[:2]); page.wait_for_timeout(150); tap(page, mobile, uci[2:4])
+
+def run_own_drills(browser, vp):
+    # Review a game > Make this a drill > "From your games": create, refuse a useless one, list, play right and wrong, delete.
+    mobile = vp == 'phone'
+    P = f'{vp}: own drills: '
+    errors = []
+    ctx = new_ctx(browser, vp)
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_BLUNDER_PGN)
+    check(P + 'Make this a drill button shown, disabled at the start position', page.locator('#gm-drill-make').count() == 1 and page.locator('#gm-drill-make').is_disabled())
+    # mark 3...Nf6?? with a note, then make a drill from the mark
+    page.locator('.gm-mv[data-ply="6"]').click()
+    page.fill('input[aria-label="Note for this move"]', 'missed the threat on f7')
+    page.get_by_role('button', name='Mark this move').click()
+    page.get_by_role('button', name='Make a drill from Nf6').click()
+    page.wait_for_selector('#gm-drill-save', timeout=40000)
+    box = page.locator('.gm-drillbox').inner_text()
+    check(P + 'engine finds the best moves for the position before the move', 'Engine’s best:' in box and 'Black to move' in box and 'Engine line:' in box, box.replace('\n', ' | ')[:300])
+    check(P + 'the mark\'s note is carried over', page.input_value('#gm-drill-note') == 'missed the threat on f7')
+    page.select_option('#gm-drill-theme', 'backRankMate')
+    page.click('#gm-drill-save')
+    page.wait_for_selector('.gm-drillbox:has-text("Drill saved")', timeout=5000)
+    recs = own_record(page)
+    r = recs[0] if recs else {}
+    check(P + 'drill stored with accepted moves, the game move, theme, note and a schedule',
+          len(recs) == 1 and r.get('played') == 'g8f6' and ' b ' in r.get('fen', '') and len(r.get('accepted') or []) >= 1 and 'g8f6' not in r['accepted']
+          and r.get('theme') == 'backRankMate' and r.get('tags') == ['backRankMate', 'ownGame'] and r.get('note') == 'missed the threat on f7' and r.get('seen') == 1, str(r)[:300])
+    page.click('#gm-drill-make')
+    page.wait_for_selector('.gm-drillbox:has-text("Already a drill")', timeout=5000)
+    check(P + 'the same move cannot be saved twice', True)
+    # 4.Qxf7# was the engine's top choice: no useless drill
+    page.locator('.gm-mv[data-ply="7"]').click()
+    check(P + 'moving to another move closes the drill panel', page.locator('.gm-drillbox').is_hidden())
+    page.click('#gm-drill-make')
+    page.wait_for_selector('.gm-drillbox:has-text("No drill made")', timeout=40000)
+    t = page.locator('.gm-drillbox').inner_text()
+    check(P + 'a move that was already best is refused with an explanation', 'nothing to drill' in t and len(own_record(page)) == 1, t.replace('\n', ' | ')[:200])
+
+    # the list
+    page.locator('.gm-mv[data-ply="6"]').click()
+    page.click('#gm-drill-make')
+    page.click('#gm-drill-open')
+    page.wait_for_selector('.owndrills li[data-drill]', timeout=5000)
+    lt = page.locator('.owndrills').inner_text()
+    check(P + 'list shows the drill with game, move and note', page.locator('.owndrills li[data-drill]').count() == 1 and 'Chris vs Opp' in lt and 'Instead of 3... Nf6' in lt and 'missed the threat on f7' in lt and '1 drill' in lt, lt.replace('\n', ' | ')[:300])
+    page.evaluate("window.__gm.app.go('home')")
+    page.wait_for_selector('.mod.own')
+    check(P + 'module map shows "From your games" with its count', 'From your games' in page.locator('.mod.own').inner_text() and '1 drill' in page.locator('.mod.own').inner_text(), page.locator('.mod.own').inner_text())
+    page.locator('.mod.own').click()
+    page.wait_for_selector('.owndrills li[data-drill]')
+
+    # play it correctly (no placement gate: these are the user's own positions)
+    page.get_by_role('button', name='Play this drill').click()
+    page.wait_for_selector('.sess', timeout=8000)
+    d = cur(page)
+    check(P + 'Play starts a one-item session with the drill', d and d['type'] == 'ownGame' and d['total'] == 1, str(d)[:200])
+    page.wait_for_timeout(400)
+    before = (page.locator('.sess-title').inner_text() + ' ' + page.locator('.boardwrap').inner_text()).lower()
+    check(P + 'the drill\'s own text does not name the theme before the attempt', 'back' not in before and 'mate' not in before and 'Find the best move' in page.locator('.sess-title').inner_text(), before.replace('\n', ' | ')[:200])
+    check(P + 'header names the module, not the theme, before the attempt', page.locator('.crumb').inner_text() == 'Your games', page.locator('.crumb').inner_text())
+    acc = r['accepted'][0]
+    play_own(page, mobile, acc)
+    page.wait_for_selector('.feedback.ok:not([hidden])', timeout=6000)
+    check(P + 'header reveals the theme after the attempt', page.locator('.crumb').inner_text() == 'Your games · Back rank mate', page.locator('.crumb').inner_text())
+    ft = page.locator('.feedback').inner_text()
+    check(P + 'correct answer: engine line, game move, note, game info and theme after the attempt',
+          'Engine line:' in ft and 'In the game, Black played 3... Nf6' in ft and 'Your note: missed the threat on f7' in ft and 'Chris vs Opp' in ft and 'Theme: Back-rank mate' in ft, ft.replace('\n', ' | ')[:400])
+    page.locator('.sess-actions .btn.primary').click()
+    page.wait_for_selector('.summary', timeout=8000)
+    gs_item = page.evaluate("(id)=>window.__gm.store.gameState('chess').items[id]", r['id'])
+    check(P + 'scheduled like other items (seen, interval after a correct answer)', gs_item['seen'] == 2 and gs_item['interval'] == 1, str(gs_item))
+
+    # play it again with the game move: wrong, says what was better
+    page.evaluate("window.__gm.app.go('own')")
+    page.wait_for_selector('.owndrills li[data-drill]')
+    page.get_by_role('button', name='Play this drill').click()
+    play_own(page, mobile, 'g8f6')
+    page.wait_for_selector('.feedback.no:not([hidden])', timeout=6000)
+    ft = page.locator('.feedback').inner_text()
+    check(P + 'wrong answer (the game move again) says what was better', 'You played Nf6 in the game too' in ft and 'Better was' in ft, ft.replace('\n', ' | ')[:300])
+    page.locator('.sess-actions .btn.primary').click()   # a miss comes back in the same session, like any item
+    page.wait_for_function("(id)=>{const s=window.__gm.app.session;return !!(s&&s.isRetry&&s.current()&&s.current().id===id)}", arg=r['id'], timeout=8000)
+    check(P + 'the missed drill comes back in the same session', True)
+
+    # delete
+    page.evaluate("window.__gm.app.go('own')")
+    page.wait_for_selector('.owndrills li[data-drill]')
+    page.get_by_role('button', name='Delete this drill').click()
+    page.click('#own-delete-confirm')
+    page.wait_for_selector('.owndrills:has-text("No drills yet")', timeout=5000)
+    recs = own_record(page)
+    check(P + 'delete leaves a tombstone and empties the list', recs == [{'deleted': True}], str(recs))
+    check(P + 'the deleted drill is gone from the game', page.evaluate("(id)=>!window.__gm.app.game().getDrill(id)", r['id']))
+    shot(page, f'own-drills-{vp}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
@@ -980,7 +1141,7 @@ def main():
                     check(f'{vp}: {fn.__name__} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'extra'):
             jobs = [(run_learning, ('phone', 'dark')), (run_learning, ('desktop', 'light')), (run_rush_end, ('phone', 'misses')), (run_rush_end, ('desktop', 'misses')),
-                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_lesson_caption, ('phone',)), (run_lesson_caption, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
+                    (run_rush_end, ('phone', 'clock')), (run_rush_end, ('desktop', 'clock')), (run_open_ended, ('phone',)), (run_open_ended, ('desktop',)), (run_train_refresh, ('phone',)), (run_train_refresh, ('desktop',)), (run_theme_hidden, ('phone',)), (run_theme_hidden, ('desktop',)), (run_lesson_caption, ('phone',)), (run_lesson_caption, ('desktop',)), (run_late_claude, ()), (run_late_claude_8s, ()), (run_fixes, ('phone',)), (run_fixes, ('desktop',)), (run_open_batch, ()), (run_placement_resume, ('phone',)), (run_placement_resume, ('desktop',)), (run_fonts, ())]
             for fn, args in jobs:
                 try: fn(browser, *args)
                 except Exception as e:
@@ -990,6 +1151,11 @@ def main():
                 try: run_review_engine(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_review_engine crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'own_drills'):
+            for vp in ('phone', 'desktop'):
+                try: run_own_drills(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_own_drills crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_c_features'):
             for vp in ('phone', 'desktop'):
                 try: run_c_features(browser, vp)

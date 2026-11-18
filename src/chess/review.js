@@ -10,6 +10,7 @@ import { parsePgn, formatMark, sideName, START_FEN } from './logic.js';
 import { getEngine } from './engine.js';
 import { analyseGame, gameKey, cacheGet, cachePut, formatScore, winPct, pvToSan, MARKS, DEFAULTS } from './analysis.js';
 import { makeCoachTools } from './coachtools.js';
+import { analyseForDrill, buildOwnDrill, suggestTheme, THEMES, THEME_LABELS, LIMITS as OWN_LIMITS } from './owndrills.js';
 
 const LABEL_TEXT = { inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder' };
 
@@ -33,6 +34,11 @@ const REVIEW_CSS = `
 .gm-verdict .gm-vh{font-weight:700}
 .gm-verdict .gm-pv{font-variant-numeric:tabular-nums;margin:4px 0}
 .gm-credit{margin:14px 2px 0;font-size:12px;color:var(--muted,#56625b)}
+.gm-drillbox{margin:10px 0;padding:10px 12px;border:1.5px dashed var(--line,#ccc);border-radius:12px;font-size:14px;line-height:1.5}
+.gm-drillbox h4{margin:0 0 4px;font:400 16px/1.2 "DM Serif Display",Georgia,serif}
+.gm-drillbox p{margin:4px 0}
+.gm-drillbox label{display:block;margin:8px 0 2px;font-weight:600}
+.gm-drillbox select,.gm-drillbox input{width:100%;max-width:420px;box-sizing:border-box}
 `;
 function installReviewCss() {
   if (typeof document === 'undefined' || document.getElementById('gm-review-css')) return;
@@ -87,6 +93,8 @@ export function reviewTool(game) {
       let anaMsg = '';
       let lineIdx = null;      // null = normal game view; 0..n = stepping through the engine's better line for the current ply
       let coachHandle = null;
+      const own = ctx.ownDrills || null; // {max, count(), find(fen, uci), add(drill), open()} from the screen; null: no drill button
+      let drillToken = 0;        // bumps whenever the drill panel is closed or the position changes
 
       const root = h('div', { class: 'gm-chess gm-review' });
       container.appendChild(root);
@@ -123,6 +131,7 @@ export function reviewTool(game) {
 
       function reset() {
         resetAnalysis();
+        closeDrill();
         parsed = null; ply = 0; marks.clear(); flipped = false;
         if (board) { board.destroy(); board = null; }
         clear(gameArea); gameArea.hidden = true;
@@ -136,6 +145,7 @@ export function reviewTool(game) {
         lastPgnText = ta.value;   // kept for this page visit so leaving Review and coming back restores the game
         if (board) { board.destroy(); board = null; }
         resetAnalysis();
+        closeDrill();
         parsed = r; ply = 0; marks.clear(); flipped = false;
         const hit = cacheGet(gameKey(r, { movetime: DEFAULTS.movetime, depth: ctx.engineDepth || DEFAULTS.depth }));
         if (hit) { analysis = hit; anaState = 'done'; }
@@ -144,7 +154,7 @@ export function reviewTool(game) {
       }
 
       // ---- game area ----
-      let anaBox, verdictEl, coachHost, moveListEl, commentEl, stepEl, noteInput, markBtn, unmarkBtn, marksEl, copyBtn, copyStatus, fallbackBox;
+      let anaBox, verdictEl, coachHost, moveListEl, commentEl, stepEl, noteInput, markBtn, unmarkBtn, marksEl, copyBtn, copyStatus, fallbackBox, drillBtn, drillBox;
       const navBtns = {};
 
       function buildGame() {
@@ -192,7 +202,10 @@ export function reviewTool(game) {
         markBtn = h('button', { type: 'button', class: 'gm-btn primary', text: 'Mark this move', onclick: () => saveMark() });
         unmarkBtn = h('button', { type: 'button', class: 'gm-btn', text: 'Remove mark', hidden: true, onclick: () => removeMark(ply) });
         unmarkBtn.hidden = true;
-        gameArea.appendChild(h('div', null, noteInput, h('div', { class: 'gm-ctrls' }, markBtn, unmarkBtn)));
+        drillBtn = own ? h('button', { type: 'button', class: 'gm-btn', id: 'gm-drill-make', text: 'Make this a drill', onclick: () => openDrill() }) : null;
+        drillBox = h('div', { class: 'gm-drillbox', hidden: true, 'aria-live': 'polite' });
+        drillBox.hidden = true;
+        gameArea.appendChild(h('div', null, noteInput, h('div', { class: 'gm-ctrls' }, markBtn, unmarkBtn, drillBtn), drillBox));
 
         marksEl = h('ul', { class: 'gm-marks', 'aria-label': 'Marked moves' });
         copyStatus = h('span', { class: 'gm-step', 'aria-live': 'polite' });
@@ -452,7 +465,9 @@ export function reviewTool(game) {
 
       function goto(n, sound) {
         if (!parsed) return;
-        ply = Math.max(0, Math.min(parsed.moves.length, n));
+        const nextPly = Math.max(0, Math.min(parsed.moves.length, n));
+        if (nextPly !== ply) closeDrill();
+        ply = nextPly;
         lineIdx = null;
         board.clearAllMarks();
         board.setPosition(fenAt(ply), true);
@@ -479,7 +494,78 @@ export function reviewTool(game) {
         syncMarkControls();
       }
 
+      // ---- make a drill from the move at `ply` (the position before it, the mover to play) ----
+      function closeDrill() {
+        drillToken++;
+        if (drillBox) { clear(drillBox); drillBox.hidden = true; }
+      }
+
+      function drillMsg(title, text, cls, extra) {
+        clear(drillBox);
+        drillBox.hidden = false;
+        drillBox.append(h('h4', { text: title }), text ? h('p', { class: cls || '', text }) : '', extra || '');
+      }
+
+      async function openDrill() {
+        if (!own || !parsed || ply === 0) return;
+        closeDrill();
+        const token = drillToken;
+        const m = parsed.moves[ply - 1];
+        const who = m.moveNumber + (m.color === 'w' ? '. ' : '... ') + m.san;
+        const openBtn = () => h('button', { type: 'button', class: 'gm-btn', id: 'gm-drill-open', text: 'Open my drills', onclick: () => own.open() });
+        if (own.find(m.before, m.uci)) { drillMsg('Already a drill', 'You already have a drill for ' + who + '.', 'gm-hint', h('div', { class: 'gm-ctrls' }, openBtn())); return; }
+        if (own.count() >= own.max) { drillMsg('No room for more drills', 'You have ' + own.max + ' drills from your games, the most there is room for. Delete some you know well, then try again.', 'gm-err', h('div', { class: 'gm-ctrls' }, openBtn())); return; }
+        // the engine runs one job at a time, so a whole-game analysis in progress goes first
+        drillMsg('Make a drill from ' + who, anaState === 'running'
+          ? 'Stockfish is still analysing the whole game (progress above). The drill’s analysis starts as soon as that finishes…'
+          : 'Asking Stockfish for the best moves in the position before ' + who + ' (a couple of seconds)…', 'gm-hint');
+        const engine = getEngine();
+        let ok = false;
+        try { ok = await engine.ready(); } catch (e) { ok = false; }
+        if (token !== drillToken || dead) return;
+        if (!ok) { drillMsg('No drill made', 'The engine couldn’t start here, and a drill needs it to know which moves are right. Try again later.', 'gm-err'); return; }
+        let eng;
+        try { eng = await analyseForDrill(engine, deps.Chess, m.before, m.uci, ctx.drillEngine || {}); }
+        catch (e) {
+          if (token !== drillToken || dead) return;
+          drillMsg('No drill made', e && e.cancelled ? 'The engine was interrupted. Try again.' : 'The engine stopped answering. Try again.', 'gm-err');
+          return;
+        }
+        if (token !== drillToken || dead) return;
+        const note = (marks.get(ply) || noteInput.value || '').trim();
+        const base = { fen: m.before, played: m.uci, engine: eng, headers: parsed.headers, move: m };
+        const first = buildOwnDrill(deps.Chess, { ...base, theme: suggestTheme(eng.lines, m.color), note });
+        if (!first.ok) { drillMsg('No drill made', first.message, first.reason === 'best' ? 'gm-hint' : 'gm-err'); return; }
+        const sel = h('select', { id: 'gm-drill-theme' }, THEMES.map(t => h('option', { value: t, text: THEME_LABELS[t] })));
+        sel.value = first.drill.payload.theme;
+        const noteIn = h('input', { type: 'text', id: 'gm-drill-note', maxlength: String(OWN_LIMITS.note), placeholder: 'What did you miss? (optional)' });
+        noteIn.value = first.drill.payload.note;
+        const info = first.info;
+        clear(drillBox);
+        drillBox.hidden = false;
+        drillBox.append(
+          h('h4', { text: 'Make a drill from ' + who }),
+          h('p', { text: 'The drill shows the position before ' + who + ' with ' + sideName(m.color) + ' to move.' }),
+          h('p', { class: 'gm-drill-best' }, h('b', { text: 'Engine’s best: ' + info.bestSan }), info.acceptedSan.length > 1 ? ' · also accepted: ' + info.acceptedSan.slice(1).join(', ') : ''),
+          info.lineText ? h('p', { class: 'gm-hint', text: 'Engine line: ' + info.lineText }) : '',
+          h('label', { for: 'gm-drill-theme', text: 'Theme (shown only after you answer)' }), sel,
+          h('label', { for: 'gm-drill-note', text: 'Your note' }), noteIn,
+          h('div', { class: 'gm-ctrls' },
+            h('button', { type: 'button', class: 'gm-btn primary', id: 'gm-drill-save', text: 'Save drill', onclick: () => save() }),
+            h('button', { type: 'button', class: 'gm-btn', id: 'gm-drill-cancel', text: 'Cancel', onclick: () => closeDrill() })));
+        function save() {
+          if (token !== drillToken) return;
+          const r = buildOwnDrill(deps.Chess, { ...base, theme: sel.value, note: noteIn.value });
+          const res = r.ok ? own.add(r.drill) : { ok: false, error: r.message };
+          if (!res || !res.ok) { drillMsg('Not saved', (res && res.error) || 'The drill could not be saved.', 'gm-err', h('div', { class: 'gm-ctrls' }, openBtn())); return; }
+          drillToken++;
+          drillMsg('Drill saved', 'The position before ' + who + ' is now a drill in “From your games” (' + own.count() + ' of ' + own.max + '). It comes back in your sessions from tomorrow, or practise it there now.', 'gm-hint', h('div', { class: 'gm-ctrls' }, openBtn()));
+        }
+        try { sel.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      }
+
       function syncMarkControls() {
+        if (drillBtn) drillBtn.disabled = ply === 0;
         const has = marks.has(ply);
         noteInput.value = has ? marks.get(ply) : '';
         markBtn.textContent = has ? 'Save note' : 'Mark this move';
@@ -524,6 +610,7 @@ export function reviewTool(game) {
               h('div', { class: 'gm-mk-move', text: m.moveNumber + (m.color === 'w' ? '. ' : '... ') + m.san + ' (' + sideName(m.color) + ')' }),
               marks.get(p) ? h('div', { text: marks.get(p) }) : null),
             h('button', { type: 'button', class: 'gm-btn', text: 'Go', 'aria-label': 'Go to move ' + m.san, onclick: () => goto(p) }),
+            own ? h('button', { type: 'button', class: 'gm-btn', text: 'Drill', 'aria-label': 'Make a drill from ' + m.san, onclick: () => { goto(p); openDrill(); } }) : '',
             h('button', { type: 'button', class: 'gm-btn', text: 'Remove', 'aria-label': 'Remove mark on ' + m.san, onclick: () => removeMark(p) })));
         }
         copyBtn.disabled = keys.length === 0;

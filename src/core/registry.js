@@ -28,11 +28,14 @@ export function unregisterGame(id) { return games.delete(id); } // internal/test
 export const getGames = () => [...games.values()];
 export const getGame = (id) => games.get(id) || null;
 
-/** Cached lookups for a game: drills by id, drills by module (in drill order), module index by id. */
+/**
+ * Cached lookups for a game: drills by id, drills by module (in drill order), module index by id.
+ * Rebuilt when game.drills changes length or the game bumps game.drillsVersion (user drills added or removed).
+ */
 export function gameIndex(game) {
   let ix = indexes.get(game);
-  if (ix && ix.n === game.drills.length) return ix;
-  ix = { n: game.drills.length, byId: new Map(), byModule: new Map(), moduleIndex: new Map() };
+  if (ix && ix.n === game.drills.length && ix.v === (game.drillsVersion || 0)) return ix;
+  ix = { n: game.drills.length, v: game.drillsVersion || 0, byId: new Map(), byModule: new Map(), moduleIndex: new Map() };
   game.modules.forEach((m, i) => { ix.moduleIndex.set(m.id, i); ix.byModule.set(m.id, []); });
   for (const d of game.drills) {
     ix.byId.set(d.id, d);

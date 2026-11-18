@@ -84,6 +84,7 @@ export function miniView(Chess, drill) {
       return { fen: g.fen(), orientation: colorWord(g.turn()), last: [m.from, m.to] };
     }
     case 'endgame':
+    case 'ownGame':
       return { fen: p.fen, orientation: colorWord(turnOfFen(p.fen)), last: null };
     case 'openingRecognition': {
       const r = playSans(p.moves);

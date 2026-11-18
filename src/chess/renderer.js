@@ -14,16 +14,18 @@ import {
   sanLineToUci, uciLine, formatSanLine, formatSanMoves, sideName, colorWord, turnOfFen, tryMove,
 } from './logic.js';
 import { intentOrientation } from './drills.js';
+import { gradeOwnGame, ownFeedback } from './owndrills.js';
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
+// The instruction states the goal (mate, and in how many moves), never the pattern: naming a back-rank or
+// smothered mate before the attempt gives half the solution away.
 const PUZZLE_PROMPTS = {
   mateIn1: 'Find the checkmate in 1.',
   mateIn2: 'Find the checkmate in 2.',
   mateIn3: 'Find the checkmate in 3.',
-  backRankMate: 'Find the back-rank mate.',
-  smotheredMate: 'Find the smothered mate.',
 };
+const isMateTag = t => t === 'mate' || /Mate$/.test(t);
 
 class Run {
   constructor(game, drill, container, onResult, ctx) {
@@ -154,7 +156,9 @@ class PuzzleRun extends Run {
   }
 
   prompt() {
-    for (const t of this.drill.tags) if (PUZZLE_PROMPTS[t]) return PUZZLE_PROMPTS[t];
+    const tags = this.drill.tags || [];
+    for (const t of tags) if (PUZZLE_PROMPTS[t]) return PUZZLE_PROMPTS[t];
+    if (tags.some(isMateTag)) return 'Find the checkmate.';
     return 'Find the best move.';
   }
 
@@ -288,6 +292,53 @@ class EndgameRun extends Run {
   hint() {
     if (this.done || !this.board.accepting || !this.p.accepted.length) return false;
     const square = this.p.accepted[0].slice(0, 2);
+    this.board.showHint(square);
+    this.hinted = true;
+    return { square };
+  }
+}
+
+// ---------------------------------------------------------------- own games ("From your games")
+
+// One move from a position in the user's own game, graded against the accepted list stored with the drill (see
+// owndrills.js); then the engine's main line plays out. The prompt never names the theme: it is shown afterwards.
+class OwnGameRun extends Run {
+  start() {
+    const p = this.p;
+    this.turn = turnOfFen(p.fen);
+    const board = this.makeBoard({ fen: p.fen, orientation: colorWord(this.turn), interactive: true });
+    const legal = new this.Chess(p.fen).moves({ verbose: true });
+    board.enableInput({ color: this.turn, getMoves: () => legal, onMove: u => this.onUserMove(u) });
+    this.status(sideName(this.turn) + ' to move', 'A position from one of your games. Find the best move.');
+    this.timers.later(() => { this.startClock(); board.setAccepting(true); }, 120);
+  }
+
+  onUserMove(uci) {
+    if (this.done) return;
+    const p = this.p, b = this.board;
+    b.setAccepting(false);
+    b.clearHint();
+    const probe = new this.Chess(p.fen);
+    const mv = tryMove(probe, uci);
+    if (!mv) { b.setPosition(p.fen, true); b.setAccepting(true); return; }
+    const g = gradeOwnGame(this.Chess, p, uci);
+    b.setPosition(probe.fen(), true);
+    this.snd(mv.captured ? 'capture' : 'move');
+    b.flash([mv.from, mv.to], g.correct ? 'good' : 'bad');
+    if (!g.correct) this.vibrate(60);
+    this.finish(g.correct, { movesPlayed: [uci], failedAt: g.correct ? null : 0, choice: null, verdict: g.verdict }, ownFeedback(this.Chess, p, g));
+    if (g.correct && this.fast) return;           // fast mode: no demonstration after a correct answer
+    const line = p.line && p.line.length ? p.line : [p.best || p.accepted[0]];
+    this.timers.later(() => {
+      this.say('Engine line');
+      if (line[0] === uci) this.playDemo(probe.fen(), line.slice(1), { gap: this.fast ? 420 : 800 });
+      else this.playDemo(p.fen, line, { revert: true, gap: this.fast ? 420 : 800 });
+    }, this.fast ? 500 : 1000);
+  }
+
+  hint() {
+    if (this.done || !this.board.accepting) return false;
+    const square = (this.p.best || this.p.accepted[0]).slice(0, 2);
     this.board.showHint(square);
     this.hinted = true;
     return { square };
@@ -465,10 +516,12 @@ class RecognitionRun extends ChoiceRun {
     if (this.fIdx != null || this.done) return;
     this.fIdx = i;
     this.famSet.btns.forEach((b, j) => { b.disabled = true; if (j === i) b.classList.add('sel'); else b.classList.add('dim'); });
-    this.status('What kind of player?', 'Pick the player type this opening points to.');
+    this.status('What kind of player?', 'Your read, not graded. Pick the type you think fits.');
     this.timers.later(() => {
       this.typeSet = this.optionButtons(this.p.typeChoices.map(cap), j => this.onType(j));
-      this.typeBlock = h('div', { style: 'margin-top:14px' }, h('p', { class: 'gm-ask-title', text: 'What kind of player plays this?' }), this.typeSet.wrap);
+      this.typeBlock = h('div', { style: 'margin-top:14px' },
+        h('p', { class: 'gm-ask-title' }, 'What kind of player plays this? ', h('span', { class: 'gm-ask-note', text: '(your read, not graded)' })),
+        this.typeSet.wrap);
       this.askEl.appendChild(this.typeBlock);
       this.activeSet = this.typeSet;
     }, this.fast ? 60 : 220);
@@ -479,22 +532,41 @@ class RecognitionRun extends ChoiceRun {
     const p = this.p;
     const g = gradeRecognition(p, this.fIdx, j);
     this.activeSet = null;
-    const mark = (set, picked, rightIdx) => set.btns.forEach((b, k) => {
+    // Family: graded, so right/wrong colours.
+    const famRight = p.familyChoices.indexOf(p.family);
+    this.famSet.btns.forEach((b, k) => {
       b.disabled = true;
       b.classList.remove('sel', 'dim');
-      if (k === rightIdx) b.classList.add('good');
-      else if (k === picked) b.classList.add('bad');
+      if (k === famRight) b.classList.add('good');
+      else if (k === this.fIdx) b.classList.add('bad');
       else b.classList.add('dim');
     });
-    mark(this.famSet, this.fIdx, p.familyChoices.indexOf(p.family));
-    mark(this.typeSet, j, p.typeChoices.indexOf(p.playerType));
-    if (!g.correct) this.vibrate(60);
-    const title = g.correct ? 'Correct' : g.familyOk ? 'Right family, wrong player type' : g.typeOk ? 'Right player type, wrong family' : 'Not quite';
-    this.finish(g.correct, g.detail, {
-      title,
-      body: [p.name + ' — family: ' + p.family + '; player type: ' + cap(p.playerType) + '.', p.aim],
+    // Player type: not graded. Keep the user's pick neutral ('sel') and tag the table's type.
+    const filed = p.typeChoices.indexOf(p.playerType);
+    this.typeSet.btns.forEach((b, k) => {
+      b.disabled = true;
+      b.classList.remove('sel', 'dim');
+      if (k === j) b.classList.add('sel');
+      if (k === filed) { b.classList.add('filed'); b.appendChild(h('span', { class: 'gm-opt-tag', text: 'table' })); }
+      if (k !== j && k !== filed) b.classList.add('dim');
     });
+    if (!g.correct) this.vibrate(60);
+    this.finish(g.correct, g.detail, recognitionFeedback(p, g));
   }
+}
+
+/** Feedback for a recognition answer: the family is graded; the player type is discussed, never marked wrong. */
+function recognitionFeedback(p, g) {
+  const what = p.name && p.name !== p.family ? 'These moves are the ' + p.name + ', from the ' + p.family + ' family.' : 'These moves are the ' + p.family + '.';
+  const body = [g.familyOk ? what : 'You picked ' + p.familyChoices[g.detail.choice[0]] + '. ' + what];
+  const type = cap(p.playerType);
+  body.push('Player type: the table files this under ' + type + '. ' + (p.aim || ''));
+  if (g.typePicked && !g.typeMatches) {
+    body.push('You said ' + cap(g.typePicked) + ". That's a defensible read: labels like these are conventions, and openings can fit more than one.");
+  } else if (g.typePicked) {
+    body.push('You said ' + type + ' too.');
+  }
+  return { title: g.familyOk ? 'Right family' : 'Wrong family', body, fine: 'Only the family is graded. Player types are a way to think about an opening, not a fixed fact.' };
 }
 
 class IntentRun extends ChoiceRun {
@@ -536,6 +608,7 @@ const RUNS = {
   repertoire: RepertoireRun,
   openingRecognition: RecognitionRun,
   openingIntent: IntentRun,
+  ownGame: OwnGameRun,
 };
 
 /** Draw a drill into `container`. Returns {destroy, hint, flip, skipDemo, answer}. */

@@ -2,13 +2,14 @@
 // Content text is never rewritten: only restructured (pgn -> SAN array, familyChoices built from the table).
 
 export const TYPE_CHOICES = ['gambit', 'system', 'classical', 'hypermodern', 'universal'];
-export const DRILL_TYPES = ['tactic', 'mate', 'endgame', 'openingRecognition', 'openingIntent', 'repertoire'];
+export const DRILL_TYPES = ['tactic', 'mate', 'endgame', 'openingRecognition', 'openingIntent', 'repertoire', 'ownGame'];
 
 export const MODULE_TITLES = {
   m1: 'Tactics fundamentals',
   m2: 'Checkmate patterns',
   m3: 'Endgame essentials',
   m4: 'Openings and repertoire',
+  own: 'From your games',
 };
 
 const listOf = (x, key) => (Array.isArray(x) ? x : (x && x[key]) || []);
@@ -112,7 +113,8 @@ export function recognitionToDrill(row, rows) {
     id,
     moduleId: 'm4',
     type: 'openingRecognition',
-    tags: ['openingRecognition', row.playerType],
+    // no player-type tag: only the family is graded, so tag stats like "Gambit 40%" would measure family recall
+    tags: ['openingRecognition'],
     difficulty: null,
     payload: {
       moves: pgnToSan(row.pgn),
@@ -180,7 +182,7 @@ export function buildDrills(content) {
 
 export function buildModules(content, drills) {
   const cards = listOf(content.lessonCards, 'cards');
-  return [1, 2, 3, 4].map(n => {
+  const mods = [1, 2, 3, 4].map(n => {
     const id = 'm' + n;
     return {
       id,
@@ -190,6 +192,10 @@ export function buildModules(content, drills) {
       drillIds: drills.filter(d => d.moduleId === id).map(d => d.id),
     };
   });
+  // Drills made from the user's own games (src/chess/owndrills.js). Standalone: always open, outside the unlock
+  // chain, never mastered; its drills come from the saved record (game.setUserDrills), not from content.
+  mods.push({ id: 'own', title: MODULE_TITLES.own, short: 'Your games', level: 'adult', lessonCard: null, drillIds: [], standalone: true });
+  return mods;
 }
 
 /** eligible(drill, settings): puzzles only inside the user's rating band; everything else always. */

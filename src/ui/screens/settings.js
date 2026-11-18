@@ -101,7 +101,7 @@ export function settingsScreen(app, params, host) {
       const inp = h('input', { type: 'text', 'aria-label': 'Type the profile name', autocomplete: 'off' });
       const go = h('button', { class: 'btn danger', disabled: true, onClick: async () => { go.disabled = true; try { await store.resetProfile(name); } catch (e) { /* */ } close(); app.applyPrefs(); app.go('home'); app.toast('Profile reset.'); } }, 'Reset profile');
       inp.addEventListener('input', () => { go.disabled = inp.value.trim() !== name; });
-      box.append(h('h2', null, 'Reset this profile?'), h('p', null, `This clears all progress for "${name}", here and in your account. Other profiles are not touched. Type the name to confirm.`), inp, h('div', { class: 'row' }, h('button', { class: 'btn', onClick: close }, 'Cancel'), go));
+      box.append(h('h2', null, 'Reset this profile?'), h('p', null, `This clears all progress for "${name}", here and in your account. Drills you made from your games are kept. Other profiles are not touched. Type the name to confirm.`), inp, h('div', { class: 'row' }, h('button', { class: 'btn', onClick: close }, 'Cancel'), go));
     });
   }
 }

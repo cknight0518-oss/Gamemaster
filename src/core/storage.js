@@ -6,6 +6,7 @@
 //   gm-<pkey>-<game>-core                {schema, modules, settings, bests, rush, placement, activeSession}
 //   gm-<pkey>-<game>-items-<0..3>        {schema, items}      hash(drillId) % 4
 //   gm-<pkey>-<game>-att-<0..7>          {schema, attempts}   hash(attemptId) % 8
+//   gm-<pkey>-<game>-udrills-<0..3>      {schema, userDrills} hash(drillId) % 4   (drills the user made; see userdrills.js)
 //
 // Safety rules implemented here:
 //  * account writes only start after an account read SUCCEEDED this visit (acct.ok); any account
@@ -20,10 +21,11 @@ import {
   isFutureSchema, migrate,
 } from './schema.js';
 import { hash32, stableStringify, withTimeout } from './util.js';
+import { carryUserDrills } from './userdrills.js';
 
 const LS_KEY = 'gamemaster.v1';
 const LS_PENDING = 'gamemaster.v1.pendingReset';
-const ITEM_SHARDS = 4, ATT_SHARDS = 8;
+const ITEM_SHARDS = 4, ATT_SHARDS = 8, UDRILL_SHARDS = 4;
 const PROFILE_DOC_GAME = '_profile';
 const META_ID = 'gm-meta';
 
@@ -45,6 +47,7 @@ function emptyData(kind) {
     case 'pcore': return { schema: SCHEMA, prefs: defaultPrefs(), sessions: [], resetAt: 0 };
     case 'core': return coreData(defaultGameState());
     case 'items': return { schema: SCHEMA, items: {} };
+    case 'udrills': return { schema: SCHEMA, userDrills: {} };
     default: return { schema: SCHEMA, attempts: [] };
   }
 }
@@ -72,6 +75,9 @@ function computeShards(rec, knownDocs) {
       const atts = Array.from({ length: ATT_SHARDS }, () => []);
       for (const a of g.attempts) atts[hash32(a.id) % ATT_SHARDS].push(a);
       atts.forEach((l, i) => add(`${base}-att-${i}`, { kind: 'att', name, pk, gid }, { schema: SCHEMA, attempts: l }));
+      const uds = Array.from({ length: UDRILL_SHARDS }, () => ({}));
+      for (const [id, d] of Object.entries(g.userDrills || {})) uds[hash32(id) % UDRILL_SHARDS][id] = d;
+      uds.forEach((m, i) => add(`${base}-udrills-${i}`, { kind: 'udrills', name, pk, gid }, { schema: SCHEMA, userDrills: m }));
     }
   }
   add(META_ID, { kind: 'meta' }, { schema: SCHEMA, profiles: metaProfiles, updatedAt: rec.updatedAt });
@@ -99,6 +105,11 @@ function applyDoc(prof, info, data) {
     case 'att': {
       const g = (prof.games[info.gid] ||= { attempts: [], items: {} });
       if (Array.isArray(data.attempts)) g.attempts = g.attempts.concat(data.attempts);
+      break;
+    }
+    case 'udrills': {
+      const g = (prof.games[info.gid] ||= { attempts: [], items: {} });
+      if (isObj(data.userDrills)) g.userDrills = Object.assign(g.userDrills || {}, data.userDrills);
       break;
     }
     default:
@@ -371,6 +382,7 @@ export function createStore(opts = {}) {
           out.push({ id: `${base}-core`, kind: 'core', name: e.name, pk, gid });
           for (let i = 0; i < ITEM_SHARDS; i++) out.push({ id: `${base}-items-${i}`, kind: 'items', name: e.name, pk, gid });
           for (let i = 0; i < ATT_SHARDS; i++) out.push({ id: `${base}-att-${i}`, kind: 'att', name: e.name, pk, gid });
+          for (let i = 0; i < UDRILL_SHARDS; i++) out.push({ id: `${base}-udrills-${i}`, kind: 'udrills', name: e.name, pk, gid });
         }
       }
       return out;
@@ -458,7 +470,8 @@ export function createStore(opts = {}) {
   // ---- reset / import / export / profiles
   async function clearRemoteProfile(name) {
     const pk = pkeyOf(name);
-    const targets = [...knownDocs].filter(([, info]) => info.kind !== 'meta' && info.pk === pk);
+    // user drills survive a reset, so their docs are left alone (the next save rewrites them as usual)
+    const targets = [...knownDocs].filter(([, info]) => info.kind !== 'meta' && info.kind !== 'udrills' && info.pk === pk);
     let allOk = true;
     await Promise.all(targets.map(([id, info]) => enqueue(id, async () => {
       if (!acct.ok) { allOk = false; return; }
@@ -476,8 +489,13 @@ export function createStore(opts = {}) {
   async function resetProfile(name) {
     if (!record.profiles[name]) return { ok: false, error: 'No such profile' };
     shards(); // make sure every doc of this profile is registered before its games disappear
+    const oldGames = record.profiles[name].games || {};
     record.profiles[name] = defaultProfile();
     record.profiles[name].resetAt = record.updatedAt = now(); // marker: merge drops anything older than this
+    // drills the user made are their content, not progress: they survive the reset (merge never drops them)
+    for (const [gid, g] of Object.entries(oldGames)) {
+      if (g && g.userDrills && Object.keys(g.userDrills).length) record.profiles[name].games[gid] = carryUserDrills(g, defaultGameState(), record.updatedAt);
+    }
     changed();
     saveLocal();
     const pending = loadPending();
@@ -508,6 +526,7 @@ export function createStore(opts = {}) {
         for (const it of Object.values(g.items)) if (old(it.updatedAt) && !(it.imp >= r)) it.imp = imp;
         for (const m of Object.values(g.modules)) if (old(m.updatedAt) && !(m.imp >= r)) m.imp = imp;
         for (const k of Object.keys(g.bests)) if (old(g.bestsAt[k]) && !(g.bestsImp[k] >= r)) g.bestsImp[k] = imp;
+        for (const d of Object.values(g.userDrills || {})) if (old(d.updatedAt) && !(d.imp >= r)) d.imp = imp;
       }
     }
   }

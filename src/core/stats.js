@@ -86,10 +86,14 @@ export function moduleMastery(game, gameState, moduleId) {
   return { pct, acc, distinct, mastered };
 }
 
-/** Stored status, with module 0 unlocked by default. */
+/**
+ * Stored status, with module 0 unlocked by default. A standalone module (module.standalone, e.g. drills made from the
+ * user's own games) is always 'unlocked': it sits outside the unlock chain and is never mastered.
+ */
 export function moduleStatus(game, gameState, moduleId) {
   const e = gameState.modules && gameState.modules[moduleId];
   const i = game.modules.findIndex((m) => m.id === moduleId);
+  if (i >= 0 && game.modules[i].standalone) return 'unlocked';
   if (e && e.status && e.status !== 'locked') return e.status;
   return i === 0 ? 'unlocked' : 'locked';
 }
@@ -98,11 +102,12 @@ export function moduleStatus(game, gameState, moduleId) {
  * Bring module statuses up to date (mutates gameState.modules; callers do it inside store.update).
  * Module 0 starts unlocked; module i unlocks when module i-1 is mastered; mastered is sticky.
  * Returns ids of modules that became unlocked just now (module 0's initial unlock is not reported).
+ * Standalone modules are skipped: they neither unlock nor block anything.
  */
 export function updateUnlocks(game, gameState, now) {
   const newly = [];
   let prevMastered = true;
-  game.modules.forEach((m, i) => {
+  game.modules.filter((m) => !m.standalone).forEach((m, i) => {
     let e = gameState.modules[m.id];
     if ((prevMastered || i === 0) && (!e || e.status === 'locked')) {
       gameState.modules[m.id] = e = { ...(e || {}), status: 'unlocked', unlockedAt: now, manual: !!(e && e.manual), updatedAt: now };

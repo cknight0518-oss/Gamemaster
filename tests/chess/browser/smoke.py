@@ -270,14 +270,41 @@ def main():
         r = res(page)
         check(len(r) == 1 and r[0]['correct'] is True and r[0]['detail']['choice'] == [fi, ti], 'recognition both right -> correct, choice [f,t]')
         check(rp['aim'] in page.evaluate("() => document.querySelector('.gm-explain')?.innerText || ''"), 'aim revealed afterwards')
+        check(page.evaluate("() => document.querySelector('.gm-explain h4')?.textContent") == 'Right family', 'recognition title: Right family')
         page.screenshot(path=os.path.join(SHOTS, 'recognition_done.png'))
+        page.evaluate("() => window.HANDLE.destroy()")
+        # right family, different player type: accepted, and the type is discussed, not marked wrong
+        wt = (ti + 2) % 5
+        render(page, rid, {'fastMode': True}); page.wait_for_timeout(300)
+        page.evaluate("() => window.HANDLE.skipDemo()"); page.wait_for_timeout(200)
+        page.evaluate("(n) => window.HANDLE.answer(n)", fi + 1); page.wait_for_timeout(400)
+        check('not graded' in page.evaluate("() => [...document.querySelectorAll('.gm-ask-title')].map(e => e.innerText).join(' ')"),
+              'type question is labelled as not graded before answering')
+        page.evaluate("(n) => window.HANDLE.answer(n)", wt + 1); page.wait_for_timeout(300)
+        r = res(page)
+        check(len(r) == 1 and r[0]['correct'] is True and r[0]['detail']['choice'] == [fi, wt], 'recognition right family + other type -> correct')
+        st = page.evaluate("""() => {
+          const opts = [...document.querySelectorAll('.gm-opt')].slice(4);
+          const ex = document.querySelector('.gm-explain');
+          return { bad: opts.filter(b => b.classList.contains('bad') || b.classList.contains('good')).length,
+                   picked: opts.findIndex(b => b.classList.contains('sel')), filed: opts.findIndex(b => b.classList.contains('filed')),
+                   exClass: ex ? ex.className : '', title: ex?.querySelector('h4')?.textContent || '', text: ex ? ex.innerText : '' };
+        }""")
+        check(st['bad'] == 0, 'type buttons get no right/wrong colours')
+        check(st['picked'] == wt and st['filed'] == ti, 'user pick shown as selected, table type tagged')
+        check('good' in st['exClass'].split() and st['title'] == 'Right family', 'feedback card is not an error')
+        check('the table files this under ' + rp['playerType'].capitalize() in st['text'] and rp['aim'] in st['text'], 'table type + aim discussed')
+        check(('You said ' + rp['typeChoices'][wt].capitalize() + ". That's a defensible read") in st['text'], 'user pick acknowledged')
+        check('wrong' not in st['text'].lower(), 'no "wrong" in the type discussion')
+        page.screenshot(path=os.path.join(SHOTS, 'recognition_other_type.png'))
         page.evaluate("() => window.HANDLE.destroy()")
         render(page, rid, {'fastMode': True}); page.wait_for_timeout(300)
         page.evaluate("() => window.HANDLE.skipDemo()"); page.wait_for_timeout(200)
         page.evaluate("(n) => window.HANDLE.answer(n)", ((fi + 1) % 4) + 1); page.wait_for_timeout(400)
         page.evaluate("(n) => window.HANDLE.answer(n)", ti + 1); page.wait_for_timeout(300)
         r = res(page)
-        check(len(r) == 1 and r[0]['correct'] is False, 'recognition wrong family -> incorrect')
+        check(len(r) == 1 and r[0]['correct'] is False, 'recognition wrong family + table type -> incorrect')
+        check(page.evaluate("() => document.querySelector('.gm-explain h4')?.textContent") == 'Wrong family', 'recognition title: Wrong family')
         page.evaluate("() => window.HANDLE.destroy()")
 
         # ---------- intent
@@ -326,7 +353,7 @@ def main():
         page.evaluate("() => window.HANDLE.destroy()")
 
         # ---------- lesson + mini
-        page.evaluate("""() => { const G = window.GM; const st = document.getElementById('stage'); st.innerHTML=''; window.LH = []; G.game.modules.forEach(m => window.LH.push(G.game.renderLesson(m.lessonCard, st, {theme:'light', showTitle:true}))); }""")
+        page.evaluate("""() => { const G = window.GM; const st = document.getElementById('stage'); st.innerHTML=''; window.LH = []; G.game.modules.filter(m => m.lessonCard).forEach(m => window.LH.push(G.game.renderLesson(m.lessonCard, st, {theme:'light', showTitle:true}))); }""")
         page.wait_for_timeout(300)
         check(page.evaluate("() => document.querySelectorAll('.gm-lesson').length") == 4, '4 lesson cards render')
         page.screenshot(path=os.path.join(SHOTS, 'lessons.png'), full_page=True)

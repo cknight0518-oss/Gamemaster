@@ -29,6 +29,13 @@ function randomRecord(seed, { profiles = ['Chris', 'Julius'] } = {}) {
         placement: { done: rng() < 0.5, estimate: 800 + 50 * ri(20), at: ri(4), updatedAt: ri(4) },
         activeSession: rng() < 0.3 ? null : rng() < 0.5 ? { cleared: true, updatedAt: ri(5) } : { id: 's' + ri(3), queue: ['p:1'], pos: ri(3), updatedAt: ri(5) },
       };
+      // user drills: a few live ones (some edited) and deletion tombstones, ids overlapping across records
+      const ud = {};
+      for (let i = 0; i < ri(6); i++) {
+        const id = 'u:' + ri(8), t = 1000 + ri(50);
+        ud[id] = rng() < 0.3 ? { deleted: true, updatedAt: t } : { id, moduleId: 'own', type: 'ownGame', tags: ['fork', 'ownGame'].slice(ri(2)), difficulty: null, payload: { fen: 'f' + ri(3), accepted: ['e2e4'] }, at: t - ri(5), updatedAt: t };
+      }
+      if (rng() < 0.8) games[gid].userDrills = ud;
     }
     rec.profiles[name] = {
       resetAt: rng() < 0.5 ? 0 : 1000 + ri(40),

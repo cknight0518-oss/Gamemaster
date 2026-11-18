@@ -13,14 +13,15 @@ import { settingsScreen } from './screens/settings.js';
 import { lessonScreen } from './screens/lesson.js';
 import { reviewScreen } from './screens/review.js';
 import { motifScreen } from './screens/motif.js';
+import { ownScreen } from './screens/own.js';
 import * as tutorial from './tutorial.js';
 
 const SCREENS = {
   home: homeScreen, train: trainScreen, placement: placementIntroScreen, session: sessionScreen,
-  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen,
+  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen,
 };
 const NAV = [['home', 'Home'], ['train', 'Train'], ['rush', 'Rush'], ['review', 'Review a game'], ['progress', 'Progress'], ['settings', 'Settings']];
-const LIVE_SCREENS = new Set(['home', 'progress', 'train']); // safe to redraw on account merge
+const LIVE_SCREENS = new Set(['home', 'progress', 'train', 'own']); // safe to redraw on account merge
 
 export function createApp({ root, store, hooks = {} }) {
   const app = {
@@ -48,10 +49,12 @@ export function createApp({ root, store, hooks = {} }) {
   const dmaps = new Map();
   app.drill = (game, id) => {
     let m = dmaps.get(game.id);
-    if (!m || m.n !== game.drills.length) { m = { n: game.drills.length, map: new Map(game.drills.map(d => [d.id, d])) }; dmaps.set(game.id, m); }
+    if (!m || m.n !== game.drills.length || m.v !== (game.drillsVersion || 0)) { m = { n: game.drills.length, v: game.drillsVersion || 0, map: new Map(game.drills.map(d => [d.id, d])) }; dmaps.set(game.id, m); }
     return m.map.get(id);
   };
   app.module = (game, id) => game.modules.find(m => m.id === id);
+  /** The game's standalone module for drills from the user's own games (chess: 'own'), or null. */
+  app.ownModule = game => (game && game.modules.find(m => m.standalone)) || null;
   app.needsLibs = game => typeof game.init === 'function';
 
   // ---- prefs ----
@@ -201,6 +204,14 @@ export function createApp({ root, store, hooks = {} }) {
     if (game.id === 'chess' && !app.placementDone(game)) return app.go('placement');
     tutorial.withTutorial(app, 'rush', () => app.go('session', { kind: 'rush' }));
   };
+  /** Play drills from the user's own games: {first, length}. No placement gate: these are the user's own positions. */
+  app.startOwn = (opts = {}) => {
+    const game = app.game(); const mod = app.ownModule(game);
+    if (!game || !mod || !app.requireLibs(game)) return;
+    const params = { kind: 'quick', moduleId: mod.id, length: opts.length || app.quickLength() };
+    if (opts.first) params.first = opts.first;
+    app.go('session', params);
+  };
   app.startPlacement = () => { const game = app.game(); if (!game || !app.requireLibs(game)) return; tutorial.withTutorial(app, 'placement', () => app.go('session', { kind: 'placement' })); };
   app.resume = kind => app.go('session', { resume: true, resumeKind: kind || null });
 
@@ -212,6 +223,27 @@ export function createApp({ root, store, hooks = {} }) {
     app.go('home');
   };
   app.setLibs = (status, error) => { app.libs = { status, error: error || null }; if (app.screen && app.screen !== 'session') app.refreshAlways(); };
+  // Drills the user made (saved in the record) are handed to each game whenever the record changes (edits, account
+  // merges, profile switches). Games without setUserDrills ignore them.
+  // The record changes on every answer, so a cheap fingerprint (profile, entry count, sum of updatedAt) skips the
+  // hand-over when the user drills did not change: adds, deletions (tombstones get a new updatedAt), merges and caps
+  // all change it.
+  const udSig = new Map(); // game id -> last fingerprint
+  const syncUserDrills = () => {
+    const p = store.record.profiles[store.record.activeProfile];
+    for (const g of core.getGames()) {
+      const gs = (p && p.games && p.games[g.id]) || {};
+      const m = gs.userDrills || {};
+      let n = 0, sum = 0;
+      for (const d of Object.values(m)) { n++; sum += (d && d.updatedAt) || 0; }
+      const sig = store.record.activeProfile + '|' + n + '|' + sum;
+      if (udSig.get(g.id) === sig) continue;
+      try { if (core.syncUserDrills(g, gs)) udSig.set(g.id, sig); } catch (e) { console.error(e); }
+    }
+  };
+  app.syncUserDrills = syncUserDrills;
+  syncUserDrills();
+  store.onChange && store.onChange(syncUserDrills);
   store.onStatus && store.onStatus(() => { app.applyPrefs(); app.refresh(); });
   return app;
 }

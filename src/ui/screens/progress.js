@@ -22,6 +22,7 @@ export function progressScreen(app, params, host) {
 
   const mods = h('div', { class: 'card' }, h('h3', { style: { marginBottom: '6px' } }, 'Mastery by module'));
   for (const m of game.modules) {
+    if (m.standalone) continue; // drills from the user's own games: listed on their own screen, no mastery
     const s = modStatusText(app, game, m, gs); const best = (gs.bests || {})[m.id];
     mods.append(h('div', { style: { padding: '8px 0' } },
       h('div', { class: 'row', style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('span', null, m.title), h('span', { class: 'muted' }, s.text)),

@@ -7,14 +7,21 @@ import { mulberry32, seedFrom, shuffle } from './util.js';
 
 const hasNum = (d) => typeof d.difficulty === 'number';
 
-/** Drills a session may draw from: unlocked modules (or just moduleId), filtered by game.eligible and, when given, by tag. */
+/**
+ * Drills a session may draw from: unlocked modules (or just moduleId), filtered by game.eligible and, when given, by tag.
+ * Without a moduleId, a standalone module (e.g. drills from the user's own games) contributes only items that are
+ * already scheduled (seen > 0), so its drills show up in mixed sessions once they are due rather than as new material.
+ */
 export function poolFor(game, gs, moduleId, tag) {
   const ix = gameIndex(game);
   const mods = moduleId ? [moduleId] : game.modules.filter((m) => moduleStatus(game, gs, m.id) !== 'locked').map((m) => m.id);
+  const standalone = new Set(moduleId ? [] : game.modules.filter((m) => m.standalone).map((m) => m.id));
+  const items = gs.items || {};
   const out = [];
   for (const mid of mods) {
     for (const d of ix.byModule.get(mid) || []) {
       if (tag && !(d.tags || []).includes(tag)) continue;
+      if (standalone.has(mid) && !(items[d.id] && items[d.id].seen > 0)) continue;
       if (typeof game.eligible !== 'function' || game.eligible(d, gs.settings)) out.push(d);
     }
   }

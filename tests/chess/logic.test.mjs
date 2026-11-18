@@ -291,7 +291,7 @@ test('every opening row converts to a recognition drill with legal moves and san
     assert.ok(d.payload.familyChoices.includes(d.payload.family));
     assert.deepEqual(d.payload.typeChoices, ['gambit', 'system', 'classical', 'hypermodern', 'universal']);
     assert.ok(d.payload.typeChoices.includes(d.payload.playerType));
-    assert.deepEqual(d.tags, ['openingRecognition', d.payload.playerType]);
+    assert.deepEqual(d.tags, ['openingRecognition'], 'no player-type tag: the type is not graded');
     assert.ok(d.payload.aim);
   }
   // deterministic
@@ -316,16 +316,29 @@ test('pgnToSan and slug', () => {
   assert.equal(slug('Réti Opening'), 'reti-opening');
 });
 
-test('recognition grading: correct iff both answers are right', () => {
+test('recognition grading: only the family is graded; the type pick is reported, not graded', () => {
   const p = byType('openingRecognition')[0].payload;
   const fi = p.familyChoices.indexOf(p.family), ti = p.typeChoices.indexOf(p.playerType);
   const wf = (fi + 1) % 4, wt = (ti + 1) % 5;
+  const row = g => [g.correct, g.familyOk, g.typePicked, g.typeMatches];
   let g = gradeRecognition(p, fi, ti);
-  assert.deepEqual([g.correct, g.familyOk, g.typeOk], [true, true, true]);
+  assert.deepEqual(row(g), [true, true, p.playerType, true]);
   assert.deepEqual(g.detail, { movesPlayed: [], failedAt: null, choice: [fi, ti] });
-  g = gradeRecognition(p, wf, ti); assert.deepEqual([g.correct, g.familyOk, g.typeOk], [false, false, true]);
-  g = gradeRecognition(p, fi, wt); assert.deepEqual([g.correct, g.familyOk, g.typeOk], [false, true, false]);
-  g = gradeRecognition(p, wf, wt); assert.deepEqual([g.correct, g.familyOk, g.typeOk], [false, false, false]);
+  // right family, different type: still correct, and the pick is reported
+  g = gradeRecognition(p, fi, wt);
+  assert.deepEqual(row(g), [true, true, p.typeChoices[wt], false]);
+  assert.deepEqual(g.detail.choice, [fi, wt]);
+  // wrong family: incorrect whatever the type
+  g = gradeRecognition(p, wf, ti); assert.deepEqual(row(g), [false, false, p.playerType, true]);
+  g = gradeRecognition(p, wf, wt); assert.deepEqual(row(g), [false, false, p.typeChoices[wt], false]);
+  // every type pick gives the same verdict for every recognition drill
+  for (const d of byType('openingRecognition')) {
+    const q = d.payload, f = q.familyChoices.indexOf(q.family);
+    for (let t = 0; t < q.typeChoices.length; t++) {
+      assert.equal(gradeRecognition(q, f, t).correct, true, d.id + ' type ' + t);
+      assert.equal(gradeRecognition(q, (f + 1) % q.familyChoices.length, t).correct, false, d.id + ' type ' + t);
+    }
+  }
 });
 
 test('every intent question converts to a drill with a legal position; grading by answer index', () => {
@@ -352,8 +365,11 @@ test('drill ids are unique and modules reference exactly the drills assigned to 
   const ids = drills.map(d => d.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, 3030 + 30 + 27 + 40 + 28);
-  const mods = buildModules(content, drills);
-  assert.deepEqual(mods.map(m => m.id), ['m1', 'm2', 'm3', 'm4']);
+  const all = buildModules(content, drills);
+  // the fifth module holds the user's own drills (none in content): standalone, outside the unlock chain
+  assert.deepEqual(all.map(m => m.id), ['m1', 'm2', 'm3', 'm4', 'own']);
+  assert.deepEqual([all[4].standalone, all[4].drillIds, all[4].lessonCard], [true, [], null]);
+  const mods = all.slice(0, 4);
   assert.deepEqual(mods.map(m => m.title), ['Tactics fundamentals', 'Checkmate patterns', 'Endgame essentials', 'Openings and repertoire']);
   assert.ok(mods.every(m => m.level === 'adult' && m.lessonCard && m.lessonCard.module === Number(m.id[1])));
   assert.equal(mods.reduce((s, m) => s + m.drillIds.length, 0), ids.length);

@@ -8,3 +8,4 @@ export { newItem, applyResult, isDue, nextMidnight } from './scheduler.js';
 export { buildQueue, placementQueue, estimatePlacement, rushQueue, dueCount } from './queue.js';
 export { tagAccuracy, mostMissedTags, moduleMastery, updateUnlocks, unlockManually, moduleStatus, dayStreak } from './stats.js';
 export { createSession, resumeSession } from './session.js';
+export { liveUserDrills, addUserDrill, deleteUserDrill, syncUserDrills } from './userdrills.js';

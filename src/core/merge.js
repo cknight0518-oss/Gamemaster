@@ -1,8 +1,10 @@
 // merge(a, b): pure, deterministic, commutative. Never deletes anything either side knows about
-// (except the documented caps: newest 5000 attempts / 300 sessions).
+// (except the documented caps: newest 5000 attempts / 300 sessions / 300 user drills, and user drills
+// the user deleted: their tombstones win, see userdrills.js).
 import { SCHED } from './constants.js';
 import { migrate, defaultGameState, defaultProfile, defaultPrefs, defaultSettings, defaultPlacement } from './schema.js';
 import { stableStringify } from './util.js';
+import { mergeUserDrills } from './userdrills.js';
 
 const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
 
@@ -60,6 +62,7 @@ function mergeGame(a, b) {
   out.placement = pickNewer(a.placement, b.placement);
   out.activeSession = pickNewer(a.activeSession, b.activeSession); // null when neither side ever set one
   out.activePlacement = pickNewer(a.activePlacement, b.activePlacement); // same rule, separate slot
+  out.userDrills = mergeUserDrills(a.userDrills, b.userDrills); // union by id; a deletion tombstone always wins
   // best streaks: larger value wins and carries its own timestamp (tie: later timestamp)
   for (const k of new Set([...Object.keys(a.bests), ...Object.keys(b.bests)])) {
     const va = a.bests[k], vb = b.bests[k], ta = a.bestsAt[k] || 0, tb = b.bestsAt[k] || 0;
