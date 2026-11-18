@@ -50,3 +50,24 @@ the last build, in case it changed elsewhere. Build, test and commit before ever
 - `SPEC.md` (the product plan) and `BRIEF.md` (the original build contracts) are background.
   Paths in them like `/home/claude/gm` refer to Cowork's sandbox.
 - Size limits enforced by build.mjs: page 8 MB, all files 15 MB (artifact limit 16 MB).
+
+## Working here
+
+- Work on a branch off `main`; keep `npm test`, both smoke suites and `npm run check` passing.
+- Never publish to the artifact without the user's explicit OK. The live artifact may lag `main`.
+- Smoke tests find elements by role, text and class names (`.crumb`, `.sess-actions .btn.primary`,
+  `.feedback`, `.lesson`, `.owndrills`, `#gm-drill-*` and more). A redesign that renames classes or
+  button text must update `tests/ui/smoke.py` and `tests/chess/browser/smoke.py` to match.
+
+## Look and feel (for a redesign)
+
+Current direction "Walnut Club" (SPEC.md "Look, feel and mobile"). Where the styling lives:
+
+- `src/ui/styles.css`: app shell, screens, buttons, cards, dialogs. Theme tokens are CSS variables
+  on `:root` and `:root[data-theme=dark]`; fonts load from Google Fonts in `build.mjs`.
+- `src/chess/css.js`: board and drill UI (`.gm-*` classes), injected at runtime per theme.
+  `src/chess/review.js` adds its own `.gm-drillbox` rules; `src/chess/texture.js` draws board textures.
+- UI pieces added 2026-11-18 that a redesign must cover: the opening type question's
+  "(your read, not graded)" label and the `table` tag on the filed answer (`.gm-ask-note`,
+  `.gm-opt.filed`, `.gm-opt-tag`); the "Make this a drill" panel in Review a game (`.gm-drillbox`);
+  the "From your games" list screen (`src/ui/screens/own.js`, `.owndrills`) and its module row on Home.
