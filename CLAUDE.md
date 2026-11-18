@@ -59,15 +59,23 @@ the last build, in case it changed elsewhere. Build, test and commit before ever
   `.feedback`, `.lesson`, `.owndrills`, `#gm-drill-*` and more). A redesign that renames classes or
   button text must update `tests/ui/smoke.py` and `tests/chess/browser/smoke.py` to match.
 
-## Look and feel (for a redesign)
+## Look and feel
 
-Current direction "Walnut Club" (SPEC.md "Look, feel and mobile"). Where the styling lives:
+Current direction "Park table" (light) and "park at night" (dark), built 2026-11-18 from the brief at
+https://claude.ai/artifact/FGDypiqjKyDipGHm9qJpxT and the Park/Night artboards in
+https://claude.ai/artifact/SFY4nRodjYX6g7aFJCNsDF. Design doc: `docs/superpowers/specs/2026-11-18-park-table-design.md`.
+Where the styling lives:
 
-- `src/ui/styles.css`: app shell, screens, buttons, cards, dialogs. Theme tokens are CSS variables
-  on `:root` and `:root[data-theme=dark]`; fonts load from Google Fonts in `build.mjs`.
-- `src/chess/css.js`: board and drill UI (`.gm-*` classes), injected at runtime per theme.
-  `src/chess/review.js` adds its own `.gm-drillbox` rules; `src/chess/texture.js` draws board textures.
-- UI pieces added 2026-11-18 that a redesign must cover: the opening type question's
-  "(your read, not graded)" label and the `table` tag on the filed answer (`.gm-ask-note`,
-  `.gm-opt.filed`, `.gm-opt-tag`); the "Make this a drill" panel in Review a game (`.gm-drillbox`);
-  the "From your games" list screen (`src/ui/screens/own.js`, `.owndrills`) and its module row on Home.
+- `src/ui/styles.css`: tokens (CSS variables on `:root` and `:root[data-theme=dark]`; older Walnut names are kept
+  as aliases), the blurred background (`.bokeh-layer`, added once by `app.js`), ground shadows (`.lift`), cards,
+  pill buttons, the session screen, the Rush clock (`.rushclock`), the scoresheet (`.clipboard`, `.scoresheet`)
+  and the summary card (`.sumcard`). Archivo and Noto Sans Symbols 2 load from Google Fonts in `build.mjs`.
+- `src/chess/css.js`: board and drill UI (`.gm-*`), with `TOKENS` that must match the CSS variables. The board is
+  flat squares in a floating frame; `.gm-m-miss` / `.gm-m-book` mark a missed move. `src/chess/review.js` adds
+  its own rules, using the CSS variables.
+- Screens: Home (`home.js`, warm-up played in place via `athand.js`), session and Rush (`session.js`), summary
+  (`summary.js` + `scoresheet.js`), Progress with the module map (`progress.js`).
+- Figurines: `src/chess/figurine.js` (`game.formatMove` / `game.formatLine` for the shell; `.fig` for the font).
+- Review screenshots: `.venv/Scripts/python.exe tests/ui/park_shots.py` (all screens, phone and desktop, light and
+  dark, into `shots/park-*`) and `tests/ui/park_pieces.py` (white pieces on light squares).
+- Smoke checks for the look are in `run_park` (`tests/ui/smoke.py run_park` runs just that group).
