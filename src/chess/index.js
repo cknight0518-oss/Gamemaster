@@ -93,6 +93,14 @@ export function createChessGame(content) {
     renderLesson(card, container, ctx) { return renderLesson(game, card, container, ctx); },
     /** What the session header calls one item ("Puzzle 3 of 10"). */
     itemNoun: 'Puzzle',
+    /** 'White' or 'Black': the side the user plays in this drill (puzzles: the side after the opponent's set-up move). */
+    solverName(drill) {
+      const p = (drill && drill.payload) || {};
+      const turn = String(p.fen || '').split(' ')[1];
+      if (turn !== 'w' && turn !== 'b') return null;
+      const setup = drill.type === 'tactic' || drill.type === 'mate';
+      return (turn === 'w') !== setup ? 'White' : 'Black';
+    },
     /** Display helpers for the shell: a SAN move or a numbered line in figurine notation. */
     formatMove: san => figurine(san),
     formatLine: line => figurineLine(line),

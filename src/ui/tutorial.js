@@ -1,4 +1,4 @@
-// One-time explainer sheets (in-page dialogs) for Rush, Placement, quick sessions and Review a game.
+// One-time explainer sheets (in-page dialogs): the Home tour, Rush, Placement, quick sessions and Review a game.
 // Numbers come from the core constants (app.core.SCHED); nothing here is hard-coded twice.
 // Remembered in profile prefs: prefs.tutorialsSeen = {id: true}, prefs.tutorialsOff = true ("Don't show again").
 import { h } from './util.js';
@@ -7,7 +7,7 @@ const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eigh
 const word = n => WORD[n] || String(n);
 const Word = n => { const w = word(n); return w.charAt(0).toUpperCase() + w.slice(1); };
 
-export const TUTORIAL_IDS = ['rush', 'placement', 'quick', 'review'];
+export const TUTORIAL_IDS = ['home', 'rush', 'placement', 'quick', 'review'];
 
 function minutesText(ms) {
   const m = ms / 60000;
@@ -19,6 +19,16 @@ export function tutorialContent(app, id) {
   const S = app.core.SCHED;
   const pct = x => Math.round(x * 100);
   switch (id) {
+    case 'home':
+      return {
+        title: 'Welcome to Gamemaster', help: 'How Home works',
+        paras: [
+          'The board at the top is today’s warm-up. Make your move right there: it counts like any other puzzle, and you can keep going from it.',
+          'Start session gives you a short mix of reviews that are due, your weak spots and new puzzles.',
+          'The card below has the other ways to train: Rush against the clock, a Learning session on one module, and Review a game to go through one of yours.',
+          'Progress shows your streak and the module map. Tap a module there to read its lesson card.',
+        ],
+      };
     case 'rush':
       return {
         title: 'How Rush works', help: 'How Rush works',
@@ -87,6 +97,7 @@ export function showTutorial(app, id, opts = {}) {
   return app.dialog((box, close, onClose) => {
     onClose(done);
     box.classList.add('tutorial');
+    box.setAttribute('data-tut', id);
     box.setAttribute('aria-label', t.title);
     box.append(h('div', { class: 'eyebrow' }, opts.auto ? 'First time here' : 'Tutorial'), h('h2', null, t.title), ...t.paras.map(p => h('p', null, p)));
     const row = h('div', { class: 'row' });
@@ -101,6 +112,8 @@ export function showTutorial(app, id, opts = {}) {
 /** Run `fn` now, or after the first-time sheet for `id` closes. */
 export function withTutorial(app, id, fn) {
   if (!shouldAutoShow(app, id)) return fn();
+  // already open (a screen redrawn while its first-time sheet is up): the open sheet runs its own continuation
+  if (typeof document !== 'undefined' && document.querySelector(`.dialog.tutorial[data-tut="${id}"]`)) return undefined;
   showTutorial(app, id, { auto: true, onClose: fn });
 }
 

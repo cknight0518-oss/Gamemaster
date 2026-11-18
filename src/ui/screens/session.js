@@ -9,7 +9,7 @@ const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
 const capWord = n => WORDS[n] || String(n);
 
 export function readMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { return null; } }
-function writeMeta(m) { try { m ? localStorage.setItem(META_KEY, JSON.stringify(m)) : localStorage.removeItem(META_KEY); } catch (e) { /* */ } }
+export function writeMeta(m) { try { m ? localStorage.setItem(META_KEY, JSON.stringify(m)) : localStorage.removeItem(META_KEY); } catch (e) { /* */ } }
 export function masterySnapshot(app, game) {
   const gs = app.store.gameState(game.id); const o = {};
   for (const m of game.modules) { try { o[m.id] = Math.round(app.core.moduleMastery(game, gs, m.id).pct || 0); } catch (e) { o[m.id] = 0; } }
