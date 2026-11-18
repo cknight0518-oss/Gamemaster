@@ -89,7 +89,7 @@ export function summaryScreen(app, params, host) {
     blocks.map((b, i) => h('div', { class: 'col' }, h('span', null, pct01(b.acc)), h('i', { style: { height: Math.max(2, b.acc * 80) + '%' } }), h('span', null, String(i + 1)))));
   const c1 = h('div', { class: 'card' }, h('h3', { style: { marginBottom: '6px' } }, 'Accuracy by block of 10'), blocks.length ? chart : h('p', { class: 'muted' }, 'Not enough items for blocks.'),
     S.fatigue ? h('p', { class: 'muted', style: { marginTop: '10px' } }, 'Accuracy dropped late in the session. A shorter session or a break may help next time.') : null);
-  const changes = (S.moduleChanges || []).filter(c => Math.round(c.before) !== Math.round(c.after));
+  const changes = (S.moduleChanges || []).filter(c => Math.round(c.before) !== Math.round(c.after) && !(app.module(game, c.moduleId) || {}).standalone);
   const c2 = h('div', { class: 'card' }, h('h3', { style: { marginBottom: '6px' } }, 'Module mastery'),
     changes.length ? h('ul', { class: 'list' }, changes.map(c => { const m = app.module(game, c.moduleId); return h('li', null, h('span', null, m ? m.title : c.moduleId), h('span', null, `${Math.round(c.before)}% → ${Math.round(c.after)}%`)); }))
       : h('p', { class: 'muted' }, 'No change in module mastery this session.'));

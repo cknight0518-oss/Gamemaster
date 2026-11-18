@@ -352,8 +352,11 @@ test('drill ids are unique and modules reference exactly the drills assigned to 
   const ids = drills.map(d => d.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, 3030 + 30 + 27 + 40 + 28);
-  const mods = buildModules(content, drills);
-  assert.deepEqual(mods.map(m => m.id), ['m1', 'm2', 'm3', 'm4']);
+  const all = buildModules(content, drills);
+  // the fifth module holds the user's own drills (none in content): standalone, outside the unlock chain
+  assert.deepEqual(all.map(m => m.id), ['m1', 'm2', 'm3', 'm4', 'own']);
+  assert.deepEqual([all[4].standalone, all[4].drillIds, all[4].lessonCard], [true, [], null]);
+  const mods = all.slice(0, 4);
   assert.deepEqual(mods.map(m => m.title), ['Tactics fundamentals', 'Checkmate patterns', 'Endgame essentials', 'Openings and repertoire']);
   assert.ok(mods.every(m => m.level === 'adult' && m.lessonCard && m.lessonCard.module === Number(m.id[1])));
   assert.equal(mods.reduce((s, m) => s + m.drillIds.length, 0), ids.length);

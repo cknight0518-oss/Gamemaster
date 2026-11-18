@@ -967,6 +967,109 @@ def run_review_engine(browser, vp):
     check(P + 'engine-unavailable: no unexpected console errors', not real_errors, '; '.join(real_errors[:3]))
     ctx.close()
 
+def own_record(page):
+    return page.evaluate("""()=>{const gs=window.__gm.store.gameState('chess');const ud=gs.userDrills||{};
+      return Object.values(ud).map(d=>d.deleted?{deleted:true}:{id:d.id,accepted:d.payload.accepted,played:d.payload.played,fen:d.payload.fen,theme:d.payload.theme,note:d.payload.note,tags:d.tags,seen:(gs.items[d.id]||{}).seen});}""")
+
+def play_own(page, mobile, uci):
+    page.wait_for_selector('.sess .cm-chessboard, .sess svg', timeout=8000)
+    page.wait_for_timeout(500)
+    tap(page, mobile, uci[:2]); page.wait_for_timeout(150); tap(page, mobile, uci[2:4])
+
+def run_own_drills(browser, vp):
+    # Review a game > Make this a drill > "From your games": create, refuse a useless one, list, play right and wrong, delete.
+    mobile = vp == 'phone'
+    P = f'{vp}: own drills: '
+    errors = []
+    ctx = new_ctx(browser, vp)
+    page = new_page(ctx, errors)
+    open_review(page, REVIEW_BLUNDER_PGN)
+    check(P + 'Make this a drill button shown, disabled at the start position', page.locator('#gm-drill-make').count() == 1 and page.locator('#gm-drill-make').is_disabled())
+    # mark 3...Nf6?? with a note, then make a drill from the mark
+    page.locator('.gm-mv[data-ply="6"]').click()
+    page.fill('input[aria-label="Note for this move"]', 'missed the threat on f7')
+    page.get_by_role('button', name='Mark this move').click()
+    page.get_by_role('button', name='Make a drill from Nf6').click()
+    page.wait_for_selector('#gm-drill-save', timeout=40000)
+    box = page.locator('.gm-drillbox').inner_text()
+    check(P + 'engine finds the best moves for the position before the move', 'Engine’s best:' in box and 'Black to move' in box and 'Engine line:' in box, box.replace('\n', ' | ')[:300])
+    check(P + 'the mark\'s note is carried over', page.input_value('#gm-drill-note') == 'missed the threat on f7')
+    page.select_option('#gm-drill-theme', 'backRankMate')
+    page.click('#gm-drill-save')
+    page.wait_for_selector('.gm-drillbox:has-text("Drill saved")', timeout=5000)
+    recs = own_record(page)
+    r = recs[0] if recs else {}
+    check(P + 'drill stored with accepted moves, the game move, theme, note and a schedule',
+          len(recs) == 1 and r.get('played') == 'g8f6' and ' b ' in r.get('fen', '') and len(r.get('accepted') or []) >= 1 and 'g8f6' not in r['accepted']
+          and r.get('theme') == 'backRankMate' and r.get('tags') == ['backRankMate', 'ownGame'] and r.get('note') == 'missed the threat on f7' and r.get('seen') == 1, str(r)[:300])
+    page.click('#gm-drill-make')
+    page.wait_for_selector('.gm-drillbox:has-text("Already a drill")', timeout=5000)
+    check(P + 'the same move cannot be saved twice', True)
+    # 4.Qxf7# was the engine's top choice: no useless drill
+    page.locator('.gm-mv[data-ply="7"]').click()
+    check(P + 'moving to another move closes the drill panel', page.locator('.gm-drillbox').is_hidden())
+    page.click('#gm-drill-make')
+    page.wait_for_selector('.gm-drillbox:has-text("No drill made")', timeout=40000)
+    t = page.locator('.gm-drillbox').inner_text()
+    check(P + 'a move that was already best is refused with an explanation', 'nothing to drill' in t and len(own_record(page)) == 1, t.replace('\n', ' | ')[:200])
+
+    # the list
+    page.locator('.gm-mv[data-ply="6"]').click()
+    page.click('#gm-drill-make')
+    page.click('#gm-drill-open')
+    page.wait_for_selector('.owndrills li[data-drill]', timeout=5000)
+    lt = page.locator('.owndrills').inner_text()
+    check(P + 'list shows the drill with game, move and note', page.locator('.owndrills li[data-drill]').count() == 1 and 'Chris vs Opp' in lt and 'Instead of 3... Nf6' in lt and 'missed the threat on f7' in lt and '1 drill' in lt, lt.replace('\n', ' | ')[:300])
+    page.evaluate("window.__gm.app.go('home')")
+    page.wait_for_selector('.mod.own')
+    check(P + 'module map shows "From your games" with its count', 'From your games' in page.locator('.mod.own').inner_text() and '1 drill' in page.locator('.mod.own').inner_text(), page.locator('.mod.own').inner_text())
+    page.locator('.mod.own').click()
+    page.wait_for_selector('.owndrills li[data-drill]')
+
+    # play it correctly (no placement gate: these are the user's own positions)
+    page.get_by_role('button', name='Play this drill').click()
+    page.wait_for_selector('.sess', timeout=8000)
+    d = cur(page)
+    check(P + 'Play starts a one-item session with the drill', d and d['type'] == 'ownGame' and d['total'] == 1, str(d)[:200])
+    page.wait_for_timeout(400)
+    before = (page.locator('.sess-title').inner_text() + ' ' + page.locator('.boardwrap').inner_text()).lower()
+    check(P + 'the drill\'s own text does not name the theme before the attempt', 'back' not in before and 'mate' not in before and 'Find the best move' in page.locator('.sess-title').inner_text(), before.replace('\n', ' | ')[:200])
+    acc = r['accepted'][0]
+    play_own(page, mobile, acc)
+    page.wait_for_selector('.feedback.ok:not([hidden])', timeout=6000)
+    ft = page.locator('.feedback').inner_text()
+    check(P + 'correct answer: engine line, game move, note, game info and theme after the attempt',
+          'Engine line:' in ft and 'In the game, Black played 3... Nf6' in ft and 'Your note: missed the threat on f7' in ft and 'Chris vs Opp' in ft and 'Theme: Back-rank mate' in ft, ft.replace('\n', ' | ')[:400])
+    page.locator('.sess-actions .btn.primary').click()
+    page.wait_for_selector('.summary', timeout=8000)
+    gs_item = page.evaluate("(id)=>window.__gm.store.gameState('chess').items[id]", r['id'])
+    check(P + 'scheduled like other items (seen, interval after a correct answer)', gs_item['seen'] == 2 and gs_item['interval'] == 1, str(gs_item))
+
+    # play it again with the game move: wrong, says what was better
+    page.evaluate("window.__gm.app.go('own')")
+    page.wait_for_selector('.owndrills li[data-drill]')
+    page.get_by_role('button', name='Play this drill').click()
+    play_own(page, mobile, 'g8f6')
+    page.wait_for_selector('.feedback.no:not([hidden])', timeout=6000)
+    ft = page.locator('.feedback').inner_text()
+    check(P + 'wrong answer (the game move again) says what was better', 'You played Nf6 in the game too' in ft and 'Better was' in ft, ft.replace('\n', ' | ')[:300])
+    page.locator('.sess-actions .btn.primary').click()   # a miss comes back in the same session, like any item
+    page.wait_for_function("(id)=>{const s=window.__gm.app.session;return !!(s&&s.isRetry&&s.current()&&s.current().id===id)}", arg=r['id'], timeout=8000)
+    check(P + 'the missed drill comes back in the same session', True)
+
+    # delete
+    page.evaluate("window.__gm.app.go('own')")
+    page.wait_for_selector('.owndrills li[data-drill]')
+    page.get_by_role('button', name='Delete this drill').click()
+    page.click('#own-delete-confirm')
+    page.wait_for_selector('.owndrills:has-text("No drills yet")', timeout=5000)
+    recs = own_record(page)
+    check(P + 'delete leaves a tombstone and empties the list', recs == [{'deleted': True}], str(recs))
+    check(P + 'the deleted drill is gone from the game', page.evaluate("(id)=>!window.__gm.app.game().getDrill(id)", r['id']))
+    shot(page, f'own-drills-{vp}')
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
@@ -990,6 +1093,11 @@ def main():
                 try: run_review_engine(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_review_engine crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'own_drills'):
+            for vp in ('phone', 'desktop'):
+                try: run_own_drills(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_own_drills crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_c_features'):
             for vp in ('phone', 'desktop'):
                 try: run_c_features(browser, vp)

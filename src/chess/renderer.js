@@ -14,6 +14,7 @@ import {
   sanLineToUci, uciLine, formatSanLine, formatSanMoves, sideName, colorWord, turnOfFen, tryMove,
 } from './logic.js';
 import { intentOrientation } from './drills.js';
+import { gradeOwnGame, ownFeedback } from './owndrills.js';
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -294,6 +295,53 @@ class EndgameRun extends Run {
   }
 }
 
+// ---------------------------------------------------------------- own games ("From your games")
+
+// One move from a position in the user's own game, graded against the accepted list stored with the drill (see
+// owndrills.js); then the engine's main line plays out. The prompt never names the theme: it is shown afterwards.
+class OwnGameRun extends Run {
+  start() {
+    const p = this.p;
+    this.turn = turnOfFen(p.fen);
+    const board = this.makeBoard({ fen: p.fen, orientation: colorWord(this.turn), interactive: true });
+    const legal = new this.Chess(p.fen).moves({ verbose: true });
+    board.enableInput({ color: this.turn, getMoves: () => legal, onMove: u => this.onUserMove(u) });
+    this.status(sideName(this.turn) + ' to move', 'A position from one of your games. Find the best move.');
+    this.timers.later(() => { this.startClock(); board.setAccepting(true); }, 120);
+  }
+
+  onUserMove(uci) {
+    if (this.done) return;
+    const p = this.p, b = this.board;
+    b.setAccepting(false);
+    b.clearHint();
+    const probe = new this.Chess(p.fen);
+    const mv = tryMove(probe, uci);
+    if (!mv) { b.setPosition(p.fen, true); b.setAccepting(true); return; }
+    const g = gradeOwnGame(this.Chess, p, uci);
+    b.setPosition(probe.fen(), true);
+    this.snd(mv.captured ? 'capture' : 'move');
+    b.flash([mv.from, mv.to], g.correct ? 'good' : 'bad');
+    if (!g.correct) this.vibrate(60);
+    this.finish(g.correct, { movesPlayed: [uci], failedAt: g.correct ? null : 0, choice: null, verdict: g.verdict }, ownFeedback(this.Chess, p, g));
+    if (g.correct && this.fast) return;           // fast mode: no demonstration after a correct answer
+    const line = p.line && p.line.length ? p.line : [p.best || p.accepted[0]];
+    this.timers.later(() => {
+      this.say('Engine line');
+      if (line[0] === uci) this.playDemo(probe.fen(), line.slice(1), { gap: this.fast ? 420 : 800 });
+      else this.playDemo(p.fen, line, { revert: true, gap: this.fast ? 420 : 800 });
+    }, this.fast ? 500 : 1000);
+  }
+
+  hint() {
+    if (this.done || !this.board.accepting) return false;
+    const square = (this.p.best || this.p.accepted[0]).slice(0, 2);
+    this.board.showHint(square);
+    this.hinted = true;
+    return { square };
+  }
+}
+
 // ---------------------------------------------------------------- repertoire
 
 class RepertoireRun extends Run {
@@ -536,6 +584,7 @@ const RUNS = {
   repertoire: RepertoireRun,
   openingRecognition: RecognitionRun,
   openingIntent: IntentRun,
+  ownGame: OwnGameRun,
 };
 
 /** Draw a drill into `container`. Returns {destroy, hint, flip, skipDemo, answer}. */

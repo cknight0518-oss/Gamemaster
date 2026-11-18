@@ -326,7 +326,7 @@ def main():
         page.evaluate("() => window.HANDLE.destroy()")
 
         # ---------- lesson + mini
-        page.evaluate("""() => { const G = window.GM; const st = document.getElementById('stage'); st.innerHTML=''; window.LH = []; G.game.modules.forEach(m => window.LH.push(G.game.renderLesson(m.lessonCard, st, {theme:'light', showTitle:true}))); }""")
+        page.evaluate("""() => { const G = window.GM; const st = document.getElementById('stage'); st.innerHTML=''; window.LH = []; G.game.modules.filter(m => m.lessonCard).forEach(m => window.LH.push(G.game.renderLesson(m.lessonCard, st, {theme:'light', showTitle:true}))); }""")
         page.wait_for_timeout(300)
         check(page.evaluate("() => document.querySelectorAll('.gm-lesson').length") == 4, '4 lesson cards render')
         page.screenshot(path=os.path.join(SHOTS, 'lessons.png'), full_page=True)
