@@ -515,7 +515,10 @@ export function reviewTool(game) {
         const openBtn = () => h('button', { type: 'button', class: 'gm-btn', id: 'gm-drill-open', text: 'Open my drills', onclick: () => own.open() });
         if (own.find(m.before, m.uci)) { drillMsg('Already a drill', 'You already have a drill for ' + who + '.', 'gm-hint', h('div', { class: 'gm-ctrls' }, openBtn())); return; }
         if (own.count() >= own.max) { drillMsg('No room for more drills', 'You have ' + own.max + ' drills from your games, the most there is room for. Delete some you know well, then try again.', 'gm-err', h('div', { class: 'gm-ctrls' }, openBtn())); return; }
-        drillMsg('Make a drill from ' + who, 'Asking Stockfish for the best moves in the position before ' + who + ' (a couple of seconds)…', 'gm-hint');
+        // the engine runs one job at a time, so a whole-game analysis in progress goes first
+        drillMsg('Make a drill from ' + who, anaState === 'running'
+          ? 'Stockfish is still analysing the whole game (progress above). The drill’s analysis starts as soon as that finishes…'
+          : 'Asking Stockfish for the best moves in the position before ' + who + ' (a couple of seconds)…', 'gm-hint');
         const engine = getEngine();
         let ok = false;
         try { ok = await engine.ready(); } catch (e) { ok = false; }

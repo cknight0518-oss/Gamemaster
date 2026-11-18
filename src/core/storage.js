@@ -21,6 +21,7 @@ import {
   isFutureSchema, migrate,
 } from './schema.js';
 import { hash32, stableStringify, withTimeout } from './util.js';
+import { carryUserDrills } from './userdrills.js';
 
 const LS_KEY = 'gamemaster.v1';
 const LS_PENDING = 'gamemaster.v1.pendingReset';
@@ -469,7 +470,8 @@ export function createStore(opts = {}) {
   // ---- reset / import / export / profiles
   async function clearRemoteProfile(name) {
     const pk = pkeyOf(name);
-    const targets = [...knownDocs].filter(([, info]) => info.kind !== 'meta' && info.pk === pk);
+    // user drills survive a reset, so their docs are left alone (the next save rewrites them as usual)
+    const targets = [...knownDocs].filter(([, info]) => info.kind !== 'meta' && info.kind !== 'udrills' && info.pk === pk);
     let allOk = true;
     await Promise.all(targets.map(([id, info]) => enqueue(id, async () => {
       if (!acct.ok) { allOk = false; return; }
@@ -487,8 +489,13 @@ export function createStore(opts = {}) {
   async function resetProfile(name) {
     if (!record.profiles[name]) return { ok: false, error: 'No such profile' };
     shards(); // make sure every doc of this profile is registered before its games disappear
+    const oldGames = record.profiles[name].games || {};
     record.profiles[name] = defaultProfile();
     record.profiles[name].resetAt = record.updatedAt = now(); // marker: merge drops anything older than this
+    // drills the user made are their content, not progress: they survive the reset (merge never drops them)
+    for (const [gid, g] of Object.entries(oldGames)) {
+      if (g && g.userDrills && Object.keys(g.userDrills).length) record.profiles[name].games[gid] = carryUserDrills(g, defaultGameState(), record.updatedAt);
+    }
     changed();
     saveLocal();
     const pending = loadPending();

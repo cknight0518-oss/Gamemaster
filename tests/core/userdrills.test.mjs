@@ -158,17 +158,27 @@ test('export/import round trip and profile reset keep user drills consistent', a
   const B = makeStore({ clock: makeClock(NOW + 10) });
   assert.equal(B.store.importJSON(text).ok, true);
   assert.deepEqual(B.store.gameState('chess').userDrills, A.store.gameState('chess').userDrills);
-  // reset clears them; importing the old export afterwards restores them (deliberate restore)
+  // a reset clears progress but keeps the drills the user made, scheduled again as if just made
+  A.store.update(() => { deleteUserDrill(A.store.gameState('chess'), liveUserDrills(A.store.gameState('chess'))[0].id, clock.t + 2); });
+  A.store.update(() => { addUserDrill(A.store.gameState('chess'), mkDrill(3), clock.t + 3); });
   clock.tick(1000);
   await A.store.resetProfile('Chris');
-  assert.equal(liveUserDrills(A.store.gameState('chess')).length, 0);
-  assert.equal(A.store.importJSON(text).ok, true);
-  assert.equal(liveUserDrills(A.store.gameState('chess')).length, 2);
-  // a stale record from before the reset (no import stamp) does not bring them back through merge
-  clock.tick(1000);
-  await A.store.resetProfile('Chris');
+  const gs = A.store.gameState('chess');
+  const live = liveUserDrills(gs);
+  assert.equal(live.length, 2, 'live drills survive the reset');
+  assert.equal(Object.values(gs.userDrills).filter((d) => d.deleted).length, 1, 'the deletion tombstone survives too');
+  assert.equal(gs.attempts.length, 0, 'progress is cleared');
+  for (const d of live) {
+    assert.equal(gs.items[d.id].seen, 1);
+    assert.equal(gs.items[d.id].due, nextMidnight(clock.t, 1), 'rescheduled for the next day');
+  }
+  // merging with a stale record from before the reset neither drops them nor brings the deleted one back
   const merged = merge(A.store.record, JSON.parse(text));
-  assert.equal(liveUserDrills(merged.profiles.Chris.games.chess).length, 0);
+  assert.equal(liveUserDrills(merged.profiles.Chris.games.chess).length, 2);
+  // a device that only hears about the reset through the merge marker keeps its drills too
+  const stale = JSON.parse(text);
+  const viaMarker = merge(stale, { schema: stale.schema, profiles: { Chris: { resetAt: clock.t } } });
+  assert.equal(liveUserDrills(viaMarker.profiles.Chris.games.chess).length, 2);
 });
 
 test('shard sizes stay under 256 KiB with 300 large user drills and 1,000 tombstones', async () => {

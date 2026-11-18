@@ -109,7 +109,6 @@ function applyReset(p, r) {
     if (g.activePlacement && (g.activePlacement.updatedAt || 0) < r) g.activePlacement = null;
     for (const k of Object.keys(g.bests)) if (Math.max(g.bestsAt[k] || 0, g.bestsImp[k] || 0) < r) { delete g.bests[k]; delete g.bestsAt[k]; delete g.bestsImp[k]; }
     if ((g.rush.at || 0) < r) g.rush = { high: 0, at: 0 };
-    for (const [k, v] of Object.entries(g.userDrills || {})) if (!live(v.updatedAt, v)) delete g.userDrills[k];
   }
   return p;
 }

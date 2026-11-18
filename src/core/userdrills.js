@@ -97,8 +97,25 @@ export function addUserDrill(gs, drill, now) {
   while (gs.userDrills[id]) id = 'u:' + randomId();
   gs.userDrills[id] = { ...drill, id, tags: (drill.tags || []).slice(), difficulty: drill.difficulty ?? null, at: now, updatedAt: now };
   gs.items = gs.items || {};
-  gs.items[id] = { interval: 0, ease: SCHED.startEase, due: nextMidnight(now, 1), seen: 1, updatedAt: now };
+  gs.items[id] = firstItem(now);
   return { ok: true, id };
+}
+
+/** Item state for a newly made drill: due at the next local midnight, the game mistake counted as one missed try. */
+const firstItem = (now) => ({ interval: 0, ease: SCHED.startEase, due: nextMidnight(now, 1), seen: 1, updatedAt: now });
+
+/**
+ * A profile reset clears progress, not the drills the user made. Carry the user drills (live ones and tombstones)
+ * from the old game state into the fresh one, and schedule each live drill again as if just made, so it comes back
+ * in mixed sessions. Mutates and returns `fresh`.
+ */
+export function carryUserDrills(old, fresh, now) {
+  const m = (old && old.userDrills) || {};
+  if (!Object.keys(m).length) return fresh;
+  fresh.userDrills = { ...m };
+  fresh.items = fresh.items || {};
+  for (const [id, d] of Object.entries(m)) if (!d.deleted) fresh.items[id] = firstItem(now);
+  return fresh;
 }
 
 /** Delete a drill: leaves a tombstone so no other device can bring it back. Its attempts stay in the log. */
