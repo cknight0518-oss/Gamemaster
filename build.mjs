@@ -38,12 +38,12 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <title>Gamemaster</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2EDE3">
+<meta name="theme-color" content="#E6E4DE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
 <style>${css}
-#gm-loading{margin:40vh auto 0;text-align:center;font-family:"DM Serif Display",Georgia,serif;font-size:24px;color:var(--muted)}
+#gm-loading{margin:40vh auto 0;text-align:center;font-family:var(--display);font-weight:800;font-stretch:125%;font-size:24px;color:var(--muted)}
 #gm-loading.err{font-family:system-ui,sans-serif;font-size:16px;color:var(--bad);padding:0 24px}
 </style>
 </head>

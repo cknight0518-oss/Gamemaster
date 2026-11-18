@@ -794,7 +794,7 @@ def run_c_features(browser, vp):
     ctx, page, errors = c_home(browser, vp, 'fixture')
     page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
     page.wait_for_timeout(600)
-    check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('LESSON CARD') and page.locator('.lessonboard svg').count() >= 1)
+    check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('Lesson card') and page.locator('.lessonboard svg').count() >= 1)
     check(P + 'lesson index shows the search routine', page.locator('.card.routine').count() == 1 and page.locator('.routine-steps li').count() == 3)
     rows = page.locator('.motifrow')
     check(P + 'lesson index lists the module\'s pattern lessons with accuracy', rows.count() == 2 and 'Not tried yet' in rows.first.inner_text() and 'The fork' in rows.first.inner_text(), rows.first.inner_text().replace('\n', ' | '))
@@ -1128,6 +1128,37 @@ def run_own_drills(browser, vp):
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
 
+# ---------------------------------------------------------------- park table look (redesign of 2026-11-18)
+
+def css(page, sel, prop):
+    return page.evaluate("([s,p])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[p]:null}", [sel, prop])
+
+def no_sideways(page):
+    return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+def run_park(browser, vp, scheme):
+    P = f'park {vp}-{scheme}: '
+    dark = scheme == 'dark'
+    errors = []
+    ctx = new_ctx(browser, vp, scheme)
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    ff = css(page, 'body', 'fontFamily') or ''
+    check(P + 'body font is Archivo', ff.replace('"', '').startswith('Archivo'), ff)
+    check(P + 'background layer present once', page.locator('.bokeh-layer').count() == 1)
+    pb = css(page, '.btn.primary', 'backgroundColor')
+    check(P + 'primary button is park green', pb == ('rgb(76, 175, 115)' if dark else 'rgb(31, 107, 59)'), pb)
+    if dark:
+        ink = css(page, '.btn.primary', 'color')
+        check(P + 'night primary ink is #0B1A10', ink == 'rgb(11, 26, 16)', ink)
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings .card')
+    cbg, cfg = css(page, '.settings .card', 'backgroundColor'), css(page, '.settings .card', 'color')
+    want = ('rgb(34, 45, 42)', 'rgb(236, 239, 234)') if dark else ('rgb(251, 250, 247)', 'rgb(28, 31, 30)')
+    check(P + 'card surface and text colours', (cbg, cfg) == want, f'{cbg} / {cfg}')
+    check(P + 'settings: no sideways scroll', no_sideways(page))
+    check(P + 'no console errors', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
 def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
@@ -1161,6 +1192,11 @@ def main():
                 try: run_c_features(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_c_features crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_park'):
+            for vp, scheme in (('phone', 'light'), ('phone', 'dark'), ('desktop', 'light'), ('desktop', 'dark')):
+                try: run_park(browser, vp, scheme)
+                except Exception as e:
+                    check(f'park {vp}-{scheme} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_shots'):
             for vp in ('phone', 'desktop'):
                 for scheme in ('light', 'dark'):

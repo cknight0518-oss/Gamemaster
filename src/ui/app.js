@@ -32,6 +32,8 @@ export function createApp({ root, store, hooks = {} }) {
   };
   const nav = h('nav', { class: 'topnav', 'aria-label': 'Main' });
   const main = h('main', { class: 'screen', id: 'screen' });
+  // the blurred park behind every screen: one fixed layer, drawn once
+  if (!document.querySelector('.bokeh-layer')) document.body.prepend(h('div', { class: 'bokeh-layer', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')));
   root.append(nav, main);
   const mqDesktop = window.matchMedia('(min-width:900px)');
   app.isDesktop = () => mqDesktop.matches;
