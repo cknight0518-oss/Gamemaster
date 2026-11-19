@@ -10,7 +10,7 @@ export const TOKENS = {
   light: {
     bg: '#DDDAD3', surface: '#FBFAF7', line: '#E5E2DA', ink: '#1C1F1E', ink2: '#3E4441', muted: '#4E5552',
     accent: '#1F6B3B', accentInk: '#1F6B3B', pillBg: '#ECEAE3', track: '#E2DFD7', good: '#1F6B3B', goodInk: '#FFFFFF',
-    goodLine: '#B9D3C1', bad: '#D23A2A', badLine: '#EBBDB5', btnBg: '#1F6B3B', btnInk: '#FFFFFF', chalk: '#F4D23E',
+    goodLine: '#B9D3C1', bad: '#D23A2A', badLine: '#EBBDB5', btnBg: '#1F6B3B', btnInk: '#FFFFFF', chalk: '#F4D23E', warn: '#D9861C',
     frame: '#FAF9F6', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#1F6B3B', badFlash: '#D23A2A',
     sqLight: '#EEEBE4', sqDark: '#56645C', coordOnLight: '#56645C', coordOnDark: '#E2E7E3',
     shadowBoard: '0 1px 2px rgba(20,30,20,.12),0 12px 24px rgba(20,30,20,.14),0 34px 60px -14px rgba(20,30,20,.32)',
@@ -21,7 +21,7 @@ export const TOKENS = {
   dark: {
     bg: '#172120', surface: '#222D2A', line: '#34413D', ink: '#ECEFEA', ink2: '#C3CBC6', muted: '#9AA59F',
     accent: '#4CAF73', accentInk: '#6FCB92', pillBg: '#2B3734', track: '#34413D', good: '#4CAF73', goodInk: '#0B1A10',
-    goodLine: '#2F5A40', bad: '#FF6B57', badLine: '#5A3530', btnBg: '#4CAF73', btnInk: '#0B1A10', chalk: '#F4D23E',
+    goodLine: '#2F5A40', bad: '#FF6B57', badLine: '#5A3530', btnBg: '#4CAF73', btnInk: '#0B1A10', chalk: '#F4D23E', warn: '#F0A04B',
     frame: '#2A3532', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#4CAF73', badFlash: '#FF6B57',
     sqLight: '#CBD0C8', sqDark: '#46544D', coordOnLight: '#46544D', coordOnDark: '#D5DCD7',
     shadowBoard: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 14px 26px rgba(0,0,0,.35),0 36px 64px -14px rgba(0,0,0,.6)',
@@ -71,6 +71,9 @@ export function boardCss(theme) {
 .cm-chessboard .markers .marker.gm-m-miss{fill:${t.badFlash};opacity:.45}
 .cm-chessboard .markers .marker.gm-m-book{fill:none;stroke:${t.chalk};stroke-width:3px}
 .cm-chessboard .markers .marker.gm-m-book-ring{fill:none;stroke:#161616;stroke-opacity:.35;stroke-width:2px}
+.cm-chessboard .markers .marker.gm-m-threat{fill:none;stroke:${t.badFlash};stroke-width:3.4px;stroke-dasharray:5 3;opacity:.95}
+.cm-chessboard .markers .marker.gm-m-cap-safe{fill:none;stroke:${t.goodFlash};stroke-width:4px;opacity:.95}
+.cm-chessboard .markers .marker.gm-m-cap-risky{fill:none;stroke:${t.warn};stroke-width:4px;opacity:.95}
 .cm-chessboard .markers .marker.gm-m-hint{stroke:${t.hint};stroke-width:3.4px;opacity:.95;animation:gm-pulse 1.1s ease-in-out infinite alternate}
 .gm-calm .cm-chessboard .markers .marker.gm-m-good,.gm-calm .cm-chessboard .markers .marker.gm-m-bad{--gm-flash-peak:.4}
 @keyframes gm-flash{0%{opacity:var(--gm-flash-peak,.8)}55%{opacity:calc(var(--gm-flash-peak,.8) * .75)}100%{opacity:0}}
@@ -118,6 +121,12 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-chess .gm-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0}
 
 /* ===== buttons, lesson, review ===== */
+.gm-play .gm-player{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px;min-height:36px;font-weight:700;font-size:15px}
+.gm-play .gm-clock{font:700 18px/1 ${FONT};font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:8px;background:${t.pillBg};color:${t.ink};min-width:72px;text-align:center}
+.gm-play .gm-clock.run{background:${t.ink};color:${t.surface}}
+.gm-play .gm-clock.low.run{background:${t.bad};color:#fff}
+.gm-play-moves{margin:8px 2px 0;font:500 14px/1.5 ${FIG};color:${t.ink2};white-space:nowrap;overflow-x:auto;min-height:22px}
+.gm-play-end:empty{display:none}
 .gm-ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .gm-btn{appearance:none;-webkit-appearance:none;min-height:44px;min-width:44px;padding:8px 16px;font:600 15px/1.2 ${FONT};
   color:${t.ink};background:${t.surface};border:0;border-radius:999px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}

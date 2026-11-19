@@ -1,4 +1,12 @@
 // Small DOM + formatting helpers (no framework).
+/** The eye button that turns board help on and off (the Settings switch, from beside the board). onChange(on) after a flip. */
+export function helpToggle(app, onChange) {
+  const b = h('button', { class: 'iconbtn flat helptoggle', 'aria-label': 'Board help', onClick: () => { const on = !app.prefs().boardHelp; app.setPref('boardHelp', on); draw(); app.toast(on ? 'Board help on: threats and captures are ringed.' : 'Board help off.', 1800); onChange && onChange(on); } });
+  const draw = () => { b.innerHTML = app.icon.eye; b.setAttribute('aria-pressed', String(!!app.prefs().boardHelp)); };
+  draw();
+  return b;
+}
+
 export function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   if (attrs) for (const k of Object.keys(attrs)) {

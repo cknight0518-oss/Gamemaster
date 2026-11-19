@@ -8,6 +8,18 @@
 import { installCss } from './css.js';
 import { MARKERS_SVG } from './markers-sprite.js';
 import { h, Timers, prefersReducedMotion } from './dom.js';
+import { threatenedSquares, captureVerdicts } from './boardhelp.js';
+
+// Board help (Settings, and the eye button on drill screens) is one switch for every live board. A board takes part
+// when it was built with opts.help !== false and has move input on: threats are shown for the side it lets the user move.
+const HELP = { on: false };
+const LIVE = new Set();
+/** Turn board help on or off everywhere; live boards redraw at once. */
+export function setBoardHelp(on) {
+  HELP.on = !!on;
+  for (const b of LIVE) b._drawHelp();
+}
+export function boardHelpOn() { return HELP.on; }
 
 /** Make sure the two sprite hosts exist before any board is built, so cm-chessboard never tries an XHR. */
 export function ensureHosts(deps) {
@@ -63,7 +75,12 @@ export class GmBoard {
       miss: { class: 'gm-m-miss', slice: 'markerSquare' },
       book: { class: 'gm-m-book', slice: 'markerInset' },
       bookRing: { class: 'gm-m-book-ring', slice: 'markerInsetRing' },
+      threat: { class: 'gm-m-threat', slice: 'markerCircle' },
+      capSafe: { class: 'gm-m-cap-safe', slice: 'markerCircle' },
+      capRisky: { class: 'gm-m-cap-risky', slice: 'markerCircle' },
     };
+    this.helpAllowed = opts.help !== false;
+    this.helpColor = null;
 
     this.el = h('div', { class: 'gm-board' });
     this.wrap = h('div', { class: 'gm-board-wrap' + (opts.mini ? ' gm-mini' : ' lift') + (opts.calm ? ' gm-calm' : '') }, this.el);
@@ -87,6 +104,7 @@ export class GmBoard {
       extensions,
     });
     this._skin();
+    LIVE.add(this);
   }
 
   _skin() {
@@ -109,7 +127,29 @@ export class GmBoard {
   setPosition(fen, animated = true) {
     if (this.dead) return Promise.resolve();
     this.fenNow = fen;
+    this._drawHelp();
     try { return this.board.setPosition(fen, animated).catch(() => {}); } catch (e) { return Promise.resolve(); }
+  }
+
+  // ---- board help ----
+
+  /** Whether this board shows help right now. */
+  get helping() { return HELP.on && this.helpAllowed && !!this.helpColor && !this.dead; }
+  /** Allow or forbid help on this one board (e.g. Rush). */
+  setHelpAllowed(on) { this.helpAllowed = !!on; this._drawHelp(); }
+  _drawHelp() {
+    if (this.dead) return;
+    this._remove('threat');
+    if (!this.helping) { this._clearCaps(); return; }
+    const Chess = this.deps && this.deps.Chess;
+    if (!Chess) return;
+    for (const sq of threatenedSquares(Chess, this.fenNow, this.helpColor)) this._add('threat', sq);
+  }
+  _clearCaps() { this._remove('capSafe'); this._remove('capRisky'); }
+  _showCaps(moves) {
+    this._clearCaps();
+    if (!this.helping || !this.deps.Chess) return;
+    for (const v of captureVerdicts(this.deps.Chess, this.fenNow, moves)) this._add(v.safe ? 'capSafe' : 'capRisky', v.to);
   }
 
   setOrientation(color, animated = true) {
@@ -155,6 +195,8 @@ export class GmBoard {
     if (this.dead) return;
     this.getMoves = getMoves;
     this.onMove = onMove;
+    this.helpColor = color === 'b' ? 'b' : 'w';
+    this._drawHelp();
     if (this.inputOn) { try { this.board.disableMoveInput(); } catch (e) { /* ignore */ } }
     this.board.enableMoveInput(ev => this._handle(ev), color === 'b' ? this.COLOR.black : this.COLOR.white);
     this.inputOn = true;
@@ -166,7 +208,7 @@ export class GmBoard {
     if (!on) this._clearDots();
   }
 
-  _clearDots() { if (!this.dead) try { this.board.removeLegalMovesMarkers(); } catch (e) { /* ignore */ } }
+  _clearDots() { if (!this.dead) try { this.board.removeLegalMovesMarkers(); } catch (e) { /* ignore */ } this._clearCaps(); }
 
   _handle(ev) {
     const T = this.deps.INPUT_EVENT_TYPE;
@@ -179,6 +221,7 @@ export class GmBoard {
         this.clearHint();
         this._clearDots();
         try { this.board.addLegalMovesMarkers(moves); } catch (e) { /* ignore */ }
+        this._showCaps(moves);
         return true;
       }
       case T.validateMoveInput: {
@@ -223,6 +266,7 @@ export class GmBoard {
   destroy() {
     if (this.dead) return;
     this.dead = true;
+    LIVE.delete(this);
     this.accepting = false;
     this.timers.destroy();
     try { this.board.destroy(); } catch (e) { /* ignore */ }

@@ -1310,6 +1310,97 @@ def run_park(browser, vp, scheme):
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
 
+def play_moves(page):
+    return page.evaluate("(document.querySelector('.gm-play-moves')||{}).textContent||''")
+
+def run_play(browser, vp):
+    """Board help and Play the computer."""
+    mobile = vp == 'phone'
+    P = vp + ': play: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    # ---- Settings switch
+    page.evaluate("window.__gm.app.go('settings')")
+    page.wait_for_selector('.settings')
+    sw = page.get_by_role('switch', name='Board help')
+    check(P + 'Settings has a Board help switch, off by default', sw.count() == 1 and sw.get_attribute('aria-checked') == 'false')
+    # ---- board help on a crafted position: 1.e4 d5, White to move: e4 hangs, exd5 is a safe capture
+    page.evaluate("window.__gm.app.setPref('boardHelp', true)")
+    page.evaluate("""()=>{const a=window.__gm.app; a.go('home'); a.holdRefresh=true; const g=a.game(); const host=document.createElement('div'); host.id='pgtest'; host.style.maxWidth='420px';
+      document.querySelector('main').prepend(host);
+      window.__pg=g.renderPlay(host,{...a.ctx('play'),state:{userColor:'w',rating:800,clock:'none',sans:['e4','d5'],clocks:{w:null,b:null},helpUsed:false,startedAt:Date.now()},helpOn:()=>true,onEnd:()=>{}});}""")
+    page.wait_for_selector('#pgtest .gm-board svg')
+    page.wait_for_timeout(300)
+    check(P + 'help on: the attacked, undefended e4 pawn is ringed', page.locator('#pgtest .marker.gm-m-threat').count() == 1)
+    page.evaluate("document.getElementById('pgtest').scrollIntoView({block:'center'})")
+    tap(page, mobile, 'e4'); page.wait_for_timeout(250)
+    check(P + 'picking up e4 rings exd5 as a safe capture', page.locator('#pgtest .marker.gm-m-cap-safe').count() == 1 and page.locator('#pgtest .marker.gm-m-cap-risky').count() == 0)
+    page.evaluate("window.__gm.app.setPref('boardHelp', false)")
+    page.wait_for_timeout(100)
+    check(P + 'help off: the rings go at once', page.locator('#pgtest .marker.gm-m-threat').count() == 0 and page.locator('#pgtest .marker.gm-m-cap-safe').count() == 0)
+    page.evaluate("window.__gm.app.setPref('boardHelp', true)")
+    check(P + 'help back on: threat ring returns', page.locator('#pgtest .marker.gm-m-threat').count() == 1)
+    page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove()")
+    # ---- eye button in a quick session, none in Rush, and no rings in Rush
+    page.evaluate("window.__gm.app.startQuick()")
+    page.wait_for_selector('.sess .gm-board svg', timeout=10000)
+    eye = page.locator('.sess-head .helptoggle')
+    check(P + 'quick session has the board help eye, pressed', eye.count() == 1 and eye.get_attribute('aria-pressed') == 'true')
+    page.evaluate("window.__gm.app.go('session',{kind:'rush'})"); page.wait_for_selector('.rushclock .clock', timeout=8000)
+    page.wait_for_timeout(1500)
+    check(P + 'Rush: no eye button and no help rings', page.locator('.sess-head .helptoggle').count() == 0 and page.locator('.marker.gm-m-threat').count() == 0)
+    # ---- a real game from Train
+    page.evaluate("window.__gm.app.go('train')")
+    page.wait_for_selector('.playcta')
+    check(P + 'Train has a Play the computer card at 800', '800' in page.locator('.playcta').inner_text())
+    page.locator('.playcta .btn.primary').click()
+    page.wait_for_selector('.playsetup')
+    check(P + 'set-up shows the rating 800', page.locator('.playrating').inner_text().strip() == '800')
+    page.locator('.playsetup .seg[aria-label="Your colour"] button', has_text='White').click()
+    page.locator('.playsetup .seg[aria-label="Clock"] button', has_text='5+3').click()
+    page.locator('.playsetup .btn.primary').click()
+    page.wait_for_selector('.gm-play .gm-board svg', timeout=10000)
+    clocks = page.locator('.gm-play .gm-clock')
+    check(P + 'two clocks at 5:00', clocks.count() == 2 and clocks.nth(1).inner_text() in ('5:00', '4:59'), clocks.nth(1).inner_text() if clocks.count() > 1 else '')
+    check(P + 'eye button on the game screen', page.locator('.playbar .helptoggle').count() == 1)
+    page.evaluate("document.querySelector('.gm-play .gm-board').scrollIntoView({block:'center'})")
+    tap(page, mobile, 'e2'); page.wait_for_timeout(150); tap(page, mobile, 'e4')
+    try:
+        page.wait_for_function("(document.querySelector('.gm-play-moves')||{}).textContent.trim().split(/\\s+/).length>=3", timeout=30000)
+        ok = True
+    except Exception: ok = False
+    check(P + 'the computer answers 1.e4', ok, play_moves(page))
+    page.wait_for_timeout(300)
+    check(P + 'status says it is your move', 'Your move' in page.locator('.gm-play .gm-statusline').inner_text())
+    # leave and come back: the game is kept
+    page.evaluate("window.__gm.app.go('train')")
+    page.wait_for_selector('.playcta')
+    check(P + 'Train offers to carry on the game', 'Carry on your game' in page.locator('.playcta').inner_text())
+    page.locator('.playcta .btn.primary').click()
+    page.wait_for_selector('.gm-play .gm-board svg', timeout=10000)
+    check(P + 'the game comes back with its moves', play_moves(page).strip().startswith('1.'), play_moves(page))
+    # resign: two taps
+    page.get_by_role('button', name='Resign').click()
+    check(P + 'first tap asks to confirm', page.get_by_role('button', name='Tap again to resign').count() == 1)
+    page.get_by_role('button', name='Tap again to resign').click()
+    page.wait_for_selector('.playend', timeout=5000)
+    end = page.locator('.playend').inner_text()
+    check(P + 'end panel: lost by resignation, rating 800 -> 776', 'You lost by resignation' in end and '800 → 776' in end, end.replace('\n', ' | ')[:200])
+    pgn = page.locator('.pgnbox').input_value()
+    check(P + 'PGN has the result, players and moves', '[Result "0-1"]' in pgn and '[Black "Computer (800)"]' in pgn and '1. e4' in pgn, pgn[:300])
+    saved = page.evaluate("(()=>{const c=window.__gm.store.gameState('chess').settings.cpu;return {r:c.rating,n:c.played,g:c.games.length,h:c.games[0].help}})()")
+    check(P + 'rating and game saved in settings', saved == {'r': 776, 'n': 1, 'g': 1, 'h': True}, str(saved))
+    check(P + 'Save PGN offered (downloads)', page.get_by_role('button', name='Save PGN').count() == 1)
+    page.get_by_role('button', name='Review this game').click()
+    page.wait_for_selector('.gm-movelist .gm-mv', timeout=8000)
+    check(P + 'Review this game opens it in Review a game', page.locator('.gm-movelist .gm-mv').count() >= 2)
+    page.evaluate("window.__gm.app.go('play')")
+    page.wait_for_selector('.playsetup')
+    check(P + 'set-up now shows 776 and the recent game', page.locator('.playrating').inner_text().strip() == '776' and 'You lost by resignation' in page.locator('.playrecent').inner_text())
+    check(P + 'no horizontal scroll on the set-up', page.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"))
+    shot(page, f'play-setup-{vp}')
+    check(P + 'no console errors', not errors, '; '.join(errors)[:300])
+    ctx.close()
+
 def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
@@ -1343,6 +1434,11 @@ def main():
                 try: run_c_features(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_c_features crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_play'):
+            for vp in ('phone', 'desktop'):
+                try: run_play(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_play crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_park'):
             for vp, scheme in (('phone', 'light'), ('phone', 'dark'), ('desktop', 'light'), ('desktop', 'dark')):
                 try: run_park(browser, vp, scheme)
