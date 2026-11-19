@@ -79,3 +79,12 @@ Where the styling lives:
 - Review screenshots: `.venv/Scripts/python.exe tests/ui/park_shots.py` (all screens, phone and desktop, light and
   dark, into `shots/park-*`) and `tests/ui/park_pieces.py` (white pieces on light squares).
 - Smoke checks for the look are in `run_park` (`tests/ui/smoke.py run_park` runs just that group).
+
+## Board help and Play the computer
+
+- Board help (pref `boardHelp`, Settings switch and the eye button `.helptoggle`): `src/chess/boardhelp.js` decides
+  threatened pieces and safe/risky captures; `GmBoard` draws them (`gm-m-threat`, `gm-m-cap-safe`, `gm-m-cap-risky`)
+  on every board with move input, except Rush (`help: false`). `setBoardHelp` switches all live boards at once.
+- Play the computer (`play` screen, `src/ui/screens/play.js`; board and clocks in `src/chess/play.js`; rating maths,
+  move choice and PGN in `src/chess/cpu.js`). Rating and the last 20 games live in `gs.settings.cpu`. A win with
+  board help on counts half. Leaving mid-game pauses it for this page visit. Smoke group: `run_play`.

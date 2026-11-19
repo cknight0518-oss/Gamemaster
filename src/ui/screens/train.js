@@ -1,5 +1,6 @@
 import { tagAccuracyText } from './motifutil.js';
 import { h, plural } from '../util.js';
+import { cpuData, hasPausedGame } from './play.js';
 
 // Learning-session setup (also the "Train" nav target).
 export function trainScreen(app, params, host) {
@@ -27,6 +28,15 @@ export function trainScreen(app, params, host) {
     h('h3', null, 'Quick session'),
     h('p', { class: 'muted' }, `${app.quickLength()} items mixed from reviews, weak spots and new material.`),
     h('button', { class: 'btn primary block', onClick: () => app.startQuick() }, 'Start quick session')));
+
+  if (game.renderPlay) {
+    const resume = hasPausedGame(game);
+    const r = cpuData(store, game).rating;
+    wrap.append(h('div', { class: 'card playcta' },
+      h('h3', null, 'Play the computer'),
+      h('p', { class: 'muted' }, resume ? 'Your game is waiting, with the clocks stopped.' : `A full game against a computer that plays at your level (now ${r}). You get the PGN afterwards for Review a game.`),
+      h('button', { class: 'btn primary block', onClick: () => { if (!app.requireLibs(game)) return; app.go('play'); } }, resume ? 'Carry on your game' : 'Play the computer')));
+  }
 
   const card = h('div', { class: 'card' });
   card.append(h('h3', null, 'Learning session'),

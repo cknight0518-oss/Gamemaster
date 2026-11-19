@@ -1,4 +1,4 @@
-import { h, clear, humanize, fmtDuration, paragraphs, shuffleSeed, moduleShort } from '../util.js';
+import { h, clear, humanize, fmtDuration, paragraphs, shuffleSeed, moduleShort, helpToggle } from '../util.js';
 import { icon } from '../icons.js';
 import { play } from '../sound.js';
 import { lessonLinkLabel } from './motifutil.js';
@@ -78,8 +78,9 @@ export function sessionScreen(app, params, host) {
   const soundBtn = h('button', { class: 'iconbtn flat', 'aria-label': 'Toggle sound', onClick: toggleSound });
   const flipBtn = h('button', { class: 'iconbtn flat', 'aria-label': 'Flip board', hidden: true, onClick: () => handle && handle.flip && handle.flip() }, h('span', { html: icon.flip }));
   const backBtn = h('button', { class: 'iconbtn', 'aria-label': 'Leave session', onClick: leaveDialog }, h('span', { html: icon.back }));
+  const eyeBtn = kind === 'rush' ? null : helpToggle(app);
   const helpBtn = (kind === 'quick' || kind === 'placement') ? app.tutorial.button(kind, 'iconbtn flat') : null; // no "?" in Rush: the clock is running
-  const head = h('div', { class: 'sess-head' }, backBtn, crumb, count, flipBtn, helpBtn, soundBtn, kind === 'placement' ? null : pill);
+  const head = h('div', { class: 'sess-head' }, backBtn, crumb, count, flipBtn, eyeBtn, helpBtn, soundBtn, kind === 'placement' ? null : pill);
   const barFill = h('i', { style: { width: '0%' } });
   // Ten segments (one per planned item) when the session is short enough; a plain bar for long and open-ended ones.
   const segs = h('div', { class: 'segs', 'aria-hidden': 'true' });

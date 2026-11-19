@@ -36,7 +36,12 @@ export function reviewScreen(app, params, host) {
     const box = h('div', { class: 'card' });
     wrap.append(box);
     if (tools.length > 1) box.append(h('h3', null, t.title));
-    try { const r = t.render(box, Object.assign(app.ctx('lesson'), { mountCoach: (el, spec) => createCoachPanel(el, spec), ownDrills: ownDrillsApi(app, game) })); if (r) handles.push(r); } catch (e) { console.error(e); box.append(h('p', { class: 'muted' }, 'This tool could not be drawn.')); }
+    try {
+      const r = t.render(box, Object.assign(app.ctx('lesson'), { mountCoach: (el, spec) => createCoachPanel(el, spec), ownDrills: ownDrillsApi(app, game) }));
+      if (r) handles.push(r);
+      // a game handed over from Play the computer (params.pgn) loads straight away
+      if (r && params.pgn && r.loadPgn) { r.loadPgn(params.pgn); delete params.pgn; }
+    } catch (e) { console.error(e); box.append(h('p', { class: 'muted' }, 'This tool could not be drawn.')); }
   }
   wrap.append(h('p', { class: 'muted', style: 'font-size:12px;margin:10px 2px 0' }, 'Engine: Stockfish 19 (GPLv3), stockfishchess.org'));
   return () => handles.forEach(x => { try { x.destroy && x.destroy(); } catch (e) { /* */ } });

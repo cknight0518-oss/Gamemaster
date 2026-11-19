@@ -11,9 +11,11 @@ import { renderDrill } from './renderer.js';
 import { renderLesson, renderMini, renderMotifExample, describeMotifExample, chessCoachTools } from './lesson.js';
 import { reviewTool } from './review.js';
 import { installCss, boardCss } from './css.js';
-import { ensureHosts } from './board.js';
+import { ensureHosts, setBoardHelp, boardHelpOn } from './board.js';
 import { isOwnDrill, OWN_MODULE } from './owndrills.js';
 import { figurine, figurineLine } from './figurine.js';
+import { renderPlay } from './play.js';
+import * as cpuLogic from './cpu.js';
 
 export { boardCss, installCss } from './css.js';
 export * as logic from './logic.js';
@@ -21,6 +23,8 @@ export * as drills from './drills.js';
 export { playLine, legalMoves, chessCoachTools, describeMotifExample, motifShowPlan } from './lesson.js';
 export * as owndrills from './owndrills.js';
 export { figurine, figurineLine } from './figurine.js';
+export * as cpu from './cpu.js';
+export { canMate, newPlayState } from './play.js';
 
 const REQUIRED = ['Chess', 'Chessboard', 'COLOR', 'INPUT_EVENT_TYPE', 'Markers', 'MARKER_TYPE', 'PromotionDialog', 'PROMOTION_DIALOG_RESULT_TYPE'];
 
@@ -109,6 +113,12 @@ export function createChessGame(content) {
     describeMotifExample(example) { return game.deps ? describeMotifExample(game.deps.Chess, example) : null; },
     /** play_line + legal_moves for the lesson coach (needs init). */
     coachTools() { return game.deps ? chessCoachTools(game.deps.Chess) : []; },
+    /** Play the computer: the board, clocks and moves of one game (play.js); rating and saving live in the shell. */
+    renderPlay(container, ctx) { return renderPlay(game, container, ctx); },
+    cpu: cpuLogic,
+    /** Board help (threat rings, safe/risky capture rings) on every board that takes part; see board.js. */
+    setBoardHelp,
+    boardHelpOn,
     boardCss,
     installCss,
   };
