@@ -193,7 +193,8 @@ export function renderPlay(game, container, ctx = {}) {
     drawClocks();
     resignBtn.hidden = true;
     say(cpu.resultLine(result, reason, you) + '.');
-    snd(cpu.userScore(result, you) === 1 ? 'good' : 'bad');
+    const sc = cpu.userScore(result, you);
+    if (sc !== 0.5) snd(sc === 1 ? 'good' : 'bad');
     const rec = {
       userColor: you, rating: s.rating, clock: s.clock, sans: s.sans.slice(), result, reason, helpUsed: !!s.helpUsed,
       startedAt: s.startedAt, endedAt: Date.now(),

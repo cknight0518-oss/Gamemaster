@@ -59,7 +59,7 @@ class Run {
 
   makeBoard(opts) {
     this.board = new GmBoard(this.deps, this.root, {
-      theme: this.ctx.theme, calm: this.ctx.calm, help: this.ctx.mode !== 'rush',
+      theme: this.ctx.theme, calm: this.ctx.calm, help: this.ctx.mode !== 'rush' && this.ctx.mode !== 'placement', // no help where the score is a measurement
       animationMs: this.fast ? 140 : 260, ...opts,
     });
     this.statusEl = h('div', { class: 'gm-statusline', 'aria-live': 'polite' });

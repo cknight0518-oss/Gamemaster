@@ -78,7 +78,7 @@ export function sessionScreen(app, params, host) {
   const soundBtn = h('button', { class: 'iconbtn flat', 'aria-label': 'Toggle sound', onClick: toggleSound });
   const flipBtn = h('button', { class: 'iconbtn flat', 'aria-label': 'Flip board', hidden: true, onClick: () => handle && handle.flip && handle.flip() }, h('span', { html: icon.flip }));
   const backBtn = h('button', { class: 'iconbtn', 'aria-label': 'Leave session', onClick: leaveDialog }, h('span', { html: icon.back }));
-  const eyeBtn = kind === 'rush' ? null : helpToggle(app);
+  const eyeBtn = kind === 'rush' || kind === 'placement' ? null : helpToggle(app);
   const helpBtn = (kind === 'quick' || kind === 'placement') ? app.tutorial.button(kind, 'iconbtn flat') : null; // no "?" in Rush: the clock is running
   const head = h('div', { class: 'sess-head' }, backBtn, crumb, count, flipBtn, eyeBtn, helpBtn, soundBtn, kind === 'placement' ? null : pill);
   const barFill = h('i', { style: { width: '0%' } });

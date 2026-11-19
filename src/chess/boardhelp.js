@@ -38,15 +38,17 @@ export function threatenedSquares(Chess, fen, color) {
 /** For chess.js verbose moves (all from one square), the captures as [{to, safe}]. Non-captures are skipped. */
 export function captureVerdicts(Chess, fen, moves) {
   const out = [];
-  for (const m of moves || []) {
-    if (!m || !m.captured) continue;
-    const c = load(Chess, fen);
-    if (!c) return [];
+  const caps = (moves || []).filter(m => m && m.captured);
+  if (!caps.length) return out;
+  const c = load(Chess, fen);
+  if (!c) return out;
+  for (const m of caps) {
     let ok = false;
     try { ok = !!c.move({ from: m.from, to: m.to, promotion: m.promotion || 'q' }); } catch (e) { ok = false; }
     if (!ok) continue;
     const mover = m.promotion || m.piece;
     const attacked = c.isAttacked(m.to, m.color === 'w' ? 'b' : 'w');
+    c.undo();
     out.push({ to: m.to, safe: !attacked || VALUE[m.captured] >= VALUE[mover] });
   }
   return out;

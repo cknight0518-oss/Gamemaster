@@ -24,7 +24,7 @@ export function settingsScreen(app, params, host) {
       row('Piece set', seg([['staunty', 'Staunty'], ['classic', 'Classic']], P.pieceSet || 'staunty', v => { app.setPref('pieceSet', v); app.hooks.setPieceSet && app.hooks.setPieceSet(v); redraw(); }, 'Piece set')),
       row('Sound', sw(P.sound !== false, v => { app.setPref('sound', v); redraw(); }, 'Sound'), 'Wooden clack on moves'),
       row('Calm mode', sw(P.calm, v => { app.setPref('calm', v); redraw(); }, 'Calm mode'), 'No sound, no shimmer, smaller feedback'),
-      row('Board help', sw(P.boardHelp, v => { app.setPref('boardHelp', v); redraw(); }, 'Board help'), 'Rings your pieces that are under threat. When you pick up a piece, its captures get a green ring when safe and an amber one when the piece you take is defended and you lose material. Not used in Rush.')));
+      row('Board help', sw(P.boardHelp, v => { app.setPref('boardHelp', v); redraw(); }, 'Board help'), 'Rings your pieces that are under threat. When you pick up a piece, its captures get a green ring when safe and an amber one when the piece you take is defended and you lose material. Not used in Rush or Placement.')));
 
   // Sessions
   const gs = game ? store.gameState(game.id) : null;
