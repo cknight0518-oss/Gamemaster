@@ -10,6 +10,7 @@ import { parsePgn, formatMark, sideName, START_FEN } from './logic.js';
 import { getEngine } from './engine.js';
 import { analyseGame, gameKey, cacheGet, cachePut, formatScore, winPct, pvToSan, MARKS, DEFAULTS } from './analysis.js';
 import { makeCoachTools } from './coachtools.js';
+import { userSide, splitMoveRefs, readableMoveRefs } from './moveref.js';
 import { analyseForDrill, buildOwnDrill, suggestTheme, THEMES, THEME_LABELS, LIMITS as OWN_LIMITS } from './owndrills.js';
 
 const LABEL_TEXT = { inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder' };
@@ -25,6 +26,9 @@ const REVIEW_CSS = `
 .gm-ana table{border-collapse:collapse;font-size:14px;margin:6px 0}
 .gm-ana th,.gm-ana td{padding:3px 12px 3px 0;text-align:left;font-weight:400}
 .gm-ana th{font-weight:600}
+.gm-mvref{display:inline;margin:0;padding:0 4px;border:0;border-radius:6px;font:inherit;font-weight:700;color:inherit;background:var(--trackCard,#e2dfd7);cursor:pointer}
+.gm-mvref:hover,.gm-mvref:focus-visible{text-decoration:underline}
+span.gm-mvref{cursor:default}
 .gm-mv.f-inaccuracy{box-shadow:inset 0 -3px 0 #c9a227}
 .gm-mv.f-mistake{box-shadow:inset 0 -3px 0 #d9822b}
 .gm-mv.f-blunder{box-shadow:inset 0 -3px 0 var(--bad,#9b3b2e)}
@@ -119,6 +123,7 @@ export function reviewTool(game) {
       let ply = 0;           // 0 = start position, n = after move n
       let board = null;
       let flipped = false;
+      let side = null;         // the side the user played ('w' | 'b'), or null when the PGN does not say
       const marks = new Map(); // ply -> note
       let analysis = null;     // result of analyseGame for the loaded game (or null)
       let anaState = 'idle';   // idle | running | unavailable | error | cancelled | done
@@ -170,7 +175,7 @@ export function reviewTool(game) {
       function reset() {
         resetAnalysis();
         closeDrill();
-        parsed = null; ply = 0; marks.clear(); flipped = false;
+        parsed = null; ply = 0; marks.clear(); flipped = false; side = null;
         if (board) { board.destroy(); board = null; }
         clear(gameArea); gameArea.hidden = true;
         inputArea.hidden = false;
@@ -185,7 +190,9 @@ export function reviewTool(game) {
         if (board) { board.destroy(); board = null; }
         resetAnalysis();
         closeDrill();
-        parsed = r; ply = 0; marks.clear(); flipped = false;
+        parsed = r; ply = 0; marks.clear();
+        side = userSide(r.headers, ctx.playerName);
+        flipped = side === 'b';   // review from the side the user played
         const hit = cacheGet(gameKey(r, { movetime: DEFAULTS.movetime, depth: ctx.engineDepth || DEFAULTS.depth }));
         if (hit) { analysis = hit; anaState = 'done'; }
         inputArea.hidden = true;   // "Load another game" in the header brings it back
@@ -228,7 +235,7 @@ export function reviewTool(game) {
         const sideCol = h('div', { class: 'gm-rv-side' });
         gameArea.appendChild(h('div', { class: 'gm-rv-grid' }, boardCol, sideCol));
 
-        board = new GmBoard(deps, boardCol, { fen: parsed.startFen, orientation: 'white', theme: ctx.theme, calm: ctx.calm, interactive: false });
+        board = new GmBoard(deps, boardCol, { fen: parsed.startFen, orientation: flipped ? 'black' : 'white', theme: ctx.theme, calm: ctx.calm, interactive: false });
 
         stepEl = h('span', { class: 'gm-step', 'aria-live': 'polite' });
         const mk = (key, label, aria, fn, cls) => (navBtns[key] = h('button', { type: 'button', class: 'gm-btn' + (cls ? ' ' + cls : ''), 'aria-label': aria, text: label, onclick: fn }));
@@ -525,6 +532,7 @@ export function reviewTool(game) {
         const hd = parsed.headers;
         lines.push('Game: ' + (hd.White || 'White') + ' (White' + (hd.WhiteElo ? ', ' + hd.WhiteElo : '') + ') vs ' + (hd.Black || 'Black') + ' (Black' + (hd.BlackElo ? ', ' + hd.BlackElo : '') + ')'
           + (hd.Event ? ', ' + hd.Event : '') + (hd.Date ? ', ' + hd.Date : '') + (parsed.result && parsed.result !== '*' ? ', result ' + parsed.result : '') + (hd.Termination ? ' (' + hd.Termination + ')' : ''));
+        if (side) lines.push('Chris played ' + sideName(side) + '.');
         lines.push('Moves: ' + numberedLine(parsed.startFen, parsed.moves.map(m => m.san)));
         const m = ply ? parsed.moves[ply - 1] : null;
         const fen = fenAt(ply);
@@ -550,6 +558,7 @@ export function reviewTool(game) {
         'Explain WHY moves are good or bad in plain words. Ground every concrete claim in the engine data below and in your tools. Never invent variations: before you state any line or position, call a tool to check it (play_line to verify moves, engine_analyse for what is best, legal_moves for what is possible). If a tool disagrees with your intuition, trust the tool and say so.',
         'When the engine data shows a better move, explain the idea behind it (the threat, tactic or plan) and the thinking process that would have found it, such as looking at checks, captures and threats for both sides.',
         'Keep answers under 150 words unless Chris asks for more, because they may be read aloud. Use SAN for moves, say “White” and “Black”, and write no tables or long lists. If the data does not cover something, say so rather than guessing.',
+        'Chris finds dotted move numbers like “14...Nxe5” hard to read. When you mention a move from the game, say whose move it was and its number in words, then the move with what it does, for example “your 14th move, Nxe5 (knight takes on e5)” or “White’s reply on move 15, Bb5+”. For a line of several moves, describe it in a short sentence rather than a string of notation.',
       ].join('\n');
 
       function mountCoach() {
@@ -560,10 +569,25 @@ export function reviewTool(game) {
             system: COACH_SYSTEM,
             context: () => (parsed ? stateSummary() : ''),
             tools: makeCoachTools({ Chess: deps.Chess, getEngine }),
+            formatReply: text => coachReply(text),
+            speechText: text => readableMoveRefs(text, refOpts()),
             starters: ['Why was this move bad?', 'What should I have been thinking here?', 'Where did the game turn?'],
             speakReplies: false,
           }) || null;
         } catch (e) { if (typeof console !== 'undefined') console.error(e); }
+      }
+
+      // the coach's move references ("14...Nxe5") as "your move 14, ♘xe5"; ones from this game jump the board there
+      const refOpts = () => ({ moves: parsed ? parsed.moves : [], side, headers: parsed ? parsed.headers : {} });
+      function coachReply(text) {
+        const frag = document.createDocumentFragment();
+        for (const p of splitMoveRefs(text, refOpts())) {
+          if (typeof p === 'string') { frag.append(p); continue; }
+          frag.append(p.ply
+            ? h('button', { type: 'button', class: 'gm-mvref fig', title: 'Show ' + p.raw + ' on the board', text: p.label, onclick: () => goto(p.ply) })
+            : h('span', { class: 'gm-mvref fig', title: p.raw, text: p.label }));
+        }
+        return frag;
       }
 
       function fenAt(n) { return n === 0 ? parsed.startFen : parsed.moves[n - 1].fen; }

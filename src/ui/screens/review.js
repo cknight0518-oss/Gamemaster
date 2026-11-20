@@ -37,7 +37,7 @@ export function reviewScreen(app, params, host) {
     wrap.append(box);
     if (tools.length > 1) box.append(h('h3', null, t.title));
     try {
-      const r = t.render(box, Object.assign(app.ctx('lesson'), { mountCoach: (el, spec) => createCoachPanel(el, spec), ownDrills: ownDrillsApi(app, game) }));
+      const r = t.render(box, Object.assign(app.ctx('lesson'), { mountCoach: (el, spec) => createCoachPanel(el, spec), ownDrills: ownDrillsApi(app, game), playerName: app.store.profileName() }));
       if (r) handles.push(r);
       // a game handed over from Play the computer (params.pgn) loads straight away
       if (r && params.pgn && r.loadPgn) { r.loadPgn(params.pgn); delete params.pgn; }
