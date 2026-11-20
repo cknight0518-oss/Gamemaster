@@ -372,6 +372,7 @@ details.routine>summary{cursor:pointer;min-height:44px;display:flex;align-items:
 
 /* pages with tools (review) */
 .toolwrap{max-width:900px;margin:0 auto}
+.toolwrap.wide{max-width:1180px}
 
 @media (min-width:900px){
   .topnav{position:relative;z-index:2;display:flex;align-items:center;gap:4px;margin:16px 28px 0;padding:6px 8px 6px 20px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow-card)}

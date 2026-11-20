@@ -13,6 +13,8 @@ import { makeCoachTools } from './coachtools.js';
 import { analyseForDrill, buildOwnDrill, suggestTheme, THEMES, THEME_LABELS, LIMITS as OWN_LIMITS } from './owndrills.js';
 
 const LABEL_TEXT = { inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder' };
+const LINE_AUTOPLAY = 6;     // "Show the better line" plays this many half-moves by itself (3 each side), then waits
+const LINE_STEP_MS = 1000;   // pause between autoplayed moves
 
 const REVIEW_CSS = `
 .gm-ana{margin:14px 0;padding:14px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
@@ -33,6 +35,39 @@ const REVIEW_CSS = `
 .gm-verdict.f-inaccuracy{border-left-color:#c9a227}.gm-verdict.f-mistake{border-left-color:#d9822b}.gm-verdict.f-blunder{border-left-color:var(--bad,#9b3b2e)}
 .gm-verdict .gm-vh{font-weight:700}
 .gm-verdict .gm-pv{font-variant-numeric:tabular-nums;margin:4px 0}
+.gm-verdict .gm-flag{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:var(--pillBg,#ecebe3);color:var(--ink,#1c1f1e);vertical-align:1px}
+.gm-verdict.f-inaccuracy .gm-flag{background:#F6EBC4;color:#5E4A00}
+.gm-verdict.f-mistake .gm-flag{background:#F8DEC4;color:#6E3A06}
+.gm-verdict.f-blunder .gm-flag{background:#F6D3CE;color:#7E1E12}
+/* layout: header, then board | this move + tabs (one column on a phone) */
+.gm-rv-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}
+.gm-rv-title{flex:1 1 0;min-width:0}
+.gm-rv-head>.gm-btn{flex:none}
+.gm-rv-head .gm-game-head{margin:0}
+.gm-rv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.gm-rv-board,.gm-rv-side{min-width:0}
+.gm-rv-board>.gm-ctrls{margin-top:12px}
+.gm-rv-side{display:flex;flex-direction:column;gap:14px}
+.gm-rv-move,.gm-rv-tabs{border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
+.gm-rv-move{padding:14px 16px}
+.gm-rv-move .gm-verdict{margin:0 0 12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px}
+.gm-rv-move .gm-verdict .gm-vh{font-size:18px;font-weight:800;margin-bottom:4px}
+.gm-rv-mark input[type=text]{width:100%;box-sizing:border-box}
+.gm-rv-tabs{overflow:hidden}
+.gm-rv-tablist{display:flex;gap:4px;padding:6px 8px 0;border-bottom:1.5px solid var(--line,#e5e2da)}
+.gm-rv-tab{appearance:none;-webkit-appearance:none;min-height:46px;padding:0 14px;border:0;background:transparent;font:600 15px/1 var(--display,sans-serif);color:var(--muted,#4e5552);cursor:pointer}
+.gm-rv-tab[aria-selected=true]{font-weight:800;color:var(--ink,#1c1f1e);box-shadow:inset 0 -3px 0 var(--green,#1f6b3b)}
+.gm-rv-tab:focus-visible{outline:3px solid var(--chalk,#f4d23e);outline-offset:-3px}
+.gm-rv-panel{padding:12px 16px 16px}
+.gm-rv-panel .gm-ana{margin:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.gm-rv-panel .gm-coach{margin:0;padding:0;border:0;background:none}
+.gm-rv-panel .gm-coach-head h3{font-size:16px}
+.gm-review .gm-coach-log{max-height:300px}
+@media (min-width:900px){
+  .gm-rv-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px}
+  .gm-rv-board{position:sticky;top:12px}
+}
+@media (max-width:899px){.gm-rv-keys{display:none}}
 .gm-credit{margin:14px 2px 0;font-size:12px;color:var(--muted,#4e5552)}
 .gm-drillbox{margin:12px 0;padding:14px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none);font-size:14px;line-height:1.5}
 .gm-drillbox h4{margin:0 0 4px;font:800 17px/1.2 var(--display,sans-serif);font-stretch:112%}
@@ -92,6 +127,9 @@ export function reviewTool(game) {
       let anaToken = 0;        // bumps when a new game loads, so a late result for the old game is dropped
       let anaMsg = '';
       let lineIdx = null;      // null = normal game view; 0..n = stepping through the engine's better line for the current ply
+      let lineTok = 0, lineAuto = false;   // the better line's autoplay: a token to stop it, and whether it is playing
+      /** ◀ ▶ and the arrow keys: step the better line while it is on the board, else the game. */
+      const stepOrGo = d => { const a = lineMove(); if (a) stepLine(a, d); else goto(ply + d, true); };
       let coachHandle = null;
       const own = ctx.ownDrills || null; // {max, count(), find(fen, uci), add(drill), open()} from the screen; null: no drill button
       let drillToken = 0;        // bumps whenever the drill panel is closed or the position changes
@@ -135,6 +173,7 @@ export function reviewTool(game) {
         parsed = null; ply = 0; marks.clear(); flipped = false;
         if (board) { board.destroy(); board = null; }
         clear(gameArea); gameArea.hidden = true;
+        inputArea.hidden = false;
         showError('');
       }
 
@@ -149,13 +188,24 @@ export function reviewTool(game) {
         parsed = r; ply = 0; marks.clear(); flipped = false;
         const hit = cacheGet(gameKey(r, { movetime: DEFAULTS.movetime, depth: ctx.engineDepth || DEFAULTS.depth }));
         if (hit) { analysis = hit; anaState = 'done'; }
+        inputArea.hidden = true;   // "Load another game" in the header brings it back
         buildGame();
-        if (r.note) gameArea.appendChild(h('div', { class: 'gm-note', text: r.note }));
+        if (r.note) gameArea.insertBefore(h('div', { class: 'gm-note', text: r.note }), gameArea.children[1] || null);
       }
 
       // ---- game area ----
       let anaBox, verdictEl, coachHost, moveListEl, commentEl, stepEl, noteInput, markBtn, unmarkBtn, marksEl, copyBtn, copyStatus, fallbackBox, drillBtn, drillBox;
       const navBtns = {};
+      let tabBtns = {}, tabPanels = {};
+
+      function showTab(k) {
+        for (const key of Object.keys(tabPanels)) {
+          const on = key === k;
+          tabPanels[key].hidden = !on;
+          tabBtns[key].setAttribute('aria-selected', String(on));
+          tabBtns[key].tabIndex = on ? 0 : -1;
+        }
+      }
 
       function buildGame() {
         clear(gameArea);
@@ -164,23 +214,31 @@ export function reviewTool(game) {
         const players = (hd.White || 'White') + ' vs ' + (hd.Black || 'Black');
         const metaBits = [hd.Event, hd.Date, hd.White && hd.WhiteElo ? hd.White + ' ' + hd.WhiteElo : null, hd.Black && hd.BlackElo ? hd.Black + ' ' + hd.BlackElo : null,
           hd.TimeControl ? 'TC ' + hd.TimeControl : null, hd.Termination].filter(Boolean);
-        gameArea.appendChild(h('h3', { class: 'gm-game-head', text: players + (parsed.result && parsed.result !== '*' ? '  ·  ' + parsed.result : '') }));
-        if (metaBits.length) gameArea.appendChild(h('div', { class: 'gm-game-meta', text: metaBits.join('  ·  ') }));
+        // header: who played, and a way back to the PGN box (hidden while a game is loaded)
+        const otherBtn = h('button', { type: 'button', class: 'gm-btn', id: 'gm-load-other', text: 'Load another game',
+          onclick: () => { inputArea.hidden = false; try { ta.focus(); ta.select(); } catch (e) { /* ignore */ } } });
+        gameArea.appendChild(h('div', { class: 'gm-rv-head' },
+          h('div', { class: 'gm-rv-title' },
+            h('h3', { class: 'gm-game-head', text: players + (parsed.result && parsed.result !== '*' ? '  ·  ' + parsed.result : '') }),
+            metaBits.length ? h('div', { class: 'gm-game-meta', text: metaBits.join('  ·  ') }) : ''),
+          otherBtn));
 
-        board = new GmBoard(deps, gameArea, { fen: parsed.startFen, orientation: 'white', theme: ctx.theme, calm: ctx.calm, interactive: false });
+        // two columns on a wide screen: the board and its controls stay put beside this move's verdict and the coach
+        const boardCol = h('div', { class: 'gm-rv-board' });
+        const sideCol = h('div', { class: 'gm-rv-side' });
+        gameArea.appendChild(h('div', { class: 'gm-rv-grid' }, boardCol, sideCol));
+
+        board = new GmBoard(deps, boardCol, { fen: parsed.startFen, orientation: 'white', theme: ctx.theme, calm: ctx.calm, interactive: false });
 
         stepEl = h('span', { class: 'gm-step', 'aria-live': 'polite' });
         const mk = (key, label, aria, fn, cls) => (navBtns[key] = h('button', { type: 'button', class: 'gm-btn' + (cls ? ' ' + cls : ''), 'aria-label': aria, text: label, onclick: fn }));
-        gameArea.appendChild(h('div', { class: 'gm-ctrls', role: 'group', 'aria-label': 'Step through the game' },
+        boardCol.appendChild(h('div', { class: 'gm-ctrls', role: 'group', 'aria-label': 'Step through the game' },
           mk('first', '⏮', 'First position', () => goto(0)),
-          mk('prev', '◀', 'Previous move', () => goto(ply - 1, true)),
-          mk('next', '▶', 'Next move', () => goto(ply + 1, true), 'primary'),
+          mk('prev', '◀', 'Previous move', () => stepOrGo(-1)),
+          mk('next', '▶', 'Next move', () => stepOrGo(+1), 'primary'),
           mk('last', '⏭', 'Last position', () => goto(parsed.moves.length)),
           mk('flip', 'Flip', 'Flip the board', () => { flipped = !flipped; board.setOrientation(flipped ? 'black' : 'white', true); }),
           stepEl));
-        gameArea.appendChild(h('div', { class: 'gm-hint', text: 'Arrow keys also step through the game (Home / End jump to the ends).' }));
-        anaBox = h('div', { class: 'gm-ana', 'aria-label': 'Engine analysis' });
-        gameArea.appendChild(anaBox);
 
         commentEl = h('div', { class: 'gm-comment', hidden: true });
         commentEl.hidden = true;
@@ -189,11 +247,16 @@ export function reviewTool(game) {
           if (m.color === 'w' || i === 0) moveListEl.appendChild(h('span', { class: 'gm-num', text: m.moveNumber + (m.color === 'w' ? '.' : '…') }));
           moveListEl.appendChild(h('button', { type: 'button', class: 'gm-mv', role: 'listitem', 'data-ply': m.ply, text: m.san, onclick: () => goto(m.ply) }));
         });
-        gameArea.appendChild(moveListEl);
-        gameArea.appendChild(commentEl);
+        boardCol.appendChild(moveListEl);
+        boardCol.appendChild(commentEl);
+        boardCol.appendChild(h('div', { class: 'gm-hint gm-rv-keys', text: 'Arrow keys step through the game, or through the better line while it is shown (Home / End jump to the ends).' }));
+
+        // this move: the engine's verdict and better line, then mark / drill
+        const moveCard = h('section', { class: 'gm-rv-move', 'aria-label': 'This move' });
+        sideCol.appendChild(moveCard);
         verdictEl = h('div', { class: 'gm-verdict', hidden: true, 'aria-live': 'polite' });
         verdictEl.hidden = true;
-        gameArea.appendChild(verdictEl);
+        moveCard.appendChild(verdictEl);
 
         noteInput = h('input', {
           type: 'text', 'aria-label': 'Note for this move', placeholder: 'Note (optional): why did you mark this move?',
@@ -205,19 +268,36 @@ export function reviewTool(game) {
         drillBtn = own ? h('button', { type: 'button', class: 'gm-btn', id: 'gm-drill-make', text: 'Make this a drill', onclick: () => openDrill() }) : null;
         drillBox = h('div', { class: 'gm-drillbox', hidden: true, 'aria-live': 'polite' });
         drillBox.hidden = true;
-        gameArea.appendChild(h('div', null, noteInput, h('div', { class: 'gm-ctrls' }, markBtn, unmarkBtn, drillBtn), drillBox));
+        moveCard.appendChild(h('div', { class: 'gm-rv-mark' }, noteInput, h('div', { class: 'gm-ctrls' }, markBtn, unmarkBtn, drillBtn), drillBox));
 
+        // tabs: Coach, Engine (analysis, mistake summary and jumps), Marks
+        coachHost = h('div');
+        anaBox = h('div', { class: 'gm-ana', 'aria-label': 'Engine analysis' });
         marksEl = h('ul', { class: 'gm-marks', 'aria-label': 'Marked moves' });
         copyStatus = h('span', { class: 'gm-step', 'aria-live': 'polite' });
         copyBtn = h('button', { type: 'button', class: 'gm-btn', text: 'Copy marks', onclick: () => copyMarks() });
         fallbackBox = h('div', { hidden: true });
         fallbackBox.hidden = true;
-        gameArea.appendChild(h('h4', { class: 'gm-game-head', style: 'font-size:18px;margin-top:18px', text: 'Marked moves' }));
-        gameArea.appendChild(marksEl);
-        gameArea.appendChild(h('div', { class: 'gm-ctrls' }, copyBtn, copyStatus));
-        gameArea.appendChild(fallbackBox);
-        coachHost = h('div');
-        gameArea.appendChild(coachHost);
+        const panels = {
+          coach: h('div', null, coachHost),
+          engine: h('div', null, anaBox),
+          marks: h('div', null, marksEl, h('div', { class: 'gm-ctrls' }, copyBtn, copyStatus), fallbackBox),
+        };
+        const labels = { coach: 'Coach', engine: 'Engine', marks: 'Marks' };
+        tabBtns = {};
+        const tablist = h('div', { class: 'gm-rv-tablist', role: 'tablist', 'aria-label': 'Coach, engine and marks' });
+        const tabsBox = h('section', { class: 'gm-rv-tabs' }, tablist);
+        for (const k of Object.keys(panels)) {
+          const id = 'gm-tab-' + k;
+          tabBtns[k] = h('button', { type: 'button', class: 'gm-rv-tab', role: 'tab', id, 'aria-controls': id + '-panel', text: labels[k], onclick: () => showTab(k) });
+          tablist.appendChild(tabBtns[k]);
+          const p = panels[k];
+          p.className = 'gm-rv-panel'; p.id = id + '-panel'; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', id);
+          tabsBox.appendChild(p);
+        }
+        tabPanels = panels;
+        sideCol.appendChild(tabsBox);
+        showTab(analysis ? 'coach' : 'engine');
         goto(0, false);
         renderMarks();
         decorateMoves();
@@ -356,7 +436,7 @@ export function reviewTool(game) {
         const who = m.moveNumber + (m.color === 'w' ? '. ' : '... ') + m.san;
         if (a.label) {
           verdictEl.classList.add('f-' + a.label);
-          verdictEl.append(h('div', { class: 'gm-vh', text: who + MARKS[a.label] + '  ' + LABEL_TEXT[a.label] }));
+          verdictEl.append(h('div', { class: 'gm-vh' }, h('span', { class: 'gm-flag', text: MARKS[a.label] + ' ' + LABEL_TEXT[a.label] }), ' ' + who + MARKS[a.label]));
           verdictEl.append(h('div', { text: 'Win chance for ' + sideName(m.color) + ': ' + winPct(a.before, m.color) + '% → ' + winPct(a.after, m.color) + '%. Eval (White’s view) ' + evalChange(a) + '.' }));
           if (a.best) {
             verdictEl.append(h('div', { class: 'gm-better' }, h('b', { text: 'Better was ' + a.best.san }), ' (' + formatScore(a.best.score) + ')'));
@@ -374,14 +454,15 @@ export function reviewTool(game) {
       function lineControls(a) {
         const wrap = h('div', { class: 'gm-ctrls', role: 'group', 'aria-label': 'Step through the better line' });
         const n = a.best.pvSan.length;
-        const info = h('span', { class: 'gm-step', 'aria-live': 'polite', id: 'gm-line-step' });
+        const info = h('span', { class: 'gm-step', 'aria-live': lineAuto ? 'off' : 'polite', id: 'gm-line-step' });
         const prev = h('button', { type: 'button', class: 'gm-btn', id: 'gm-line-prev', text: '◀', 'aria-label': 'Previous move of the better line', onclick: () => stepLine(a, -1) });
         const next = h('button', { type: 'button', class: 'gm-btn primary', id: 'gm-line-next', text: lineIdx == null ? 'Show the better line' : '▶', 'aria-label': 'Next move of the better line', onclick: () => (lineIdx == null ? enterLine(a) : stepLine(a, +1)) });
         const back = h('button', { type: 'button', class: 'gm-btn', id: 'gm-line-back', text: 'Back to the game', onclick: () => goto(ply) });
         if (lineIdx == null) wrap.append(next);
         else {
           prev.disabled = lineIdx <= 0; next.disabled = lineIdx >= n;
-          info.textContent = lineIdx === 0 ? 'Position before the move' : (lineIdx + ' of ' + n + ': ' + a.best.pvSan[lineIdx - 1]);
+          info.textContent = lineIdx === 0 ? 'Position before the move'
+            : (lineIdx + ' of ' + n + ': ' + numberedLine(parsed.moves[ply - 1].before, a.best.pvSan.slice(0, lineIdx)));
           wrap.append(prev, next, back, info);
         }
         return wrap;
@@ -395,18 +476,42 @@ export function reviewTool(game) {
         if (idx === 0) { board.mark('answer', [a.best.uci.slice(0, 2), a.best.uci.slice(2, 4)]); }
         else { const u = a.best.pvUci[idx - 1]; board.showLast(u.slice(0, 2), u.slice(2, 4)); }
         stepEl.textContent = 'Better line from move ' + m.moveNumber + (m.color === 'w' ? '' : '…') + (idx ? ' (' + idx + ' of ' + a.best.pvSan.length + ')' : ' (start)');
+        // while in the line, the game's ◀ ▶ step the line (see lineMove)
+        navBtns.prev.disabled = idx <= 0;
+        navBtns.next.disabled = idx >= a.best.pvSan.length;
+        if (idx) snd(/x/.test(a.best.pvSan[idx - 1]) ? 'capture' : 'move');
         renderVerdict();
       }
 
+      /** The analysed move whose better line is on the board, or null in the normal game view. */
+      function lineMove() {
+        if (lineIdx == null || !analysis || ply < 1) return null;
+        const a = analysis.moves[ply - 1];
+        return a && a.best ? a : null;
+      }
+
+      // "Show the better line" plays its first few moves by itself, then waits; any step or leaving stops it
       function enterLine(a) {
         lineIdx = 0;
+        const tok = ++lineTok;
+        const stop = Math.min(LINE_AUTOPLAY, a.best.pvSan.length);
+        lineAuto = true;
         showLine(a);
+        const tick = () => {
+          if (dead || tok !== lineTok || lineIdx == null) return;
+          lineIdx++;
+          if (lineIdx >= stop) lineAuto = false;
+          showLine(a);
+          if (lineAuto) timers.later(tick, LINE_STEP_MS);
+        };
+        timers.later(tick, LINE_STEP_MS);
         const btn = verdictEl.querySelector('#gm-line-next');
         if (btn) try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
       }
 
       function stepLine(a, d) {
         if (!a || !a.best) return;
+        lineTok++; lineAuto = false;
         const n = a.best.pvSan.length;
         lineIdx = Math.max(0, Math.min(n, (lineIdx == null ? 0 : lineIdx) + d));
         showLine(a);
@@ -468,7 +573,7 @@ export function reviewTool(game) {
         const nextPly = Math.max(0, Math.min(parsed.moves.length, n));
         if (nextPly !== ply) closeDrill();
         ply = nextPly;
-        lineIdx = null;
+        lineIdx = null; lineTok++; lineAuto = false;
         board.clearAllMarks();
         board.setPosition(fenAt(ply), true);
         board.clearLast();
@@ -600,6 +705,7 @@ export function reviewTool(game) {
         clear(marksEl);
         moveListEl.querySelectorAll('.gm-mv').forEach(b => b.classList.toggle('marked', marks.has(Number(b.getAttribute('data-ply')))));
         const keys = [...marks.keys()].sort((a, b) => a - b);
+        if (tabBtns.marks) tabBtns.marks.textContent = keys.length ? 'Marks (' + keys.length + ')' : 'Marks';
         if (!keys.length) {
           marksEl.appendChild(h('li', null, h('span', { class: 'gm-mk-text', text: 'No marked moves yet. Step to a move and press “Mark this move”.' })));
         }
@@ -646,8 +752,8 @@ export function reviewTool(game) {
       function onKey(e) {
         if (dead || !parsed || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
         if (isTypingTarget(e.target) || (board && board.promoOpen)) return;
-        if (e.key === 'ArrowRight') { e.preventDefault(); goto(ply + 1, true); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); goto(ply - 1, true); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepOrGo(+1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stepOrGo(-1); }
         else if (e.key === 'Home') { e.preventDefault(); goto(0); }
         else if (e.key === 'End') { e.preventDefault(); goto(parsed.moves.length); }
       }

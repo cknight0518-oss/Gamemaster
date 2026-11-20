@@ -75,6 +75,10 @@ Where the styling lives:
   its own rules, using the CSS variables.
 - Screens: Home (`home.js`, warm-up played in place via `athand.js`), session and Rush (`session.js`), summary
   (`summary.js` + `scoresheet.js`), Progress with the module map (`progress.js`).
+- Review a game (`src/chess/review.js`, built 2026-11-20 from the mockup at https://claude.ai/artifact/3nEW4Wp8FRio7VVho6uKSZ):
+  board column (sticky on wide screens) beside a "this move" card (verdict, better line, mark/drill) and tabs
+  Coach / Engine / Marks (`#gm-tab-*`, `.gm-rv-*`); one column on a phone. The PGN box hides once a game loads
+  (`#gm-load-other` brings it back). "Show the better line" autoplays 6 half-moves; ◀ ▶ and arrow keys step the line.
 - Figurines: `src/chess/figurine.js` (`game.formatMove` / `game.formatLine` for the shell; `.fig` for the font).
 - Review screenshots: `.venv/Scripts/python.exe tests/ui/park_shots.py` (all screens, phone and desktop, light and
   dark, into `shots/park-*`) and `tests/ui/park_pieces.py` (white pieces on light squares).
