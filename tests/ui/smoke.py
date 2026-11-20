@@ -937,7 +937,7 @@ window.claude={use:async n=>{
     const r=await t.execute({fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'});
     window.__tool=r;
     opts.onText&&opts.onText({text:'Thinking',delta:'Thinking'});
-    return {text:'Stub coach: '+r.count+' legal moves.',truncated:false,modelApplied:'stub-model'};
+    return {text:'Stub coach: '+r.count+' legal moves. After 3...Nf6 White mates with 4. Qxf7# (or 9. Qh8 in a side line).',truncated:false,modelApplied:'stub-model'};
   };
   return null;}};})();"""
 
@@ -1024,6 +1024,12 @@ def run_review_engine(browser, vp):
     page.locator('.gm-coach-chip', has_text='Why was this move bad?').click()
     page.wait_for_selector('.gm-coach-msg.coach:has-text("Stub coach: 20 legal moves.")', timeout=8000)
     check(P + 'coach shows the sampled reply', True)
+    refs = page.locator('.gm-coach-msg.coach .gm-mvref')
+    rt = [refs.nth(i).inner_text() for i in range(refs.count())]
+    check(P + 'coach move references spelled out ("Black’s move 3, ♘f6")', len(rt) == 3 and 'move 3, ♘f6' in rt[0] and 'move 4, ♕xf7#' in rt[1] and 'move 9' in rt[2] and '...' not in ''.join(rt), str(rt))
+    check(P + 'game moves are buttons, a side-line move is not', page.locator('.gm-coach-msg.coach button.gm-mvref').count() == 2, str(page.locator('.gm-coach-msg.coach button.gm-mvref').count()))
+    refs.first.click()
+    check(P + 'clicking a move reference jumps the board to it', page.locator('.gm-mv.cur').get_attribute('data-ply') == '6', str(page.locator('.gm-mv.cur').get_attribute('data-ply')))
     check(P + 'coach tool ran (legal_moves returned 20 moves)', page.evaluate("window.__tool && window.__tool.count") == 20)
     check(P + 'coach shows which model answered', 'stub-model' in page.locator('.gm-coach-meta').first.inner_text())
     call = page.evaluate("window.__calls[0]")
@@ -1432,6 +1438,13 @@ def run_play(browser, vp):
     page.get_by_role('button', name='Review this game').click()
     page.wait_for_selector('.gm-movelist .gm-mv', timeout=8000)
     check(P + 'Review this game opens it in Review a game', page.locator('.gm-movelist .gm-mv').count() >= 2)
+    a1_low = "(()=>{const r=s=>document.querySelector(`.gm-review rect[data-square='${s}']`).getBoundingClientRect().top;return r('a1')>r('a8')})()"
+    check(P + 'review of a game played as White shows White at the bottom', page.evaluate(a1_low) is True)
+    # a game played as Black is reviewed from Black's side
+    page.evaluate("window.__gm.app.go('review',{pgn:'[White \"Computer (800)\"]\\n[Black \"You\"]\\n[Result \"0-1\"]\\n\\n1. f3 e5 2. g4 Qh4# 0-1'})")
+    page.wait_for_function("document.querySelectorAll('.gm-movelist .gm-mv').length===4", timeout=8000)
+    page.wait_for_timeout(300)
+    check(P + 'review of a game played as Black shows Black at the bottom', page.evaluate(a1_low) is False)
     page.evaluate("window.__gm.app.go('play')")
     page.wait_for_selector('.playsetup')
     check(P + 'set-up now shows 776 and the recent game', page.locator('.playrating').inner_text().strip() == '776' and 'You lost by resignation' in page.locator('.playrecent').inner_text())

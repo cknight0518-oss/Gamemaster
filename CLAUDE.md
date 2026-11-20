@@ -79,6 +79,8 @@ Where the styling lives:
   board column (sticky on wide screens) beside a "this move" card (verdict, better line, mark/drill) and tabs
   Coach / Engine / Marks (`#gm-tab-*`, `.gm-rv-*`); one column on a phone. The PGN box hides once a game loads
   (`#gm-load-other` brings it back). "Show the better line" autoplays 6 half-moves; ◀ ▶ and arrow keys step the line.
+  The board starts from the user's side (`userSide` in `src/chess/moveref.js`: the side that isn't "Computer (…)", or the
+  profile name). Coach replies show "14...Nxe5" as "your move 14, ♘xe5" (`splitMoveRefs`, `.gm-mvref`; game moves jump the board).
 - Figurines: `src/chess/figurine.js` (`game.formatMove` / `game.formatLine` for the shell; `.fig` for the font).
 - Review screenshots: `.venv/Scripts/python.exe tests/ui/park_shots.py` (all screens, phone and desktop, light and
   dark, into `shots/park-*`) and `tests/ui/park_pieces.py` (white pieces on light squares).

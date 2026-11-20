@@ -92,6 +92,11 @@ export function createCoachPanel(host, opts = {}) {
   let dict = null, tts = null, sample = null;
 
   const scrollDown = () => { if (log) log.scrollTop = log.scrollHeight; };
+  // opts.formatReply(text) -> Node: how a coach reply is drawn (plain text without it); opts.speechText(text) -> text to read aloud
+  const showReply = (el, text) => {
+    if (o.formatReply) { try { clear(el); el.append(o.formatReply(text)); return; } catch (e) { /* fall back to plain text */ } }
+    el.textContent = text;
+  };
 
   function unavailable(msg) {
     clear(body); clear(headRight);
@@ -171,7 +176,9 @@ export function createCoachPanel(host, opts = {}) {
 
   async function speak(text) {
     if (!tts) return;
-    try { await tts.speak(plainForSpeech(text)); } catch (e) { if (e && e.code === 'not_granted' && speakBtn) { speakBtn.hidden = true; tts = null; } }
+    let t = text;
+    if (o.speechText) { try { t = o.speechText(text); } catch (e) { t = text; } }
+    try { await tts.speak(plainForSpeech(t)); } catch (e) { if (e && e.code === 'not_granted' && speakBtn) { speakBtn.hidden = true; tts = null; } }
   }
 
   function setBusy(b) {
@@ -196,14 +203,14 @@ export function createCoachPanel(host, opts = {}) {
     const sys = typeof o.system === 'function' ? o.system() : o.system;
     const last = sys + '\n\n=== Current data (fresh for this question) ===\n' + ctxText + '\n=== End of data ===\n\nChris asks: ' + q;
     const input_ = history.concat([{ role: 'user', content: last }]);
-    const sampleOpts = { onText: ev => { if (ev && typeof ev.text === 'string') { reply.t.textContent = ev.text; scrollDown(); } }, model: MODEL, modelTier: 'default', cache: false };
+    const sampleOpts = { onText: ev => { if (ev && typeof ev.text === 'string') { showReply(reply.t, ev.text); scrollDown(); } }, model: MODEL, modelTier: 'default', cache: false };
     if (abort) sampleOpts.signal = abort.signal;
     if (o.tools && o.tools.length) sampleOpts.tools = o.tools;
     try {
       const res = await sample(input_, sampleOpts);
       if (dead) return;
       const out = String((res && res.text) || reply.t.textContent || '').trim();
-      reply.t.textContent = out || 'The coach sent an empty reply. Try asking again.';
+      if (out) showReply(reply.t, out); else reply.t.textContent = 'The coach sent an empty reply. Try asking again.';
       if (out) {
         history.push({ role: 'user', content: q }, { role: 'assistant', content: out });
         // earlier turns carry only the bare question; the instructions and data ride on the latest one
