@@ -413,6 +413,7 @@ def main():
         check(page.evaluate("() => document.querySelectorAll('.gm-mv.marked').length") == 2, 'review: marked moves flagged in the list')
         # copy fallback when the clipboard is unavailable
         page.evaluate("() => { Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); }")
+        page.click('#gm-tab-marks')
         page.click('text=Copy marks'); page.wait_for_timeout(300)
         check(page.evaluate("() => !!document.querySelector('.gm-review textarea[readonly]')"), 'review: copy fallback shows a selected textarea')
         page.evaluate("() => { window.RV_OK = window.RV.loadPgn('1. e4 e5 2. Ke3 Nf6'); }")

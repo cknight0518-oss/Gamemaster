@@ -25,7 +25,7 @@ function ownDrillsApi(app, game) {
 
 export function reviewScreen(app, params, host) {
   const game = app.game();
-  const wrap = h('div', { class: 'toolwrap stack-gap' });
+  const wrap = h('div', { class: 'toolwrap wide stack-gap' });
   host.appendChild(wrap);
   wrap.append(app.backBar('Review a game'));
   const tools = (game && game.tools) || [];

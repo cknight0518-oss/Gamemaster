@@ -94,7 +94,7 @@ export function renderPlay(game, container, ctx = {}) {
   }
   function stopClock() { if (tick) { step(); clearInterval(tick); tick = null; } drawClocks(); }
   function step() {
-    if (over || dead) return;
+    if (!clk.min || over || dead) return;   // no clock: nothing to charge, and no flag
     const now = Date.now(), side = chess.turn();
     s.clocks[side] -= now - last;
     last = now;
