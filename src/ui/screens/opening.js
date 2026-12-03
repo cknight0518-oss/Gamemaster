@@ -80,7 +80,7 @@ export function openingScreen(app, params, host) {
     parent.append(bh);
     if (!ready) { bh.append(app.libs.status === 'error' ? app.libError() : h('p', { class: 'muted' }, 'Loading chess libraries…')); return; }
     try {
-      const hd = game.renderLesson({ example: { fen: START_FEN, solution: sans, notation: 'san', caption: caption || '' } }, bh, { ...app.ctx('lesson'), noBody: true });
+      const hd = game.renderLesson({ example: { fen: START_FEN, solution: sans, notation: 'san', caption: caption || '', orientation: group.side } }, bh, { ...app.ctx('lesson'), noBody: true });
       if (hd) handles.push(hd);
     } catch (e) { console.error(e); bh.append(h('p', { class: 'muted' }, 'This board could not be drawn.')); }
   };
