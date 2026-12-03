@@ -19,7 +19,9 @@ test('white groups: by Black reply', () => {
   assert.equal(byId['w-e4-c5'].name, 'Sicilian Defense');
   assert.equal(byId['w-e4-e5'].name, '1...e5');
   assert.equal(byId['w-e4-d5'].name, 'Scandinavian Defense');
-  assert.equal(byId['w-e4-e6'].name, '1...e6');
+  assert.equal(byId['w-e4-e6'].name, 'French Defense');
+  assert.equal(byId['w-e4-c6'].name, 'Caro-Kann Defense');
+  assert.equal(byId['w-e4-Nf6'].name, 'Alekhine Defense');
   for (const id of ['w-e4-e6', 'w-e4-c6', 'w-e4-d5', 'w-e4-d6', 'w-e4-g6', 'w-e4-Nf6']) assert.equal(byId[id].lineIds.length, 1, id);
   assert.deepEqual(byId['w-e4-e5'].prefix.slice(0, 2), ['e4', 'e5']);
 });

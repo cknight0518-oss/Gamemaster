@@ -61,3 +61,16 @@ test('engineReason: engine reply and both ratings from the mover side; null when
   assert.equal(await engineReason(Chess, { analyse() { return Promise.reject(new Error('x')); } }, SCHOLAR, 'h5e5', 'h5f7'), null);
   assert.equal(await engineReason(Chess, engine, SCHOLAR, 'a1a8', 'h5f7'), null);
 });
+
+test('checkerFacts: "not checkmate" only when the expected move itself mates', () => {
+  const mates = (fen, uci) => { const g = new Chess(fen); g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); return g.isCheckmate(); };
+  // mate in 2: Ra7 (quiet) then Rb8#; Rb8+ is a wrong, checking first move
+  const M2 = '6k1/8/8/8/8/8/R7/1R4K1 w - - 0 1';
+  assert.equal(mates(M2, 'a2a7'), false);
+  assert.equal(mates(M2, 'b1b8'), false);
+  const g = new Chess(M2); g.move('Rb8+'); assert.equal(g.isCheck(), true);
+  assert.deepEqual(checkerFacts(Chess, M2, 'b1b8', 'a2a7', null, 'mate'), []);
+  // mate in 1: the expected move mates, so the sentence still appears
+  assert.equal(mates(SCHOLAR, 'h5f7'), true);
+  assert.equal(checkerFacts(Chess, SCHOLAR, 'h5e5', 'h5f7', null, 'mate')[0], 'Qxe5+ is not checkmate; Black can answer Nxe5.');
+});

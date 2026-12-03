@@ -50,6 +50,7 @@ export function mostMissedTags(attempts, n) {
   const win = chrono(attempts).slice(-SCHED.missedTagsWindow);
   const by = new Map();
   for (const a of win) {
+    if (a.mode === 'practice') continue;
     for (const t of uniqTags(a)) {
       let r = by.get(t);
       if (!r) by.set(t, (r = { tag: t, total: 0, misses: 0 }));

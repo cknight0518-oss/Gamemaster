@@ -44,8 +44,17 @@ export function openingGroups(repertoire, openingsTable) {
   }
   for (const w of white.values()) {
     const row = rows.find(x => x.r.side === 'black' && x.moves.length === 2 && x.moves[0] === w.first && x.moves[1] === w.reply);
+    // no exact [first, reply] row: use the family of the shortest table row that starts with those two moves, as
+    // written, unless the rows under those two moves belong to several families (1.e4 e5: then "1...e5" stays)
+    let name = row ? row.r.family : null;
+    if (!name) {
+      const under = rows.filter(x => x.moves[0] === w.first && x.moves[1] === w.reply);
+      let best = null;
+      for (const x of under) if (!best || x.moves.length < best.moves.length) best = x;
+      name = best && new Set(under.map(x => x.r.family)).size === 1 ? best.r.family : `1...${w.reply}`;
+    }
     groups.push({
-      id: `w-${w.first}-${w.reply}`, side: 'white', first: w.first, name: row ? row.r.family : `1...${w.reply}`,
+      id: `w-${w.first}-${w.reply}`, side: 'white', first: w.first, name,
       lineIds: w.lineIds, prefix: prefixOf(w.lineIds),
     });
   }
