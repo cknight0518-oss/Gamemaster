@@ -77,7 +77,7 @@ export function motifScreen(app, params, host) {
   }
 
   wrap.append(h('div', { class: 'actions' },
-    h('button', { class: 'btn primary big block', onClick: () => app.startQuick(mo.moduleId, { tag: mo.id, length: 10 }) }, 'Practice this pattern (10 puzzles)')));
+    h('button', { class: 'btn primary big block', onClick: () => (game.conceptById && game.conceptById(mo.id) ? app.startConcept(mo.id, { kind: (params.then && params.then.kind) || 'quick', moduleId: mo.moduleId, length: 10 }) : app.startQuick(mo.moduleId, { tag: mo.id, length: 10 })) }, 'Practice this pattern (10 puzzles)')));
 
   // voice / text coach
   const coachHost = h('div', { class: 'coachwrap' });

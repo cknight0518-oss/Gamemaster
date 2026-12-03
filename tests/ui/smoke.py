@@ -51,9 +51,25 @@ def route_cdn(ctx, block=False, real_fonts=False):
         ctx.route('https://fonts.googleapis.com/**', handler)
         ctx.route('https://fonts.gstatic.com/**', handler)
 
-def new_ctx(browser, vp, scheme='light', block=False, claude_stub=True, storage_state=None, real_fonts=False, tutorials=False):
+TAUGHT = []  # every concept id, found at start-up; contexts seed them as taught unless taught=False
+
+def taught_script(ids):
+    # a fresh browser has no save, so answer the first read of it with a profile that has every concept taught
+    return ("(()=>{const ids=%s;const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){const v=g.call(this,k);"
+            "if(k==='gamemaster.v1'&&v===null){const c={};ids.forEach(i=>c[i]={taughtAt:1,updatedAt:1});"
+            "return JSON.stringify({schema:1,activeProfile:'Chris',updatedAt:1,profiles:{Chris:{prefs:{},sessions:[],games:{chess:{concepts:c}}}}})}return v}})()") % json.dumps(ids)
+
+def discover_concepts(browser):
+    ctx = browser.new_context(**VIEWPORTS['desktop']); route_cdn(ctx, False, False)
+    page = ctx.new_page(); page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    ids = page.evaluate("window.__gm.app.game().concepts.map(c=>c.id)")
+    ctx.close()
+    return ids
+
+def new_ctx(browser, vp, scheme='light', block=False, claude_stub=True, storage_state=None, real_fonts=False, tutorials=False, taught=True):
     ctx = browser.new_context(color_scheme=scheme, **VIEWPORTS[vp], storage_state=storage_state)
     route_cdn(ctx, block, real_fonts)
+    if taught and TAUGHT: ctx.add_init_script(taught_script(TAUGHT))
     if not tutorials:  # first-time tutorial sheets would block the other tests; run_c_features turns them on
         ctx.add_init_script("try{localStorage.setItem('gamemaster.ui.noTutorials','1')}catch(e){}")
     if claude_stub:
@@ -122,6 +138,78 @@ def skip_placement(page):
     page.wait_for_selector('text=Find your starting level')
     page.get_by_role('button', name='Skip: use 1000–1600').click()
     page.wait_for_selector('.home')
+
+def run_concepts(browser, vp):
+    """Teaching comes first: a fresh profile has nothing taught, so no drill is served until a concept is learned."""
+    mobile = vp == 'phone'
+    P = vp + ': '
+    errors = []
+    ctx = new_ctx(browser, vp, taught=False)
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    check(P + 'a fresh profile starts with nothing taught', page.evaluate("Object.keys(window.__gm.store.gameState('chess').concepts||{}).length") == 0)
+    # Home points at the first lesson instead of a board
+    try: page.wait_for_selector('.learnfirst', timeout=8000)
+    except Exception: pass
+    check(P + 'Home offers the next lesson on a fresh profile', page.locator('.learnfirst').count() == 1 and page.locator('.warmboard').count() == 0 and 'learn something new' in page.locator('.home-head h1').inner_text().lower(), page.locator('.home').inner_text()[:200])
+    skip_placement(page)
+    # no queue serves anything untaught
+    bad = page.evaluate("""()=>{const {app,core,store}=window.__gm;const g=app.game(),gs=store.gameState('chess');
+      const qs=[core.buildQueue({game:g,gameState:gs,now:Date.now(),length:50,seed:1}),core.buildQueue({game:g,gameState:gs,now:Date.now(),length:50,moduleId:'m1',seed:2}),core.rushQueue(g,gs,3)];
+      return qs.map(q=>q.filter(id=>!core.drillReady(app.drill(g,id),gs)).length+':'+q.length)}""")
+    check(P + 'quick, learning and rush queues are empty before anything is taught', all(b.split(':')[0] == '0' for b in bad), str(bad))
+    # Start session on a fresh profile: the learn-first card, not a dead end
+    page.get_by_role('button', name='Start session').first.click()
+    page.wait_for_selector('.learnfirst')
+    t = page.locator('.learnfirst').inner_text()
+    check(P + 'Start session shows the learn-first card with the next concept', 'learn a concept first' in t and 'The fork' in t, t.replace('\n', ' | '))
+    page.get_by_role('button', name='Start the lesson').click(); page.wait_for_selector('.motif h1')
+    check(P + 'the learn-first button opens the teaching step', page.locator('.motif h1').inner_text() == 'The fork')
+    # the module page lists concepts, the first unlearned marked Next
+    page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.concepts .motifrow')
+    rows = page.locator('.concepts .motifrow')
+    first = rows.first.inner_text()
+    check(P + 'module page lists concepts with status and marks the first Next', 'Not learned yet' in first and 'Next' in first and page.locator('.concepts .nextchip').count() == 1, first.replace('\n', ' | '))
+    check(P + 'module page offers no practice before anything is learned', page.get_by_role('button', name="Practice what you've learned").count() == 0 and page.get_by_role('button', name='Practice this module').count() == 0)
+    # teaching step -> drills: every served drill belongs to the taught concept
+    rows.first.click(); page.wait_for_selector('.motif h1')
+    page.get_by_role('button', name='Practice this pattern (10 puzzles)').click()
+    page.wait_for_selector('.sess .cm-chessboard', timeout=8000)
+    info = page.evaluate("""()=>{const {app,store}=window.__gm;const gs=store.gameState('chess');
+      return {taught:Object.keys(gs.concepts||{}),total:app.session.total,kind:app.session.kind,concept:app.params.concept}}""")
+    check(P + 'teaching marks the concept learned', info['taught'] == ['fork'], str(info))
+    served = []
+    for i in range(12):
+        d = cur(page)
+        if not d: break
+        served.append(d['id']); solve_puzzle(page, mobile)
+        if not click_next_fast(page): break
+    page.wait_for_selector('.summary', timeout=8000)
+    off = page.evaluate("(ids)=>ids.filter(id=>window.__gm.app.drill(window.__gm.app.game(),id).conceptId!=='fork').length", served)
+    check(P + 'the session serves only drills of the taught concept', len(served) == info['total'] and len(served) > 0 and off == 0 and info['concept'] == 'fork', f'{served} {info}')
+    # quick work is gated to what was taught
+    later = page.evaluate("""()=>{const {app,core,store}=window.__gm;const g=app.game(),gs=store.gameState('chess');
+      const q=core.buildQueue({game:g,gameState:gs,now:Date.now(),length:50,seed:5});return {n:q.length,off:q.filter(id=>!app.drill(g,id).conceptIds.every(c=>gs.concepts[c])).length}}""")
+    check(P + 'after one concept, quick sessions serve only taught material', later['off'] == 0, str(later))
+    nb = page.get_by_role('button', name='Next concept:')
+    check(P + 'the summary of a concept session offers the next concept', nb.count() == 1 and 'The pin' in nb.inner_text(), nb.inner_text() if nb.count() else 'none')
+    nb.click(); page.wait_for_selector('.motif h1')
+    check(P + 'Next concept opens its teaching step', page.locator('.motif h1').inner_text() == 'The pin')
+    # a card concept: text, worked example, drills
+    page.evaluate("window.__gm.app.teach('m3-lucena',{from:'home'})"); page.wait_for_selector('.concept h1')
+    page.wait_for_timeout(500)
+    check(P + 'a card concept shows its text, a worked example and the drill button', page.locator('.concept h1').inner_text() and page.locator('.concept .lessonboard svg').count() >= 1 and page.get_by_role('button', name='Start drills on this concept').count() == 1)
+    page.get_by_role('button', name='Start drills on this concept').click(); page.wait_for_selector('.sess', timeout=8000)
+    info = page.evaluate("""()=>{const {app,store}=window.__gm;const g=app.game(),gs=store.gameState('chess');const s=app.session;const d=s.current();
+      return {n:s.total,cur:d&&d.conceptId,taught:!!(gs.concepts||{})['m3-lucena']}}""")
+    check(P + 'a card concept serves its own drills once taught', info['taught'] and info['n'] > 0 and info['cur'] == 'm3-lucena', str(info))
+    # an opening concept without a lesson screen yet still has a page
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
+    oid = page.evaluate("window.__gm.app.game().concepts.find(c=>c.kind==='opening').id")
+    page.evaluate("(id)=>window.__gm.app.teach(id,{from:'home'})", oid); page.wait_for_selector('.concept h1')
+    check(P + 'an opening concept shows its name and lines', page.locator('.concept li').count() >= 1 and page.get_by_role('button', name='Start drills on this concept').count() == 1)
+    check(P + 'no console errors (concepts)', not errors, '; '.join(errors[:3]))
+    ctx.close()
 
 def run_functional(browser, vp):
     mobile = vp == 'phone'
@@ -376,10 +464,11 @@ def run_rush_end(browser, vp, mode):
     check(P + 'rush end has no stat tiles', page.locator('.summary .stat').count() == 0)
     check(P + 'score on summary', score == ('2' if mode == 'misses' else score) and int(score) >= 2, score)
     if mode == 'misses':
-        # FAKE above answers right, right, then three misses (the third miss ends the run)
-        rv = page.evaluate("""()=>{const items=[...document.querySelectorAll('.rush-review .rr-item')];
-          return {n:items.length,lines:items.map(i=>(i.querySelector('.rr-line')||{}).textContent||''),boards:items.filter(i=>i.querySelector('.gm-board, svg, canvas')).length};}""")
-        check(P + 'review lists every miss with its board and full line', rv['n'] == 3 and rv['boards'] == 3 and all(l.startswith('The line: ') and len(l.split()) >= 3 for l in rv['lines']), str(rv))
+        rv = page.evaluate("""()=>{const s=(window.__gm.app.params||{}).session; const miss=(s&&s.results||[]).filter(r=>!r.correct&&!r.retry);
+          const items=[...document.querySelectorAll('.rush-review .rr-item')];
+          const d=window.__gm.app.drill(window.__gm.app.game(), miss[0].drillId); const info=window.__gm.app.game().describeMotifExample({fen:d.payload.fen,moves:d.payload.moves});
+          return {n:items.length,miss:miss.length,line:(items[0]&&items[0].querySelector('.rr-line')||{}).textContent||'',want:info?info.line:'',board:items.length&&items[0].querySelectorAll('.gm-board, svg, canvas').length>0};}""")
+        check(P + 'review lists every miss with the right full line', rv['n'] == rv['miss'] and rv['n'] >= 1 and rv['want'] != '' and rv['line'].startswith('The line: ') and len(rv['line'].split()) - 2 == len(rv['want'].split()) and rv['line'].split()[-1][1:] == rv['want'].split()[-1][1:], str(rv))
     shot(page, f'rush-end-{vp}-{mode}')
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()
@@ -471,13 +560,13 @@ def run_fixes(browser, vp):
     page.get_by_role('button', name='Another round').click(); page.wait_for_selector('.settings')
     check(P + 'Another round after a learning session keeps the module', page.evaluate("window.__gm.app.params.moduleId") == 'm1', str(page.evaluate("window.__gm.app.params.moduleId")))
     page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
-    page.get_by_role('button', name='Practice this module').click(); page.wait_for_selector('.sess')
+    page.get_by_role('button', name="Practice what you've learned").click(); page.wait_for_selector('.sess')
     for i in range(30):
         if not click_next_fast(page): break
     page.wait_for_selector('.summary', timeout=8000)
     page.get_by_role('button', name='Another round').click(); page.wait_for_selector('.sess')
     mod = page.evaluate("window.__gm.app.session.moduleId||window.__gm.app.params.moduleId")
-    check(P + 'Another round after Practice this module keeps the module', mod == 'm1', str(mod))
+    check(P + "Another round after Practice what you've learned keeps the module", mod == 'm1', str(mod))
     ctx.close()
 
     # 9: leaving a rush through the nav ends it and logs session + high score
@@ -828,7 +917,7 @@ def run_c_features(browser, vp):
     ctx, page, errors = c_home(browser, vp, 'none')
     page.evaluate("window.__gm.app.go('lesson',{moduleId:'m1',from:'home'})"); page.wait_for_selector('.lesson')
     page.wait_for_timeout(500)
-    check(P + 'without gm-motifs the lesson card still works and there is no pattern list', page.locator('.lesson p').count() > 3 and page.locator('.motiflist').count() == 0)
+    check(P + 'without gm-motifs the lesson card still works and there is no search routine', page.locator('.lesson p').count() > 3 and page.locator('.card.routine').count() == 0)
     check(P + 'no console errors (no motif block)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
@@ -850,7 +939,8 @@ def run_c_features(browser, vp):
     check(P + 'lesson index keeps the lesson card at the top', page.locator('.lesson .card').first.inner_text().startswith('Lesson card') and page.locator('.lessonboard svg').count() >= 1)
     check(P + 'lesson index shows the search routine', page.locator('.card.routine').count() == 1 and page.locator('.routine-steps li').count() == 3)
     rows = page.locator('.motifrow')
-    check(P + 'lesson index lists the module\'s pattern lessons with accuracy', rows.count() == 2 and 'Not tried yet' in rows.first.inner_text() and 'The fork' in rows.first.inner_text(), rows.first.inner_text().replace('\n', ' | '))
+    n_concepts = page.evaluate("window.__gm.app.game().conceptsFor('m1').length")
+    check(P + 'lesson index lists the module\'s concepts with their status', rows.count() == n_concepts and 'Learned' in rows.first.inner_text() and 'The fork' in rows.first.inner_text(), rows.first.inner_text().replace('\n', ' | '))
     rb = rows.first.bounding_box()
     check(P + 'pattern rows are at least 44 px tall', rb['height'] >= 43.5)
     shot(page, f'c-{vp}-lesson-index')
@@ -1569,6 +1659,7 @@ def main():
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get('GM_CHROME') or None, args=['--no-sandbox'])
+        TAUGHT[:] = discover_concepts(browser)
         for vp in ('phone', 'desktop'):
             for fn, args in ((run_functional, ()), (run_cdn_blocked, ())):
                 if only not in ('all', fn.__name__): continue
@@ -1597,6 +1688,11 @@ def main():
                 try: run_c_features(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_c_features crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_concepts'):
+            for vp in ('phone', 'desktop'):
+                try: run_concepts(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_concepts crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_play'):
             for vp in ('phone', 'desktop'):
                 try: run_play(browser, vp)

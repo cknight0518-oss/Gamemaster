@@ -23,8 +23,11 @@ export function summaryScreen(app, params, host) {
 
   const modId = params.moduleId || (session && session.moduleId) || null;
   const mod = modId ? app.module(game, modId) : null;
-  const again = () => { if (kind === 'rush') app.startRush(); else if (kind === 'learning') app.go('train', { moduleId: modId }); else if (mod && mod.standalone) app.startOwn(); else app.startQuick(modId, params.tag ? { tag: params.tag, length: 10 } : {}); };
+  const again = () => { if (kind === 'rush') app.startRush(); else if (kind === 'learning' && !conceptId) app.go('train', { moduleId: modId }); else if (mod && mod.standalone) app.startOwn(); else if (conceptId) app.go('session', { kind, moduleId: modId, concept: conceptId, length: 10 }); else app.startQuick(modId, params.tag ? { tag: params.tag, length: 10 } : {}); };
+  const conceptId = params.concept || (params.meta && params.meta.concept) || null;
+  const nextC = conceptId && modId && kind !== 'rush' ? app.nextConcept(modId) : null;
   const buttons = () => h('div', { class: 'sum-actions' },
+    nextC ? h('button', { class: 'btn primary big', onClick: () => app.teach(nextC.id, { then: { kind: kind === 'learning' ? 'learning' : 'quick', moduleId: modId, length: 10 } }) }, `Next concept: ${nextC.title}`) : null,
     kind === 'placement' ? null : h('button', { class: 'btn primary big', onClick: again }, 'Another round'),
     h('button', { class: kind === 'placement' ? 'btn primary big' : 'btn big', onClick: () => app.go('home') }, kind === 'placement' ? 'Continue' : 'Home'));
   const card = (...kids) => h('div', { class: 'sumcard card lift' }, ...kids);

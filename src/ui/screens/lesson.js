@@ -30,13 +30,31 @@ export function lessonScreen(app, params, host) {
       var cleanup = () => { try { handle && handle.destroy && handle.destroy(); } catch (e) { /* */ } };
     }
   }
-  // lesson index: the search routine, then one lesson per pattern (not in the learning-session flow, which has `then`)
+  // lesson index: the search routine, then the module's concepts in order (not in the learning-session flow, which has `then`)
   const motifs = params.then ? [] : app.motifsFor(game, m.id);
+  const concepts = params.then || !game.conceptsFor ? [] : game.conceptsFor(m.id);
+  const gs = app.store.gameState(game.id);
+  const nextC = concepts.length ? app.nextConcept(m.id) : null;
+  const learned = concepts.filter(c => app.conceptTaught(c.id));
   if (motifs.length) {
     const data = app.motifData(game);
     const rb = data && routineBlock(data.routine);
     if (rb) wrap.append(h('div', { class: 'card routine' }, h('div', { class: 'eyebrow' }, 'The search routine'), data.routine.title ? h('h3', { style: { marginBottom: '8px' } }, data.routine.title) : null, rb));
-    const gs = app.store.gameState(game.id);
+  }
+  if (concepts.length) {
+    const list = h('div', { class: 'card motiflist concepts' }, h('div', { class: 'eyebrow' }, 'Concepts'));
+    for (const c of concepts) {
+      const done = app.conceptTaught(c.id);
+      const acc = done ? app.conceptAccuracy(c.id) : null;
+      const status = done ? (acc ? `Learned \u00b7 ${acc.pct}%` : 'Learned') : 'Not learned yet';
+      const mo = c.kind === 'motif' ? app.motifById(game, c.motifId || c.id) : null;
+      const isNext = !!nextC && nextC.id === c.id;
+      list.append(h('button', { class: 'motifrow' + (isNext ? ' next' : ''), 'aria-label': `${c.title}. ${status}${isNext ? '. Next' : ''}`, onClick: () => app.teach(c.id, { from: params.from || 'home' }) },
+        h('span', { class: 'mt' }, c.title, isNext ? h('span', { class: 'nextchip' }, 'Next') : null),
+        h('span', { class: 'ms' }, (mo && mo.summary) || ''), h('span', { class: 'ma' }, status)));
+    }
+    wrap.append(list);
+  } else if (motifs.length) {
     const list = h('div', { class: 'card motiflist' }, h('div', { class: 'eyebrow' }, 'Pattern lessons'));
     for (const mo of motifs) {
       const acc = tagAccuracyText(app, gs, mo.id);
@@ -48,6 +66,10 @@ export function lessonScreen(app, params, host) {
   const locked = app.core.moduleStatus(game, app.store.gameState(game.id), m.id) === 'locked';
   const row = h('div', { class: 'actions' });
   if (params.then) row.append(h('button', { class: 'btn primary big block', onClick: () => app.go('session', params.then) }, 'Start drills'));
+  else if (!locked && concepts.length) {
+    if (nextC) row.append(h('button', { class: 'btn ' + (learned.length ? 'big block' : 'primary big block'), onClick: () => app.teach(nextC.id, { from: params.from || 'home' }) }, `Learn next: ${nextC.title}`));
+    if (learned.length) row.append(h('button', { class: 'btn primary big block', onClick: () => app.startQuick(m.id) }, "Practice what you've learned"));
+  }
   else if (!locked) row.append(h('button', { class: 'btn primary big block', onClick: () => app.startQuick(m.id) }, 'Practice this module'));
   else row.append(h('p', { class: 'muted' }, 'This module is locked. It opens when the one before it is mastered, or you can unlock it in Settings.'));
   wrap.append(row);

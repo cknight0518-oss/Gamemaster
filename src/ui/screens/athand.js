@@ -47,7 +47,8 @@ export function warmup(app, game, gs, now = Date.now()) {
         queue: q.slice(), moduleId: m1.moduleId, tag: 'mateIn1', dueTotal: 0 };
     }
   }
-  const d = m1 || game.drills[0];
+  // the fallback board must not show a drill whose concept has not been taught
+  const d = [m1, game.drills[0]].find(x => x && core.drillReady(x, gs));
   return d ? { drill: d, label: 'Warm-up', n: 0, line: 'Tap to start a session', start: () => app.startQuick(), queue: [], moduleId: null, tag: null, dueTotal: 0 } : null;
 }
 
