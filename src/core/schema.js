@@ -22,6 +22,7 @@ export const defaultPlacement = () => ({ done: false, estimate: null, at: 0, upd
 export const defaultGameState = () => ({
   attempts: [], items: {}, modules: {}, settings: defaultSettings(),
   bests: {}, bestsAt: {}, bestsImp: {}, rush: { high: 0, at: 0 }, placement: defaultPlacement(), activeSession: null, activePlacement: null,
+  concepts: {}, // { [conceptId]: { taughtAt, updatedAt } }, see concepts.js
   userDrills: {}, // optional (added after schema 1 shipped; absent in older saves): see userdrills.js
 });
 
@@ -121,6 +122,13 @@ function normGame(g) {
   // activeSession: null (never set), a live session object, or a tombstone {cleared:true, updatedAt}
   if (isObj(g.activeSession)) out.activeSession = { ...g.activeSession, updatedAt: num(g.activeSession.updatedAt) };
   if (isObj(g.activePlacement)) out.activePlacement = { ...g.activePlacement, updatedAt: num(g.activePlacement.updatedAt) };
+  if (isObj(g.concepts)) {
+    for (const [id, c] of Object.entries(g.concepts)) {
+      if (!isObj(c)) continue;
+      out.concepts[id] = { taughtAt: num(c.taughtAt), updatedAt: num(c.updatedAt, num(c.taughtAt)) };
+      if (c.imp) out.concepts[id].imp = num(c.imp);
+    }
+  }
   out.userDrills = normUserDrills(g.userDrills);
   return out;
 }

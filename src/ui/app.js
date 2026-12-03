@@ -13,13 +13,16 @@ import { settingsScreen } from './screens/settings.js';
 import { lessonScreen } from './screens/lesson.js';
 import { reviewScreen } from './screens/review.js';
 import { motifScreen } from './screens/motif.js';
+import { conceptScreen } from './screens/concept.js';
 import { ownScreen } from './screens/own.js';
 import { playScreen } from './screens/play.js';
+import { practiceScreen } from './screens/practice.js';
+import { openingScreen, openingsScreen } from './screens/opening.js';
 import * as tutorial from './tutorial.js';
 
 const SCREENS = {
   home: homeScreen, train: trainScreen, placement: placementIntroScreen, session: sessionScreen,
-  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen, play: playScreen,
+  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen, concept: conceptScreen, play: playScreen, practice: practiceScreen, opening: openingScreen, openings: openingsScreen,
 };
 const NAV = [['home', 'Home'], ['train', 'Train'], ['rush', 'Rush'], ['review', 'Review a game'], ['progress', 'Progress'], ['settings', 'Settings']];
 const LIVE_SCREENS = new Set(['home', 'progress', 'train', 'own']); // safe to redraw on account merge
@@ -105,6 +108,58 @@ export function createApp({ root, store, hooks = {} }) {
   app.motifForTags = (game, tags) => { for (const t of tags || []) { const m = app.motifById(game, t); if (m) return m; } return null; };
   app.openMotif = (motifId, opts = {}) => { const game = app.game(); const m = game && app.motifById(game, motifId); if (m) app.go('motif', { moduleId: m.moduleId, motifId, ...opts }); };
 
+  // ---- concepts: each is taught once (a teaching step), and only then are its drills served ----
+  const conceptsOf = game => (game && Array.isArray(game.concepts) ? game.concepts : []);
+  app.conceptTaught = conceptId => core.isTaught(store.gameState(app.game().id), conceptId);
+  /** First concept of the module that has not been taught yet (in the module's order), or null. */
+  app.nextConcept = moduleId => {
+    const game = app.game(); const gs = store.gameState(game.id);
+    return conceptsOf(game).find(c => c.moduleId === moduleId && !core.isTaught(gs, c.id)) || null;
+  };
+  /** The first untaught concept of the first unlocked module that has one, or null. */
+  app.firstUnlearned = () => {
+    const game = app.game(); if (!game) return null;
+    const gs = store.gameState(game.id);
+    for (const m of game.modules) {
+      if (m.standalone || core.moduleStatus(game, gs, m.id) === 'locked') continue;
+      const c = app.nextConcept(m.id); if (c) return c;
+    }
+    return null;
+  };
+  /** Recent accuracy on a concept's drills, {n, pct}, or null when none were tried. */
+  app.conceptAccuracy = conceptId => {
+    const game = app.game(); const gs = store.gameState(game.id);
+    const rows = (gs.attempts || []).filter(a => { if (a.mode === 'practice') return false; const d = app.drill(game, a.drillId); return d && (d.conceptIds || []).includes(conceptId); }).slice(-20);
+    if (!rows.length) return null;
+    return { n: rows.length, pct: Math.round(100 * rows.filter(a => a.correct).length / rows.length) };
+  };
+  /** The teaching step for a concept: motif lessons use the motif screen, the rest the concept screen. opts: {from, then}. */
+  app.teach = (conceptId, opts = {}) => {
+    const game = app.game(); const c = game && game.conceptById ? game.conceptById(conceptId) : null;
+    if (!c) return;
+    if (c.kind === 'motif' && app.motifById(game, c.motifId || c.id)) app.go('motif', { moduleId: c.moduleId, motifId: c.motifId || c.id, ...opts });
+    else if (c.kind === 'opening') app.go('opening', { moduleId: c.moduleId, conceptId, groupId: c.id.replace(/^op:/, ''), ...opts });
+    else app.go('concept', { moduleId: c.moduleId, conceptId, ...opts });
+  };
+  /** Mark the concept taught, then drill it: {kind ('quick' or 'learning'), moduleId, length}. */
+  app.startConcept = (conceptId, opts = {}) => {
+    const game = app.game(); if (!game || !app.requireLibs(game)) return;
+    const c = game.conceptById ? game.conceptById(conceptId) : null;
+    store.update(() => { core.markTaught(store.gameState(game.id), conceptId, Date.now()); });
+    store.saveNow();
+    const kind = opts.kind || 'quick';
+    const params = { kind, moduleId: opts.moduleId || (c && c.moduleId) || null, concept: conceptId, length: opts.length || 10 };
+    if (kind === 'quick') tutorial.withTutorial(app, 'quick', () => app.go('session', params));
+    else app.go('session', params);
+  };
+  /** Mark a concept with no drills as learned and go back to its module. */
+  app.markLearned = (conceptId, moduleId) => {
+    const game = app.game();
+    store.update(() => { core.markTaught(store.gameState(game.id), conceptId, Date.now()); });
+    store.saveNow();
+    app.go('lesson', { moduleId });
+  };
+
   // ---- small UI helpers ----
   app.toast = (text, ms = 2600) => {
     const t = h('div', { class: 'toast', role: 'status' }, text);
@@ -152,7 +207,7 @@ export function createApp({ root, store, hooks = {} }) {
     clear(nav);
     nav.append(h('span', { class: 'wordmark' }, 'Gamemaster'));
     for (const [id, label] of NAV) {
-      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'play')) ||
+      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'concept' || app.screen === 'play' || app.screen === 'practice' || app.screen === 'opening' || app.screen === 'openings')) ||
         (id === 'rush' && app.screen === 'session' && app.params.kind === 'rush');
       nav.append(h('button', { 'aria-current': cur ? 'page' : null, onClick: () => app.nav(id) }, label));
     }
@@ -248,6 +303,28 @@ export function createApp({ root, store, hooks = {} }) {
     }
   };
   app.syncUserDrills = syncUserDrills;
+  // Profiles with history from before concepts existed count as having been taught what they already drilled.
+  // Re-checked after loads and merges (cheap fingerprint); only adds markers, so it is safe to repeat.
+  const seedSig = new Map(); let seeding = false;
+  const seedTaught = () => {
+    if (seeding) return;
+    const p = store.record.profiles[store.record.activeProfile];
+    for (const g of core.getGames()) {
+      const gs = p && p.games && p.games[g.id]; if (!gs) continue;
+      const sig = store.record.activeProfile + '|' + (gs.attempts || []).length + '|' + Object.keys(gs.items || {}).length + '|' + Object.keys(gs.concepts || {}).length;
+      if (seedSig.get(g.id) === sig) continue;
+      seeding = true;
+      try {
+        let n = 0;
+        store.update(() => { n = core.seedTaughtFromHistory(g, store.gameState(g.id), Date.now()); });
+        if (n) store.saveNow();
+      } catch (e) { console.error(e); } finally { seeding = false; }
+      seedSig.set(g.id, store.record.activeProfile + '|' + (gs.attempts || []).length + '|' + Object.keys(gs.items || {}).length + '|' + Object.keys(gs.concepts || {}).length);
+    }
+  };
+  app.seedTaught = seedTaught;
+  seedTaught();
+  store.onChange && store.onChange(seedTaught);
   syncUserDrills();
   store.onChange && store.onChange(syncUserDrills);
   store.onStatus && store.onStatus(() => { app.applyPrefs(); app.refresh(); });

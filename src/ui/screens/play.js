@@ -68,7 +68,7 @@ function recentCard(app, games) {
     card.append(h('div', { class: 'pr-row' },
       h('div', { class: 'pr-text' },
         h('b', null, g.line || g.result),
-        h('span', { class: 'muted' }, `${dateLabel(g.at)} · as ${g.userColor === 'w' ? 'White' : 'Black'} · ${sign}${g.delta}${g.help ? ' · board help' : ''}`)),
+        h('span', { class: 'muted' }, `${dateLabel(g.at)} · as ${g.userColor === 'w' ? 'White' : 'Black'} · ${sign}${g.delta}${g.help ? ' · board help' : ''}${g.takebacks > 0 ? ` · ${g.takebacks} ${g.takebacks === 1 ? 'takeback' : 'takebacks'}` : ''}`)),
       h('div', { class: 'pr-btns' },
         h('button', { class: 'btn small', onClick: () => app.go('review', { pgn: g.pgn }) }, 'Review'),
         h('button', { class: 'btn small', onClick: async () => { const ok = await copyText(g.pgn); msg.textContent = ok ? 'Copied.' : 'Copy was blocked.'; } }, 'Copy PGN'), msg)));
@@ -87,7 +87,7 @@ function drawGame(app, game, wrap, state) {
   app.holdRefresh = true;
   handle = game.renderPlay(host, {
     ...app.ctx('play'),
-    state, playerName: app.store.profileName(),
+    state, playerName: app.store.profileName(), allowUndo: true,
     helpOn: () => !!app.prefs().boardHelp,
     onEnd: (rec, panel) => {
       paused = null;
@@ -96,7 +96,7 @@ function drawGame(app, game, wrap, state) {
       const r = C.rateGame(data.rating, rec.rating, score, { help: rec.helpUsed, played: data.played });
       const line = C.resultLine(rec.result, rec.reason, rec.userColor);
       const entry = { id: 'g' + rec.endedAt.toString(36), at: rec.endedAt, userColor: rec.userColor, result: rec.result, reason: rec.reason, line,
-        opp: rec.rating, before: data.rating, after: r.rating, delta: r.delta, help: rec.helpUsed, clock: rec.clock, plies: rec.sans.length, pgn: rec.pgn };
+        opp: rec.rating, before: data.rating, after: r.rating, delta: r.delta, help: rec.helpUsed, takebacks: rec.takebacks || 0, clock: rec.clock, plies: rec.sans.length, pgn: rec.pgn };
       app.setGameSetting(s => { s.cpu = { rating: r.rating, played: data.played + 1, games: [entry, ...data.games].slice(0, KEEP) }; });
       app.store.saveNow();
       endPanel(app, panel, entry, score);

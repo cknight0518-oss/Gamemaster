@@ -127,6 +127,9 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-play .gm-clock.low.run{background:${t.bad};color:#fff}
 .gm-play-moves{margin:8px 2px 0;font:500 14px/1.5 ${FIG};color:${t.ink2};white-space:nowrap;overflow-x:auto;min-height:22px}
 .gm-play-end:empty{display:none}
+.gm-bookflag{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px solid ${t.line};background:${t.surface};display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;line-height:1.4}
+.gm-bookflag[hidden]{display:none}
+.gm-bookflag-btns{display:flex;gap:8px;margin-left:auto}
 .gm-ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .gm-btn{appearance:none;-webkit-appearance:none;min-height:44px;min-width:44px;padding:8px 16px;font:600 15px/1.2 ${FONT};
   color:${t.ink};background:${t.surface};border:0;border-radius:999px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}

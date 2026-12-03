@@ -50,6 +50,7 @@ export function mostMissedTags(attempts, n) {
   const win = chrono(attempts).slice(-SCHED.missedTagsWindow);
   const by = new Map();
   for (const a of win) {
+    if (a.mode === 'practice') continue;
     for (const t of uniqTags(a)) {
       let r = by.get(t);
       if (!r) by.set(t, (r = { tag: t, total: 0, misses: 0 }));
@@ -95,6 +96,7 @@ export function moduleStatus(game, gameState, moduleId) {
   const i = game.modules.findIndex((m) => m.id === moduleId);
   if (i >= 0 && game.modules[i].standalone) return 'unlocked';
   if (e && e.status && e.status !== 'locked') return e.status;
+  if (i >= 0 && game.modules[i].open) return 'unlocked'; // open module: available from the start
   return i === 0 ? 'unlocked' : 'locked';
 }
 

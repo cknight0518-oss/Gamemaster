@@ -6,6 +6,14 @@ import { moduleMastery, updateUnlocks } from './stats.js';
 import { clone, mulberry32, seedFrom, randomId } from './util.js';
 import { gameIndex } from './registry.js';
 
+/** A game's per-attempt stat: a plain object of at most 8 number/string/boolean values, else null. */
+function plainStat(x) {
+  if (x === null || typeof x !== 'object' || Array.isArray(x)) return null;
+  const e = Object.entries(x);
+  if (e.length > 8 || !e.every(([, v]) => ['number', 'string', 'boolean'].includes(typeof v))) return null;
+  return { ...x };
+}
+
 const pct = (n, d) => (d ? n / d : 0);
 
 /** The persisted/in-memory state shape (also what gameState.activeSession holds, plus updatedAt). */
@@ -155,6 +163,8 @@ function build(game, store, state, clock) {
           id: randomId(), drillId: drill.id, moduleId: drill.moduleId, tags: (drill.tags || []).slice(),
           correct, timeMs: Math.max(0, Math.round(timeMs || 0)), at, sessionId: state.id, mode,
         });
+        const stat = plainStat(detail && detail.stat);
+        if (stat) g.attempts[g.attempts.length - 1].stat = stat;
         if (g.attempts.length > SCHED.maxAttempts) g.attempts.splice(0, g.attempts.length - SCHED.maxAttempts);
         // A re-queued repeat is logged but must not touch scheduler state, so the item stays due tomorrow.
         if (!retry) g.items[drill.id] = applyResult(g.items[drill.id] || newItem(), correct, at);

@@ -58,6 +58,7 @@ function mergeGame(a, b) {
   out.attempts = unionById(a.attempts, b.attempts, SCHED.maxAttempts);
   out.items = mergeMapBy(a.items, b.items, pickItem);
   out.modules = mergeMapBy(a.modules, b.modules, (x, y) => withImp(pickNewer(x, y), x, y));
+  out.concepts = mergeMapBy(a.concepts, b.concepts, pickNewer);
   out.settings = pickNewer(a.settings, b.settings);
   out.placement = pickNewer(a.placement, b.placement);
   out.activeSession = pickNewer(a.activeSession, b.activeSession); // null when neither side ever set one
@@ -103,6 +104,7 @@ function applyReset(p, r) {
     g.attempts = g.attempts.filter((x) => live(x.at, x));
     for (const [k, v] of Object.entries(g.items)) if (!live(v.updatedAt, v)) delete g.items[k];
     for (const [k, v] of Object.entries(g.modules)) if (!live(v.updatedAt, v)) delete g.modules[k];
+    for (const [k, v] of Object.entries(g.concepts)) if (!live(v.updatedAt, v)) delete g.concepts[k];
     if ((g.settings.updatedAt || 0) < r) g.settings = defaultSettings();
     if ((g.placement.updatedAt || 0) < r) g.placement = defaultPlacement();
     if (g.activeSession && (g.activeSession.updatedAt || 0) < r) g.activeSession = null;

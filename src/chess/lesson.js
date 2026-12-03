@@ -32,7 +32,7 @@ export function renderLesson(game, card, container, ctx = {}) {
     } catch (e) { items = []; }
     // uci examples come from Lichess puzzles: the first move is the opponent's, so the board faces the other side
     const turn = turnOfFen(ex.fen);
-    const orientation = colorWord(ex.notation === 'san' ? turn : opposite(turn));
+    const orientation = ex.orientation === 'black' || ex.orientation === 'white' ? ex.orientation : colorWord(ex.notation === 'san' ? turn : opposite(turn));
     board = new GmBoard(deps, root, { fen: ex.fen, orientation, theme: ctx.theme, calm: ctx.calm, interactive: false });
     let k = 0;
     // the caption explains the solution, so it stays hidden until the last move is shown

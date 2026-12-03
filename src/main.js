@@ -45,6 +45,8 @@ function boot() {
   const content = {
     puzzles: readJSON('gm-puzzles'), endgames: readJSON('gm-endgames'), intent: readJSON('gm-intent'),
     lessonCards: readJSON('gm-lessons'), openings: readJSON('gm-openings'), repertoire: readJSON('gm-repertoire'),
+    concepts: readOptionalJSON('gm-concepts'),
+    openingLessons: readOptionalJSON('gm-opening-lessons'),
     motifs: readOptionalJSON('gm-motifs'),   // content/motif_lessons.json; the app runs without it
   };
   const chess = createChessGame(content);

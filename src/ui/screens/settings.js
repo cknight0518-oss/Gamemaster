@@ -93,7 +93,7 @@ export function settingsScreen(app, params, host) {
     }).catch(() => {});
   }
 
-  wrap.append(h('p', { class: 'credits' }, 'Credits: chess.js (BSD-2-Clause), cm-chessboard (MIT), pieces (Staunty CC BY-NC-SA 4.0 / Wikimedia CC BY-SA 3.0), puzzles from the Lichess database (CC0), opening names from lichess-org/chess-openings.'));
+  wrap.append(h('p', { class: 'credits' }, 'Credits: chess.js (BSD-2-Clause), cm-chessboard (MIT), pieces (Staunty CC BY-NC-SA 4.0 / Wikimedia CC BY-SA 3.0), puzzles from the Lichess database (CC0), opening names from lichess-org/chess-openings. Opening explanations: Wikibooks, Chess Opening Theory (CC BY-SA), linked on each lesson.'));
 
   function resetDialog() {
     const name = store.profileName();

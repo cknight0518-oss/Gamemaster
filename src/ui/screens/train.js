@@ -38,6 +38,14 @@ export function trainScreen(app, params, host) {
       h('button', { class: 'btn primary block', onClick: () => { if (!app.requireLibs(game)) return; app.go('play'); } }, resume ? 'Carry on your game' : 'Play the computer')));
   }
 
+  if (game.renderPlay && game.openingGroups && game.openingGroups.length) {
+    wrap.append(h('div', { class: 'card playcta' },
+      h('h3', null, 'Practice an opening'),
+      h('p', { class: 'muted' }, 'Pick a defense or an opening and play it against the computer, which follows your repertoire lines while it can. Not rated.'),
+      h('button', { class: 'btn block', onClick: () => { if (!app.requireLibs(game)) return; app.go('practice'); } }, 'Practice an opening'),
+      h('button', { class: 'btn block', style: { marginTop: '8px' }, onClick: () => app.go('openings') }, 'Browse the openings')));
+  }
+
   const card = h('div', { class: 'card' });
   card.append(h('h3', null, 'Learning session'),
     h('p', { class: 'muted' }, 'Longer, for sitting down. Starts with the lesson card and worked example, then drills, with a checkpoint every 20 items.'));
@@ -54,7 +62,10 @@ export function trainScreen(app, params, host) {
     if (game.id === 'chess' && !app.placementDone(game)) return app.go('placement');
     const then = { kind: 'learning', moduleId: moduleId || null, length: openEnded ? 100 : length, openEnded };
     const mod = moduleId && app.module(game, moduleId);
-    if (mod && mod.lessonCard) app.go('lesson', { moduleId, from: 'train', then });
+    // a concept not yet taught comes first: its teaching step, then drills on it
+    const next = moduleId ? app.nextConcept(moduleId) : null;
+    if (next) app.teach(next.id, { from: 'train', then: { kind: 'learning', moduleId, length: 10 } });
+    else if (mod && mod.lessonCard) app.go('lesson', { moduleId, from: 'train', then });
     else app.go('session', then);
   } }, 'Start learning session'));
   wrap.append(card);

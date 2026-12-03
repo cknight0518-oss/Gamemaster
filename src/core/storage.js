@@ -37,7 +37,7 @@ const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // ---- shards ---------------------------------------------------------------------------------
 
 function coreData(g) {
-  return { schema: SCHEMA, modules: g.modules, settings: g.settings, bests: g.bests, bestsAt: g.bestsAt, bestsImp: g.bestsImp, rush: g.rush, placement: g.placement, activeSession: g.activeSession, activePlacement: g.activePlacement };
+  return { schema: SCHEMA, modules: g.modules, settings: g.settings, bests: g.bests, bestsAt: g.bestsAt, bestsImp: g.bestsImp, concepts: g.concepts, rush: g.rush, placement: g.placement, activeSession: g.activeSession, activePlacement: g.activePlacement };
 }
 
 /** What an absent/empty doc of a given kind looks like; a missing server doc is treated as equal to this. */
@@ -94,7 +94,7 @@ function applyDoc(prof, info, data) {
       break;
     case 'core': {
       const g = (prof.games[info.gid] ||= { attempts: [], items: {} });
-      for (const k of ['modules', 'settings', 'bests', 'bestsAt', 'bestsImp', 'rush', 'placement', 'activeSession', 'activePlacement']) if (data[k] !== undefined) g[k] = data[k];
+      for (const k of ['modules', 'settings', 'bests', 'bestsAt', 'bestsImp', 'concepts', 'rush', 'placement', 'activeSession', 'activePlacement']) if (data[k] !== undefined) g[k] = data[k];
       break;
     }
     case 'items': {
@@ -526,6 +526,7 @@ export function createStore(opts = {}) {
         for (const it of Object.values(g.items)) if (old(it.updatedAt) && !(it.imp >= r)) it.imp = imp;
         for (const m of Object.values(g.modules)) if (old(m.updatedAt) && !(m.imp >= r)) m.imp = imp;
         for (const k of Object.keys(g.bests)) if (old(g.bestsAt[k]) && !(g.bestsImp[k] >= r)) g.bestsImp[k] = imp;
+        for (const c of Object.values(g.concepts || {})) if (old(c.updatedAt) && !(c.imp >= r)) c.imp = imp;
         for (const d of Object.values(g.userDrills || {})) if (old(d.updatedAt) && !(d.imp >= r)) d.imp = imp;
       }
     }
