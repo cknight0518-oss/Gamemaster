@@ -95,6 +95,7 @@ export function moduleStatus(game, gameState, moduleId) {
   const i = game.modules.findIndex((m) => m.id === moduleId);
   if (i >= 0 && game.modules[i].standalone) return 'unlocked';
   if (e && e.status && e.status !== 'locked') return e.status;
+  if (i >= 0 && game.modules[i].open) return 'unlocked'; // open module: available from the start
   return i === 0 ? 'unlocked' : 'locked';
 }
 

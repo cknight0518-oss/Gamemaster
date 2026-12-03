@@ -1,6 +1,7 @@
 // Queue building: normal sessions (50/30/20 mix + variety), placement and rush.
 import { SCHED } from './constants.js';
 import { gameIndex } from './registry.js';
+import { drillReady } from './concepts.js';
 import { isDue } from './scheduler.js';
 import { moduleStatus, weakestTags } from './stats.js';
 import { mulberry32, seedFrom, shuffle } from './util.js';
@@ -12,7 +13,7 @@ const hasNum = (d) => typeof d.difficulty === 'number';
  * Without a moduleId, a standalone module (e.g. drills from the user's own games) contributes only items that are
  * already scheduled (seen > 0), so its drills show up in mixed sessions once they are due rather than as new material.
  */
-export function poolFor(game, gs, moduleId, tag) {
+export function poolFor(game, gs, moduleId, tag, concept) {
   const ix = gameIndex(game);
   const mods = moduleId ? [moduleId] : game.modules.filter((m) => moduleStatus(game, gs, m.id) !== 'locked').map((m) => m.id);
   const standalone = new Set(moduleId ? [] : game.modules.filter((m) => m.standalone).map((m) => m.id));
@@ -21,6 +22,8 @@ export function poolFor(game, gs, moduleId, tag) {
   for (const mid of mods) {
     for (const d of ix.byModule.get(mid) || []) {
       if (tag && !(d.tags || []).includes(tag)) continue;
+      if (concept && d.conceptId !== concept) continue;
+      if (!drillReady(d, gs)) continue;
       if (standalone.has(mid) && !(items[d.id] && items[d.id].seen > 0)) continue;
       if (typeof game.eligible !== 'function' || game.eligible(d, gs.settings)) out.push(d);
     }
@@ -90,14 +93,14 @@ export function variety(drills) {
  * weakest tags (round-robin; prefer not-due/unseen items), 20% new items from the current module.
  * Short buckets spill into new items (any unlocked module), then into other reviews (soonest due first).
  * No duplicates; deterministic for a given seed.
- * Options: `tag` keeps only drills carrying that tag (the mix rules apply inside that pool; a pool smaller than
+ * Options: `concept` keeps only drills whose conceptId matches. Drills whose concepts are not yet taught are never served. `tag` keeps only drills carrying that tag (the mix rules apply inside that pool; a pool smaller than
  * the length gives a shorter queue). `dueOnly` serves only due reviews, oldest first. `first` (a drill id in the
  * pool) is moved to the front of the queue.
  */
-export function buildQueue({ game, gameState, now = Date.now(), length, moduleId, seed, tag, dueOnly, first }) {
+export function buildQueue({ game, gameState, now = Date.now(), length, moduleId, seed, tag, concept, dueOnly, first }) {
   const gs = gameState;
   const L = length === undefined ? gs.settings.sessionLength.quick : length;
-  let pool = poolFor(game, gs, moduleId, tag);
+  let pool = poolFor(game, gs, moduleId, tag, concept);
   const items = gs.items || {};
   if (dueOnly) pool = pool.filter((d) => isDue(items[d.id], now));
   if (!pool.length || L <= 0) return [];

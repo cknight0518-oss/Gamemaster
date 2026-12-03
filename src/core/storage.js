@@ -37,7 +37,7 @@ const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // ---- shards ---------------------------------------------------------------------------------
 
 function coreData(g) {
-  return { schema: SCHEMA, modules: g.modules, settings: g.settings, bests: g.bests, bestsAt: g.bestsAt, bestsImp: g.bestsImp, rush: g.rush, placement: g.placement, activeSession: g.activeSession, activePlacement: g.activePlacement };
+  return { schema: SCHEMA, modules: g.modules, settings: g.settings, bests: g.bests, bestsAt: g.bestsAt, bestsImp: g.bestsImp, concepts: g.concepts, rush: g.rush, placement: g.placement, activeSession: g.activeSession, activePlacement: g.activePlacement };
 }
 
 /** What an absent/empty doc of a given kind looks like; a missing server doc is treated as equal to this. */
@@ -94,7 +94,7 @@ function applyDoc(prof, info, data) {
       break;
     case 'core': {
       const g = (prof.games[info.gid] ||= { attempts: [], items: {} });
-      for (const k of ['modules', 'settings', 'bests', 'bestsAt', 'bestsImp', 'rush', 'placement', 'activeSession', 'activePlacement']) if (data[k] !== undefined) g[k] = data[k];
+      for (const k of ['modules', 'settings', 'bests', 'bestsAt', 'bestsImp', 'concepts', 'rush', 'placement', 'activeSession', 'activePlacement']) if (data[k] !== undefined) g[k] = data[k];
       break;
     }
     case 'items': {
