@@ -15,11 +15,12 @@ import { reviewScreen } from './screens/review.js';
 import { motifScreen } from './screens/motif.js';
 import { ownScreen } from './screens/own.js';
 import { playScreen } from './screens/play.js';
+import { practiceScreen } from './screens/practice.js';
 import * as tutorial from './tutorial.js';
 
 const SCREENS = {
   home: homeScreen, train: trainScreen, placement: placementIntroScreen, session: sessionScreen,
-  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen, play: playScreen,
+  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen, play: playScreen, practice: practiceScreen,
 };
 const NAV = [['home', 'Home'], ['train', 'Train'], ['rush', 'Rush'], ['review', 'Review a game'], ['progress', 'Progress'], ['settings', 'Settings']];
 const LIVE_SCREENS = new Set(['home', 'progress', 'train', 'own']); // safe to redraw on account merge
@@ -152,7 +153,7 @@ export function createApp({ root, store, hooks = {} }) {
     clear(nav);
     nav.append(h('span', { class: 'wordmark' }, 'Gamemaster'));
     for (const [id, label] of NAV) {
-      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'play')) ||
+      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'play' || app.screen === 'practice')) ||
         (id === 'rush' && app.screen === 'session' && app.params.kind === 'rush');
       nav.append(h('button', { 'aria-current': cur ? 'page' : null, onClick: () => app.nav(id) }, label));
     }

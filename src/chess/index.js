@@ -16,6 +16,7 @@ import { isOwnDrill, OWN_MODULE } from './owndrills.js';
 import { figurine, figurineLine } from './figurine.js';
 import { renderPlay } from './play.js';
 import * as cpuLogic from './cpu.js';
+import * as bookLogic from './book.js';
 import { buildConcepts, attachConcepts } from './concepts.js';
 import { openingGroups } from './openings.js';
 
@@ -26,6 +27,7 @@ export { playLine, legalMoves, chessCoachTools, describeMotifExample, motifShowP
 export * as owndrills from './owndrills.js';
 export { figurine, figurineLine } from './figurine.js';
 export * as cpu from './cpu.js';
+export * as book from './book.js';
 export * as concepts from './concepts.js';
 export * as openings from './openings.js';
 export { canMate, newPlayState, undoPlan } from './play.js';
@@ -134,6 +136,8 @@ export function createChessGame(content) {
     /** Play the computer: the board, clocks and moves of one game (play.js); rating and saving live in the shell. */
     renderPlay(container, ctx) { return renderPlay(game, container, ctx); },
     cpu: cpuLogic,
+    /** Opening practice: pickLine, bookStep, createBook, practiceAttempt (pure; book.js). */
+    book: bookLogic,
     /** Board help (threat rings, safe/risky capture rings) on every board that takes part; see board.js. */
     setBoardHelp,
     boardHelpOn,

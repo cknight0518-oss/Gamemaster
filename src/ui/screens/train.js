@@ -38,6 +38,13 @@ export function trainScreen(app, params, host) {
       h('button', { class: 'btn primary block', onClick: () => { if (!app.requireLibs(game)) return; app.go('play'); } }, resume ? 'Carry on your game' : 'Play the computer')));
   }
 
+  if (game.renderPlay && game.openingGroups && game.openingGroups.length) {
+    wrap.append(h('div', { class: 'card playcta' },
+      h('h3', null, 'Practice an opening'),
+      h('p', { class: 'muted' }, 'Pick a defense or an opening and play it against the computer, which follows your repertoire lines while it can. Not rated.'),
+      h('button', { class: 'btn block', onClick: () => { if (!app.requireLibs(game)) return; app.go('practice'); } }, 'Practice an opening')));
+  }
+
   const card = h('div', { class: 'card' });
   card.append(h('h3', null, 'Learning session'),
     h('p', { class: 'muted' }, 'Longer, for sitting down. Starts with the lesson card and worked example, then drills, with a checkpoint every 20 items.'));
