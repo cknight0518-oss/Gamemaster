@@ -95,3 +95,6 @@ Where the styling lives:
 - Play the computer (`play` screen, `src/ui/screens/play.js`; board and clocks in `src/chess/play.js`; rating maths,
   move choice and PGN in `src/chess/cpu.js`). Rating and the last 20 games live in `gs.settings.cpu`. A win with
   board help on counts half. Leaving mid-game pauses it for this page visit. Smoke group: `run_play`.
+- Practice an opening (`practice` screen, `src/ui/screens/practice.js`; pure book logic in `src/chess/book.js`): the same
+  game with a `book` ctx, so the computer follows a repertoire line, then the engine. Unrated; one `mode:'practice'`
+  attempt per game goes straight into `gs.attempts` (moduleId `practice`). Smoke group: `run_practice`.

@@ -1479,6 +1479,91 @@ def run_play(browser, vp):
     check(P + 'no console errors', not errors, '; '.join(errors)[:300])
     ctx.close()
 
+def run_practice(browser, vp):
+    """Practice an opening: the book in renderPlay (flag, take back, one event), and the practice screen."""
+    mobile = vp == 'phone'
+    P = vp + ': practice: '
+    ctx, page, errors = fresh_home(browser, vp, 'light')
+    # ---- book in renderPlay: user is White, the line is 1.e4 e5 2.Nf3 Nc6 3.Bb5
+    page.evaluate("""()=>{const a=window.__gm.app; const g=a.game(); const host=document.createElement('div'); host.id='pgtest'; host.style.maxWidth='420px';
+      document.querySelector('main').prepend(host); window.__ev=[];
+      window.__pg=g.renderPlay(host,{...a.ctx('play'),allowUndo:true,state:{userColor:'w',rating:800,clock:'none'},helpOn:()=>false,onEnd:()=>{},
+        book:{lines:[{id:'t1',moves:['e4','e5','Nf3','Nc6','Bb5']}],current:'t1',side:'white'},onBookEvent:e=>window.__ev.push(e)});}""")
+    page.wait_for_selector('#pgtest .gm-board svg')
+    page.evaluate("document.getElementById('pgtest').scrollIntoView({block:'center'})")
+    tap(page, mobile, 'e2'); page.wait_for_timeout(150); tap(page, mobile, 'e4')
+    page.wait_for_function("document.querySelector('#pgtest .gm-play-moves').textContent.trim().split(/\\s+/).length>=3", timeout=8000)
+    check(P + 'the computer plays the book reply 1...e5', 'e5' in page.locator('#pgtest .gm-play-moves').inner_text())
+    page.wait_for_timeout(300)
+    tap(page, mobile, 'd2'); page.wait_for_timeout(150); tap(page, mobile, 'd4')
+    page.wait_for_selector('#pgtest .gm-bookflag:not([hidden])', timeout=3000)
+    ft = page.locator('#pgtest .gm-bookflag').inner_text().replace('\n', ' ')
+    check(P + 'off-book flag names the line move in figurines', 'Off the book. The line plays \u2658f3 here.' in ft, ft)
+    check(P + 'the book move is marked on the board', page.locator('#pgtest .marker.gm-m-book').count() == 1 and page.locator('#pgtest .marker.gm-m-miss').count() == 2)
+    check(P + 'flag has Take back and Play on', page.locator('#pgtest .gm-bookflag button', has_text='Take back').count() == 1 and page.locator('#pgtest .gm-bookflag button', has_text='Play on').count() == 1)
+    ev = page.evaluate('window.__ev')
+    check(P + 'one deviate event at once', len(ev) == 1 and ev[0]['type'] == 'deviate' and ev[0]['bookSan'] == 'Nf3' and ev[0]['depth'] == 2, str(ev))
+    page.locator('#pgtest .gm-bookflag button', has_text='Take back').click(); page.wait_for_timeout(300)
+    check(P + 'take back: flag and marks gone, back to 1.e4 e5', page.locator('#pgtest .gm-bookflag:not([hidden])').count() == 0 and page.locator('#pgtest .marker.gm-m-book').count() == 0 and page.locator('#pgtest .gm-play-moves').inner_text().strip().endswith('e5'))
+    tap(page, mobile, 'g1'); page.wait_for_timeout(150); tap(page, mobile, 'f3')
+    page.wait_for_function("document.querySelector('#pgtest .gm-play-moves').textContent.indexOf('c6')>=0", timeout=8000)
+    page.wait_for_timeout(300)
+    tap(page, mobile, 'f1'); page.wait_for_timeout(150); tap(page, mobile, 'b5')
+    page.wait_for_timeout(500)
+    ev = page.evaluate('window.__ev')
+    check(P + 'finishing the line after a take-back adds no second event', len(ev) == 1, str(ev))
+    page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove()")
+    # ---- user is Black, line completes; and Play on
+    page.evaluate("""()=>{const a=window.__gm.app; const g=a.game(); const host=document.createElement('div'); host.id='pgtest'; host.style.maxWidth='420px';
+      document.querySelector('main').prepend(host); window.__ev=[];
+      window.__pg=g.renderPlay(host,{...a.ctx('play'),allowUndo:true,state:{userColor:'b',rating:800,clock:'none'},helpOn:()=>false,onEnd:()=>{},
+        book:{lines:[{id:'t2',moves:['d4','d5','c4']}],current:'t2',side:'black'},onBookEvent:e=>window.__ev.push(e)});}""")
+    page.wait_for_selector('#pgtest .gm-board svg')
+    page.wait_for_function("document.querySelector('#pgtest .gm-play-moves').textContent.indexOf('d4')>=0", timeout=8000)
+    page.evaluate("document.getElementById('pgtest').scrollIntoView({block:'center'})")
+    page.wait_for_timeout(300)
+    tap(page, mobile, 'g8'); page.wait_for_timeout(150); tap(page, mobile, 'f6')
+    page.wait_for_selector('#pgtest .gm-bookflag:not([hidden])', timeout=3000)
+    page.locator('#pgtest .gm-bookflag button', has_text='Play on').click()
+    page.wait_for_function("document.querySelector('#pgtest .gm-play-moves').textContent.trim().split(/\\s+/).length>=4", timeout=30000)
+    ev = page.evaluate('window.__ev')
+    check(P + 'Play on: the engine takes over, flag gone, one event', len(ev) == 1 and ev[0]['type'] == 'deviate' and ev[0]['bookSan'] == 'd5' and page.locator('#pgtest .gm-bookflag:not([hidden])').count() == 0, str(ev))
+    page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove()")
+    # ---- the screen
+    page.evaluate("window.__gm.app.go('train')")
+    page.wait_for_selector('.playcta')
+    check(P + 'Train has a Practice an opening card', page.get_by_role('button', name='Practice an opening').count() == 1)
+    page.get_by_role('button', name='Practice an opening').click()
+    page.wait_for_selector('.motifrow')
+    check(P + 'White lists Black defenses with line counts', page.locator('.motifrow', has_text='lines').count() >= 1)
+    page.locator('.seg[aria-label="You play"] button', has_text='Black').click()
+    page.wait_for_selector('.patgroup')
+    heads = page.locator('.patgroup').all_inner_texts()
+    check(P + 'Black lists by White first move, 1.e4 first', len(heads) >= 2 and heads[0].strip().startswith('1.e4'), str(heads))
+    nolines = page.locator('.motifrow:disabled')
+    check(P + 'no-line entries are disabled with No lines yet', nolines.count() >= 1 and 'No lines yet' in nolines.first.inner_text())
+    page.locator('.motifrow:not(:disabled)').first.click()
+    page.wait_for_selector('.gm-play .gm-board svg', timeout=10000)
+    page.wait_for_function("document.querySelector('.gm-play-moves').textContent.trim().length>0", timeout=8000)
+    check(P + 'as Black the computer plays the first book move', play_moves(page).strip().startswith('1.'), play_moves(page))
+    page.wait_for_timeout(400)
+    page.evaluate("document.querySelector('.gm-play .gm-board').scrollIntoView({block:'center'})")
+    tap(page, mobile, 'a7'); page.wait_for_timeout(150); tap(page, mobile, 'a6')   # not a book move in any line
+    page.wait_for_selector('.gm-bookflag:not([hidden])', timeout=3000)
+    st = page.evaluate("(()=>{const g=window.__gm.store.gameState('chess');const c=(g.settings||{}).cpu;return {att:g.attempts.filter(a=>a.mode==='practice'),cpu:c?c.played||0:0}})()")
+    one = st['att']
+    check(P + 'one practice attempt logged, wrong, unrated', len(one) == 1 and one[0]['moduleId'] == 'practice' and one[0]['correct'] is False and one[0]['stat']['side'] == 'black' and st['cpu'] == 0, str(st))
+    page.locator('.gm-bookflag button', has_text='Take back').click(); page.wait_for_timeout(300)
+    tap(page, mobile, 'a7'); page.wait_for_timeout(150); tap(page, mobile, 'a6'); page.wait_for_timeout(300)
+    n = page.evaluate("window.__gm.store.gameState('chess').attempts.filter(a=>a.mode==='practice').length")
+    check(P + 'deviating again after a take-back logs nothing more', n == 1, str(n))
+    page.get_by_role('button', name='Play on').click()
+    page.get_by_role('button', name='Resign').click(); page.get_by_role('button', name='Tap again to resign').click()
+    page.wait_for_selector('.playend', timeout=5000)
+    check(P + 'end panel offers Review this game and Copy PGN, no rating line', page.get_by_role('button', name='Review this game').count() == 1 and page.get_by_role('button', name='Copy PGN').count() == 1 and 'Rating' not in page.locator('.playend').inner_text())
+    check(P + 'no console errors', not errors, '; '.join(errors)[:300])
+    ctx.close()
+
 def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
@@ -1517,6 +1602,11 @@ def main():
                 try: run_play(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_play crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_practice'):
+            for vp in ('phone', 'desktop'):
+                try: run_practice(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_practice crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_park'):
             for vp, scheme in (('phone', 'light'), ('phone', 'dark'), ('desktop', 'light'), ('desktop', 'dark')):
                 try: run_park(browser, vp, scheme)
