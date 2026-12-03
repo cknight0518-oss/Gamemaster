@@ -24,7 +24,7 @@ export { playLine, legalMoves, chessCoachTools, describeMotifExample, motifShowP
 export * as owndrills from './owndrills.js';
 export { figurine, figurineLine } from './figurine.js';
 export * as cpu from './cpu.js';
-export { canMate, newPlayState } from './play.js';
+export { canMate, newPlayState, undoPlan } from './play.js';
 
 const REQUIRED = ['Chess', 'Chessboard', 'COLOR', 'INPUT_EVENT_TYPE', 'Markers', 'MARKER_TYPE', 'PromotionDialog', 'PROMOTION_DIALOG_RESULT_TYPE'];
 

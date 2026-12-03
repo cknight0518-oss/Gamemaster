@@ -1390,6 +1390,20 @@ def run_play(browser, vp):
     page.wait_for_timeout(300)
     nc = page.evaluate("({over:!!window.__pg.over,end:window.__pgEnd,status:document.querySelector('#pgtest .gm-statusline').textContent})")
     check(P + 'no clock: the game goes on after both sides move', not nc['over'] and 'Your move' in nc['status'], str(nc))
+    # ---- undo: takes back the computer's reply and my move, then the game carries on
+    undo = page.locator('#pgtest .gm-ctrls button', has_text='Undo')
+    check(P + 'undo: no button unless allowed (ctx.allowUndo off)', undo.count() == 0)
+    page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove()")
+    page.evaluate("""()=>{const a=window.__gm.app; const g=a.game(); const host=document.createElement('div'); host.id='pgtest'; host.style.maxWidth='420px';
+      document.querySelector('main').prepend(host);
+      window.__pg=g.renderPlay(host,{...a.ctx('play'),allowUndo:true,state:{userColor:'w',rating:800,clock:'none',sans:['e4','e5'],clocks:{w:null,b:null},helpUsed:false,takebacks:0,startedAt:Date.now()},helpOn:()=>false,onEnd:()=>{}});}""")
+    page.wait_for_selector('#pgtest .gm-board svg')
+    undo = page.locator('#pgtest .gm-ctrls button', has_text='Undo')
+    check(P + 'undo: button is enabled with a move to take back', undo.count() == 1 and undo.is_enabled())
+    undo.click(); page.wait_for_timeout(200)
+    um = page.evaluate("({moves:document.querySelector('#pgtest .gm-play-moves').textContent.trim(),status:document.querySelector('#pgtest .gm-statusline').textContent,tb:window.__pg.state().takebacks})")
+    check(P + 'undo: both plies are gone and it is my move', um['moves'] == '' and 'Your move' in um['status'] and um['tb'] == 1, str(um))
+    check(P + 'undo: nothing left to take back, button disabled', undo.is_disabled())
     page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove(); window.__gm.app.setPref('boardHelp', true)")
     # ---- eye button in a quick session, none in Rush, and no rings in Rush
     page.evaluate("window.__gm.app.startQuick()")

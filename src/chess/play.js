@@ -5,8 +5,9 @@
 //   const g = renderPlay(game, container, ctx)
 //   ctx: theme, calm, sound(k), state (a snapshot from g.state() to carry on a paused game, or a new game's
 //        {userColor:'w'|'b', rating, clock}), helpOn() -> bool, onEnd(record, panelHost)
-//   g: {destroy(), state(), noteHelp(), resign()}
-//   record: {userColor, rating, clock, sans, result, reason, helpUsed, startedAt, endedAt, pgn}
+//        allowUndo: true shows an Undo button (and enables g.undo())
+//   g: {destroy(), state(), noteHelp(), resign(), undo() -> bool}
+//   record: {userColor, rating, clock, sans, result, reason, helpUsed, takebacks, startedAt, endedAt, pgn}
 
 import { GmBoard, boardHelpOn } from './board.js';
 import { h, clear, Timers, safe } from './dom.js';
@@ -27,10 +28,25 @@ export function canMate(chess, color) {
   return heavy > 0 || minors > 1;
 }
 
+/**
+ * How many plies a take-back removes. The computer to move (thinking, or the engine failed): the user's last move
+ * only, if they have made one. The user to move: the computer's reply and the user's move before it, if both exist.
+ */
+export function undoPlan(sansLength, userColor, turn, thinking) {
+  const first = userColor === 'w' ? 0 : 1;            // the ply index of the user's first move
+  if (thinking || turn !== userColor) return sansLength > first ? 1 : 0;
+  return sansLength >= first + 2 ? 2 : 0;
+}
+
+/** Whether an engine reply no longer applies (game left or over, a newer search or an undo since, position changed). */
+export function replyStale({ dead, over, my, token, fen, nowFen }) {
+  return !!(dead || over || my !== token || (fen !== undefined && nowFen !== undefined && fen !== nowFen));
+}
+
 export function newPlayState({ userColor, rating, clock }) {
   const clk = cpu.clockById(clock);
   const ms = clk.min ? clk.min * 60000 : null;
-  return { userColor: userColor === 'b' ? 'b' : 'w', rating: Math.round(rating), clock: clk.id, sans: [], clocks: { w: ms, b: ms }, helpUsed: false, startedAt: Date.now() };
+  return { userColor: userColor === 'b' ? 'b' : 'w', rating: Math.round(rating), clock: clk.id, sans: [], clocks: { w: ms, b: ms }, helpUsed: false, takebacks: 0, startedAt: Date.now() };
 }
 
 export function renderPlay(game, container, ctx = {}) {
@@ -59,7 +75,8 @@ export function renderPlay(game, container, ctx = {}) {
   const status = h('div', { class: 'gm-statusline', 'aria-live': 'polite' });
   const moves = h('div', { class: 'gm-play-moves', 'aria-label': 'Moves' });
   const resignBtn = h('button', { type: 'button', class: 'gm-btn', text: 'Resign', onclick: () => onResign() });
-  const ctrls = h('div', { class: 'gm-ctrls' }, resignBtn);
+  const undoBtn = ctx.allowUndo ? h('button', { type: 'button', class: 'gm-btn', text: 'Undo', 'aria-label': 'Take back your last move', onclick: () => undo() }) : null;
+  const ctrls = h('div', { class: 'gm-ctrls' }, undoBtn, resignBtn);
   const panel = h('div', { class: 'gm-play-end' });
   root.append(them, boardHost, me, status, moves, ctrls, panel);
 
@@ -69,6 +86,8 @@ export function renderPlay(game, container, ctx = {}) {
   board.enableInput({ color: you, getMoves: () => (over ? [] : chess.moves({ verbose: true })), onMove: u => onUserMove(u) });
 
   const say = t => { status.textContent = t || ''; };
+  const plan = () => undoPlan(s.sans.length, you, chess.turn(), chess.turn() !== you);
+  function drawUndo() { if (undoBtn) undoBtn.disabled = !!over || dead || plan() === 0; }
   function drawMoves() {
     const parts = s.sans.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + figurine(san));
     moves.textContent = parts.join(' ');
@@ -143,6 +162,29 @@ export function renderPlay(game, container, ctx = {}) {
     drawMoves();
     confirmResign = false; resignBtn.textContent = 'Resign';
     next();
+    drawUndo();
+  }
+
+  /** Take back the user's last move (and the computer's reply if it has moved). Returns whether anything was undone. */
+  function undo() {
+    if (!ctx.allowUndo || over || dead) return false;
+    const n = plan();
+    if (!n) return false;
+    token++;                                   // a reply still on its way is now stale
+    try { getEngine().stop(); } catch (e) { /* ignore */ }
+    stopClock();                               // charges the time so far; next() restarts it
+    if (over) return false;                    // the flag fell while stopping
+    for (let i = 0; i < n; i++) { chess.undo(); s.sans.pop(); }
+    s.takebacks = (s.takebacks || 0) + 1;
+    clear(panel);
+    confirmResign = false; resignBtn.textContent = 'Resign';
+    board.setPosition(chess.fen(), true);
+    const lm = chess.history({ verbose: true }).slice(-1)[0];
+    if (lm) board.showLast(lm.from, lm.to); else board.clearLast();
+    drawMoves();
+    next();
+    drawUndo();
+    return true;
   }
 
   function computerMove() {
@@ -152,11 +194,11 @@ export function renderPlay(game, container, ctx = {}) {
     const fen = chess.fen();
     const legal = chess.moves({ verbose: true }).map(m => m.from + m.to + (m.promotion || ''));
     getEngine().analyse(fen, { movetime: str.movetime, depth: str.depth, multipv: str.multipv }).then(res => {
-      if (dead || over || my !== token) return;
+      if (replyStale({ dead, over, my, token })) return;
       const uci = cpu.pickMove(res.lines, chess.turn(), legal, str) || res.bestmove;
       const wait = Math.max(0, 450 - (Date.now() - t0));
       timers.later(() => {
-        if (dead || over || my !== token || chess.fen() !== fen) return;
+        if (replyStale({ dead, over, my, token, fen, nowFen: chess.fen() })) return;
         step();
         if (over) return;
         let mv = null;
@@ -192,11 +234,12 @@ export function renderPlay(game, container, ctx = {}) {
     board.setAccepting(false);
     drawClocks();
     resignBtn.hidden = true;
+    drawUndo();
     say(cpu.resultLine(result, reason, you) + '.');
     const sc = cpu.userScore(result, you);
     if (sc !== 0.5) snd(sc === 1 ? 'good' : 'bad');
     const rec = {
-      userColor: you, rating: s.rating, clock: s.clock, sans: s.sans.slice(), result, reason, helpUsed: !!s.helpUsed,
+      userColor: you, rating: s.rating, clock: s.clock, sans: s.sans.slice(), result, reason, helpUsed: !!s.helpUsed, takebacks: s.takebacks || 0,
       startedAt: s.startedAt, endedAt: Date.now(),
     };
     rec.pgn = cpu.buildPgn(Chess, { ...rec, at: s.startedAt, name: ctx.playerName });
@@ -207,8 +250,11 @@ export function renderPlay(game, container, ctx = {}) {
   drawMoves();
   drawClocks();
   next();
+  drawUndo();
 
   return {
+    /** Take back the user's last move (and the computer's reply, if it moved). false when there is nothing to take back. */
+    undo,
     /** A snapshot to carry on later (clocks stopped at this moment); null once the game is over. */
     state() { if (over) return null; if (tick) step(); return JSON.parse(JSON.stringify(s)); },
     /** Board help was switched on: during the user's turn that counts as using it. */
