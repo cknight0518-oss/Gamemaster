@@ -6,6 +6,10 @@
 // detail.feedback = {title, body:[string], fine?: string}: the explanation text, also drawn inside the container
 // unless ctx.feedbackInRenderer === false. Moves in it are in figurines.
 // detail.sheet = {your, book}: SAN (or a short label) for the session scoresheet.
+// Two tries (session and lesson drills, see explain.js triesFor): the first wrong move takes the board back, shows a hint and
+// waits; it does not call onResult. The second wrong move ends the drill and shows the answer. Solving on the second try is
+// reported as correct:false with the title "Solved on the second try". detail.explainLater (non-enumerable) is a promise of
+// one more sentence (the engine's view) that the shell appends to the feedback card when it arrives.
 
 import { GmBoard } from './board.js';
 import { installCss } from './css.js';
@@ -15,6 +19,8 @@ import {
   sanLineToUci, uciLine, formatSanLine, formatSanMoves, sideName, colorWord, turnOfFen, tryMove,
 } from './logic.js';
 import { intentOrientation } from './drills.js';
+import { triesFor, hintFor, checkerFacts, engineReason } from './explain.js';
+import { getEngine } from './engine.js';
 import { gradeOwnGame, ownFeedback } from './owndrills.js';
 import { figurine, figurineLine } from './figurine.js';
 
@@ -44,6 +50,8 @@ class Run {
     this.done = false;
     this.t0 = null;
     this.hinted = false;
+    this.tries = triesFor(this.ctx.mode);
+    this.misses = 0;
     this.demo = null;
     this.board = null;
     this.fast = !!this.ctx.fastMode || this.ctx.mode === 'rush';
@@ -79,19 +87,86 @@ class Run {
     if (this.sheet) detail.sheet = this.sheet;
     detail.feedback = fb;
     if (this.ctx.feedbackInRenderer !== false && fb) this.renderFeedback(correct, fb);
+    else this.dropTryCard();
+    const later = detail.explainLater;
+    if (later && typeof later.then === 'function' && this.feedbackEl && this.ctx.feedbackInRenderer !== false) {
+      const el = this.feedbackEl;
+      later.then(t => { if (t && !this.dead && el.parentNode) el.appendChild(h('p', { class: 'gm-engine', text: t })); });
+    }
     this.snd(correct ? 'good' : 'bad');
     this.onResult({ correct, timeMs, detail });
   }
 
   renderFeedback(correct, fb) {
     const body = [].concat(fb.body || []).filter(Boolean);
-    const card = h('div', { class: 'gm-explain ' + (correct ? 'good' : 'bad'), role: 'status' },
+    const card = h('div', { class: 'gm-explain ' + (correct == null ? 'hint' : correct ? 'good' : 'bad'), role: 'status' },
       h('h4', { text: fb.title }),
       body.map(t => h('p', { text: t })),
       fb.fine ? h('div', { class: 'gm-fine', text: fb.fine }) : null);
     if (this.feedbackEl && this.feedbackEl.parentNode) this.feedbackEl.parentNode.removeChild(this.feedbackEl);
     this.feedbackEl = card;
     this.root.appendChild(card);
+  }
+
+  dropTryCard() {
+    if (this.feedbackEl && this.feedbackEl.parentNode) this.feedbackEl.parentNode.removeChild(this.feedbackEl);
+    this.feedbackEl = null;
+  }
+
+  /** True while the drill still has a try left after the wrong move just made (this.misses counts wrong moves so far). */
+  canRetry() { return this.misses + 1 < this.tries; }
+
+  /** The motif's missTip for this drill (content/motif_lessons.json; the motif id is the puzzle's sel tag), or ''. */
+  motifTip() {
+    const lessons = this.game.motifLessons;
+    const tags = this.drill.tags || [];
+    const mo = lessons && Array.isArray(lessons.motifs) ? lessons.motifs.find(x => tags.includes(x.id)) : null;
+    return mo && mo.missTip ? mo.missTip : '';
+  }
+
+  /** First wrong move of a two-try drill (the caller has already drawn it and its red flash): after a beat the board goes
+   *  back to `fenBefore`, the piece to move is highlighted, the hint card appears and input comes back. Does not finish. */
+  firstMiss(fenBefore, expectedUci, contentHint, restore) {
+    this.misses++;
+    this.vibrate(60);
+    this.snd('bad');
+    const hint = hintFor(this.Chess, fenBefore, expectedUci, contentHint);
+    this.timers.later(() => {
+      if (this.done || this.dead) return;
+      const b = this.board;
+      b.setPosition(fenBefore, true);
+      b.clearLast();
+      if (restore) restore();
+      if (hint.square) b.showHint(hint.square);
+      this.renderFeedback(null, { title: 'Not quite. Try again.', body: [hint.text] });
+      this.say('One more try.');
+      b.setAccepting(true);
+    }, this.fast ? 350 : 650);
+  }
+
+  /** Checker facts for a final wrong move, in figurines. */
+  factsFor(fenBefore, uci, expectedUci) {
+    try { return checkerFacts(this.Chess, fenBefore, uci, expectedUci, this.p, this.drill.type).map(figurineLine); } catch (e) { return []; }
+  }
+
+  /** Promise of the engine's sentence about a wrong move (null on timeout or error), or undefined where there is no second try. */
+  engineLater(fenBefore, uci, expectedUci) {
+    if (this.tries < 2) return undefined;
+    return new Promise(resolve => {
+      this.timers.later(() => resolve(null), 4000);
+      (async () => {
+        const eng = getEngine();
+        if (!(await eng.ready())) return null;
+        const t = await engineReason(this.Chess, eng, fenBefore, uci, expectedUci);
+        return t ? figurineLine(t) : null;
+      })().then(resolve, () => resolve(null));
+    });
+  }
+
+  /** Attach the engine promise to a detail object without making it enumerable (details are stored; promises can't be). */
+  withLater(detail, promise) {
+    if (promise) Object.defineProperty(detail, 'explainLater', { value: promise, enumerable: false });
+    return detail;
   }
 
   /** Play `ucis` from `startFen` on the board, one move per `gap` ms. If `revert` is set the board first returns to startFen. */
@@ -213,6 +288,7 @@ class PuzzleRun extends Run {
     b.clearHint();
     const r = this.machine.userMove(uci);
     if (r.type !== 'correct' && r.type !== 'wrong') { b.setPosition(this.machine.fen(), true); b.setAccepting(true); return; }
+    this.dropTryCard();
     const mv = r.move;
     if (!this.firstSan) this.firstSan = mv.san;
     b.setPosition(r.fenAfterMove, true);
@@ -221,11 +297,12 @@ class PuzzleRun extends Run {
     if (r.type === 'correct') {
       b.flash([mv.from, mv.to], 'good');
       if (r.done) {
-        this.sheet = { your: this.firstSan, book: this.sanAt(this.setupFen, this.p.moves[1]) };
+        this.sheet = { your: this.firstWrongSan || this.firstSan, book: this.sanAt(this.setupFen, this.p.moves[1]) };
         b.showLast(mv.from, mv.to);
         const line = this.solutionText();
-        this.finish(true, this.machine.detail(), {
-          title: r.alternativeMate ? 'Checkmate' : 'Correct',
+        const second = this.misses > 0;
+        this.finish(!second, this.machine.detail(), {
+          title: second ? 'Solved on the second try' : r.alternativeMate ? 'Checkmate' : 'Correct',
           body: r.alternativeMate
             ? ['That is mate, a different mate from the one in the puzzle’s line, so it counts.', line ? 'The puzzle’s line: ' + line : '']
             : [line ? 'The line: ' + line : ''],
@@ -242,15 +319,23 @@ class PuzzleRun extends Run {
     }
     // wrong move: the played squares stay tinted red, the book move's square outlined in chalk
     b.flash([mv.from, mv.to], 'bad');
+    if (this.canRetry() && r.expected) {
+      this.firstWrongSan = this.firstWrongSan || mv.san;
+      this.machine.retry();
+      this.firstMiss(r.fenBefore, r.expected, this.motifTip());
+      return;
+    }
     if (r.expected) b.showMiss(mv.from, mv.to, String(r.expected).slice(2, 4));
+    if (r.expected) b.mark('answer', [String(r.expected).slice(0, 2), String(r.expected).slice(2, 4)]);
     this.sheet = { your: mv.san, book: this.sanAt(r.fenBefore, r.expected) };
     this.vibrate(60);
     const line = this.solutionText();
-    this.finish(false, this.machine.detail(), {
+    this.finish(false, this.withLater(this.machine.detail(), this.engineLater(r.fenBefore, uci, r.expected)), {
       title: 'Not quite',
-      body: ['The move ' + figurine(mv.san) + ' isn’t the one this puzzle wants.', line ? 'The puzzle’s line: ' + line : ''],
+      body: ['The move ' + figurine(mv.san) + ' isn’t the one this puzzle wants.', ...this.factsFor(r.fenBefore, uci, r.expected), line ? 'The puzzle’s line: ' + line : ''],
     });
     this.timers.later(() => {
+      b.clearMarks('answer');
       this.say('Here is the solution.');
       this.playDemo(r.fenBefore, this.machine.remaining(), { revert: true, gap: this.fast ? 420 : 800 });
     }, this.fast ? 500 : 900);
@@ -296,21 +381,36 @@ class EndgameRun extends Run {
     const mv = tryMove(probe, uci);
     if (!mv) { b.setPosition(p.fen, true); b.setAccepting(true); return; }
     const g = gradeEndgame(this.Chess, p, uci);
+    this.dropTryCard();
     b.setPosition(probe.fen(), true);
     this.snd(mv.captured ? 'capture' : 'move');
     b.flash([mv.from, mv.to], g.correct ? 'good' : 'bad');
+    if (!g.correct && this.canRetry() && p.accepted.length) {
+      this.firstWrongSan = this.firstWrongSan || mv.san;
+      this.tried = (this.tried || []).concat(uci);
+      this.firstMiss(p.fen, p.accepted[0], '');
+      return;
+    }
     if (!g.correct) this.vibrate(60);
-    const title = g.verdict === 'accepted' ? 'Correct' : g.verdict === 'plausible' ? 'A reasonable try' : g.verdict === 'other' ? 'Not the book move' : 'Not quite';
+    const second = g.correct && this.misses > 0;
+    const title = second ? 'Solved on the second try' : g.verdict === 'accepted' ? 'Correct' : g.verdict === 'plausible' ? 'A reasonable try' : g.verdict === 'other' ? 'Not the book move' : 'Not quite';
     const lineText = this.bookLineText();
-    this.sheet = { your: mv.san, book: this.sanAt(p.fen, this.lineUci[0] || p.accepted[0]) };
+    this.sheet = { your: this.firstWrongSan || mv.san, book: this.sanAt(p.fen, this.lineUci[0] || p.accepted[0]) };
     this.replayLine = { fen: p.fen, ucis: this.lineUci.slice() };
-    this.finish(g.correct, { movesPlayed: [uci], failedAt: g.correct ? null : 0, choice: null, verdict: g.verdict }, {
+    const facts = !g.correct && this.tries > 1 ? this.factsFor(p.fen, uci, p.accepted[0]) : [];
+    const msg = g.verdict === 'wrong' && facts.length ? 'That move gives away the result.' : g.message;
+    const detail = { movesPlayed: (this.tried || []).concat(uci), failedAt: g.correct && !second ? null : 0, choice: null, verdict: g.verdict };
+    if (this.misses) detail.retries = this.misses;
+    if (!g.correct && p.accepted.length) this.withLater(detail, this.engineLater(p.fen, uci, p.accepted[0]));
+    this.finish(g.correct && !second, detail, {
       title,
-      body: [g.message, p.note, lineText ? 'Book line: ' + lineText : ''],
+      body: [msg, ...facts, p.note, lineText ? 'Book line: ' + lineText : ''],
       fine: p.verification ? 'Verification: ' + p.verification : '',
     });
     if (g.correct && this.fast) return;           // fast mode: no demonstration after a correct answer
+    if (!g.correct && p.accepted.length) b.mark('answer', [p.accepted[0].slice(0, 2), p.accepted[0].slice(2, 4)]);
     this.timers.later(() => {
+      b.clearMarks('answer');
       this.say('Book line');
       if (this.lineUci.length && this.lineUci[0] === uci) this.playDemo(probe.fen(), this.lineUci.slice(1), { gap: this.fast ? 420 : 800 });
       else this.playDemo(p.fen, this.lineUci, { revert: true, gap: this.fast ? 420 : 800 });
@@ -350,16 +450,32 @@ class OwnGameRun extends Run {
     const mv = tryMove(probe, uci);
     if (!mv) { b.setPosition(p.fen, true); b.setAccepting(true); return; }
     const g = gradeOwnGame(this.Chess, p, uci);
+    this.dropTryCard();
     b.setPosition(probe.fen(), true);
     this.snd(mv.captured ? 'capture' : 'move');
     b.flash([mv.from, mv.to], g.correct ? 'good' : 'bad');
+    const best = p.best || p.accepted[0];
+    if (!g.correct && this.canRetry() && best) {
+      this.firstWrongSan = this.firstWrongSan || mv.san;
+      this.tried = (this.tried || []).concat(uci);
+      this.firstMiss(p.fen, best, '');
+      return;
+    }
     if (!g.correct) this.vibrate(60);
-    const line = p.line && p.line.length ? p.line : [p.best || p.accepted[0]];
-    this.sheet = { your: mv.san, book: this.sanAt(p.fen, p.best || p.accepted[0]) };
+    const second = g.correct && this.misses > 0;
+    const line = p.line && p.line.length ? p.line : [best];
+    this.sheet = { your: this.firstWrongSan || mv.san, book: this.sanAt(p.fen, best) };
     this.replayLine = { fen: p.fen, ucis: line.slice() };
-    this.finish(g.correct, { movesPlayed: [uci], failedAt: g.correct ? null : 0, choice: null, verdict: g.verdict }, ownFeedback(this.Chess, p, g));
+    const fb = ownFeedback(this.Chess, p, g);
+    if (second) fb.title = 'Solved on the second try';
+    if (!g.correct && this.tries > 1) fb.body.splice(1, 0, ...this.factsFor(p.fen, uci, best));   // the engine's view is already in this card
+    const detail = { movesPlayed: (this.tried || []).concat(uci), failedAt: g.correct && !second ? null : 0, choice: null, verdict: g.verdict };
+    if (this.misses) detail.retries = this.misses;
+    this.finish(g.correct && !second, detail, fb);
     if (g.correct && this.fast) return;           // fast mode: no demonstration after a correct answer
+    if (!g.correct && best) b.mark('answer', [best.slice(0, 2), best.slice(2, 4)]);
     this.timers.later(() => {
+      b.clearMarks('answer');
       this.say('Engine line');
       if (line[0] === uci) this.playDemo(probe.fen(), line.slice(1), { gap: this.fast ? 420 : 800 });
       else this.playDemo(p.fen, line, { revert: true, gap: this.fast ? 420 : 800 });
@@ -417,8 +533,25 @@ class RepertoireRun extends Run {
     const b = this.board;
     b.setAccepting(false);
     b.clearHint();
-    const r = this.machine.userMove(uci);
+    const m = this.machine;
+    if (this.tries > 1 && this.retriedIdx !== m.idx && m.check(uci) === 'wrong') {
+      // first wrong move on this ply: take it back, hint, try again
+      const fenBefore = m.fen(), exp = m.expectedMove();
+      const probe = new this.Chess(fenBefore), wm = tryMove(probe, uci);
+      this.dropTryCard();
+      b.setPosition(probe.fen(), true);
+      b.clearLast();
+      this.snd(wm.captured ? 'capture' : 'move');
+      b.flash([wm.from, wm.to], 'bad');
+      this.firstSlips = (this.firstSlips || []).concat({ fenBefore, uci, expected: exp.uci, san: wm.san });
+      m.retry(uci);
+      this.retriedIdx = m.idx;
+      this.firstMiss(fenBefore, exp.uci, '');
+      return;
+    }
+    const r = m.userMove(uci);
     if (r.type !== 'correct' && r.type !== 'wrong') { b.setPosition(this.machine.fen(), true); b.setAccepting(true); return; }
+    this.dropTryCard();
     const mv = r.move;
     b.setPosition(r.fenAfterMove, true);
     b.clearLast();
@@ -432,6 +565,11 @@ class RepertoireRun extends Run {
     // wrong: flash, take the move back, show the book move, play it, carry on
     b.flash([mv.from, mv.to], 'bad');
     this.vibrate(60);
+    this.finalWrongs = (this.finalWrongs || 0) + 1;
+    if (this.tries > 1) {
+      (this.missFacts = this.missFacts || []).push(...this.factsFor(r.fenBefore, uci, r.expected.uci));
+      if (!this.later) this.later = this.engineLater(r.fenBefore, uci, r.expected.uci);
+    }
     if (!this.sheet) this.sheet = { your: mv.san, book: r.expected.san };
     this.say('Not in your line. The line plays ' + figurine(r.expected.san) + ' here.');
     this.timers.later(() => {
@@ -455,9 +593,11 @@ class RepertoireRun extends Run {
     this.board.setAccepting(false);
     this.say('');
     if (ok) { const first = this.p.moves[this.machine.userColor === 'w' ? 0 : 1]; this.sheet = { your: first || null, book: first || null }; }
-    this.finish(ok, m.detail(), {
-      title: ok ? 'Line played cleanly' : (n === 1 ? '1 wrong move in the line' : n + ' wrong moves in the line'),
-      body: [this.p.against ? 'Against: ' + this.p.against : '', this.p.note, 'The line: ' + figurineLine(formatSanMoves(this.p.moves))],
+    const slipsOnly = !ok && !this.finalWrongs;       // every miss was put right on the second try
+    if (slipsOnly && !this.sheet && this.firstSlips) { const s = this.firstSlips[0]; this.sheet = { your: s.san, book: this.sanAt(s.fenBefore, s.expected) }; }
+    this.finish(ok, this.withLater(m.detail(), this.later), {
+      title: ok ? 'Line played cleanly' : slipsOnly ? (n === 1 ? 'Solved on the second try' : n + ' moves needed a second try') : (n === 1 ? '1 wrong move in the line' : n + ' wrong moves in the line'),
+      body: [this.p.against ? 'Against: ' + this.p.against : '', ...(this.missFacts || []), this.p.note, 'The line: ' + figurineLine(formatSanMoves(this.p.moves))],
     });
   }
 

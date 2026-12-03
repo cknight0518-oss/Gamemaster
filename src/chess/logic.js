@@ -84,6 +84,7 @@ export function createPuzzleMachine(Chess, payload) {
     status: 'ready',        // ready | playing | solved | failed
     userMoves: [],          // UCIs the user played, including a final wrong one
     failedAt: null,
+    retries: 0,             // wrong moves that were taken back by retry()
     alternativeMate: false,
     solverColor: opposite(initialTurn),
     fen() { return chess.fen(); },
@@ -137,8 +138,20 @@ export function createPuzzleMachine(Chess, payload) {
       return { type: 'wrong', move: mv, expected, failedAt: m.idx, fenBefore, fenAfterMove };
     },
 
+    /** Take back a wrong move (two-try drills): the position is unchanged (a wrong move never reaches `chess`),
+     *  the puzzle is playable again and the miss is remembered in `retries`. Returns the fen to show, or null if there was no wrong move. */
+    retry() {
+      if (m.status !== 'failed') return null;
+      m.status = 'playing';
+      m.retries++;
+      m.failedAt = null;
+      return chess.fen();
+    },
+
     detail() {
-      return { movesPlayed: m.userMoves.slice(), failedAt: m.failedAt, choice: null };
+      const d = { movesPlayed: m.userMoves.slice(), failedAt: m.failedAt, choice: null };
+      if (m.retries) d.retries = m.retries;
+      return d;
     },
   };
   return m;
@@ -214,7 +227,7 @@ export function createRepertoireMachine(Chess, payload) {
   const userColor = payload.side === 'black' ? 'b' : 'w';
   const mistakes = [];     // ply indexes
   const userMoves = [];
-  let idx = 0;
+  let idx = 0, retried = 0;
   const m = {
     chess, userColor,
     get idx() { return idx; },
@@ -255,13 +268,29 @@ export function createRepertoireMachine(Chess, payload) {
         const auto = m.autoPlay();
         return { type: 'correct', move: mv, expected: exp, auto, done: m.done, fenBefore, fenAfterMove };
       }
-      mistakes.push(idx);
+      if (!mistakes.includes(idx)) mistakes.push(idx);
       chess.move(moves[idx]);
       const fenAfterBook = chess.fen();
       idx++;
       const auto = m.autoPlay();
       return { type: 'wrong', move: mv, expected: exp, failedAt: exp.idx, auto, done: m.done, fenBefore, fenAfterMove, fenAfterBook };
     },
+    /** Two-try drills: judge a move without playing it. Returns 'illegal' | 'over' | 'correct' | 'wrong'. */
+    check(uci) {
+      if (idx >= moves.length || chess.turn() !== userColor) return 'over';
+      const probe = new Chess(chess.fen());
+      if (!tryMove(probe, uci)) return 'illegal';
+      return uci === m.expectedMove().uci ? 'correct' : 'wrong';
+    },
+    /** Record a wrong first try without advancing the line (the position stays); the ply counts as a mistake. */
+    retry(uci) {
+      if (idx >= moves.length || chess.turn() !== userColor) return null;
+      userMoves.push(uci);
+      if (!mistakes.includes(idx)) mistakes.push(idx);
+      retried++;
+      return chess.fen();
+    },
+    get retried() { return retried; },
     correct() { return mistakes.length === 0; },
     detail() { return { movesPlayed: userMoves.slice(), failedAt: mistakes.length ? mistakes[0] : null, choice: null }; },
   };
