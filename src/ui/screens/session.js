@@ -55,6 +55,12 @@ export function sessionScreen(app, params, host) {
       else queue = core.buildQueue({ game, gameState: gs, now, length: params.length || 10, moduleId: params.moduleId || undefined, seed, tag: params.tag || undefined, concept: params.concept || undefined, dueOnly: !!params.dueOnly, first: params.first || undefined });
     } catch (e) { console.error(e); queue = []; }
     if (!queue || !queue.length) {
+      if (params.concept && app.conceptTaught(params.concept)) {
+        host.append(app.backBar('Nothing to drill yet', 'train'), h('div', { class: 'card learnfirst' }, h('p', null, 'No drills for this concept right now.'),
+          h('p', { class: 'muted' }, 'Your puzzle rating band may leave none in range.'),
+          h('button', { class: 'btn', onClick: () => app.go('train') }, 'Back')));
+        return;
+      }
       const learn = kind0 !== 'placement' && app.firstUnlearned();
       if (learn) {
         host.append(app.backBar('Nothing to drill yet'), h('div', { class: 'card learnfirst' }, h('p', null, 'Nothing to drill yet: learn a concept first.'),

@@ -11,6 +11,7 @@ Where the change list "Gamemaster changes 2026-12-03" disagrees with the section
 - Wrong moves: two tries in session and lesson drills (hint after the first miss, the correct move and why after the second); one try in Rush and Placement. Change list: item 2. This replaces "a wrong move fails the item".
 - Puzzles: about 600 per theme, not about 200. Change list: item 9.
 - Repertoire drills: two tries per ply, plus practice games against the computer that follow the book. Change list: items 4, 5 and 8.
+- Placement: the placement test is not gated by concepts; it calibrates your level before any teaching step. Change list: item 1.
 
 ## Goal
 

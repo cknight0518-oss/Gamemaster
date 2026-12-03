@@ -44,7 +44,9 @@ export function checkerFacts(Chess, fenBefore, wrongUci, expectedUci, payload, t
   if (!mv) return out;
   const opp = opposite(mover);
   if (type === 'repertoire') out.push(mv.san + ' is not in your line.');
-  if (type === 'mate' && !g.isCheckmate()) {
+  // Only when the expected move itself mates; on a mate-in-2/3 the right move is not checkmate either.
+  const expectedMates = type === 'mate' && (() => { const e = new Chess(fenBefore); return !!tryMove(e, expectedUci) && e.isCheckmate(); })();
+  if (expectedMates && !g.isCheckmate()) {
     if (g.isStalemate()) out.push(mv.san + ' is stalemate, not checkmate.');
     else {
       const replies = g.moves({ verbose: true });

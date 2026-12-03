@@ -526,6 +526,7 @@ export function createStore(opts = {}) {
         for (const it of Object.values(g.items)) if (old(it.updatedAt) && !(it.imp >= r)) it.imp = imp;
         for (const m of Object.values(g.modules)) if (old(m.updatedAt) && !(m.imp >= r)) m.imp = imp;
         for (const k of Object.keys(g.bests)) if (old(g.bestsAt[k]) && !(g.bestsImp[k] >= r)) g.bestsImp[k] = imp;
+        for (const c of Object.values(g.concepts || {})) if (old(c.updatedAt) && !(c.imp >= r)) c.imp = imp;
         for (const d of Object.values(g.userDrills || {})) if (old(d.updatedAt) && !(d.imp >= r)) d.imp = imp;
       }
     }

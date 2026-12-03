@@ -104,7 +104,7 @@ function applyReset(p, r) {
     g.attempts = g.attempts.filter((x) => live(x.at, x));
     for (const [k, v] of Object.entries(g.items)) if (!live(v.updatedAt, v)) delete g.items[k];
     for (const [k, v] of Object.entries(g.modules)) if (!live(v.updatedAt, v)) delete g.modules[k];
-    for (const [k, v] of Object.entries(g.concepts)) if ((v.updatedAt || 0) < r) delete g.concepts[k];
+    for (const [k, v] of Object.entries(g.concepts)) if (!live(v.updatedAt, v)) delete g.concepts[k];
     if ((g.settings.updatedAt || 0) < r) g.settings = defaultSettings();
     if ((g.placement.updatedAt || 0) < r) g.placement = defaultPlacement();
     if (g.activeSession && (g.activeSession.updatedAt || 0) < r) g.activeSession = null;

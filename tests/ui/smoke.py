@@ -210,7 +210,22 @@ def run_concepts(browser, vp):
     oid = page.evaluate("window.__gm.app.game().concepts.find(c=>c.kind==='opening').id")
     page.evaluate("(id)=>window.__gm.app.teach(id,{from:'home'})", oid); page.wait_for_selector('.opening h1')
     check(P + 'an opening concept opens the opening page with its drill button', page.locator('.opening .card').count() >= 3 and page.get_by_role('button', name='Start drills on this opening').count() == 1)
+    ids = page.evaluate("window.__gm.app.game().drills.filter(d=>d.moduleId==='m1'&&d.conceptIds&&d.conceptIds.length).slice(0,40).map(d=>d.id)")
     check(P + 'no console errors (concepts)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+    # an existing profile: items seen before concepts existed, nothing taught -> drills come back after the first load
+    errors = []
+    ctx = new_ctx(browser, vp, taught=False)
+    ctx.add_init_script(("(()=>{const ids=%s;const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){const v=g.call(this,k);"
+        "if(k==='gamemaster.v1'&&v===null){const it={};ids.forEach(i=>it[i]={interval:1,ease:2.5,due:1,seen:3,correct:2,updatedAt:1});"
+        "return JSON.stringify({schema:1,activeProfile:'Chris',updatedAt:1,profiles:{Chris:{prefs:{},sessions:[],games:{chess:{items:it}}}}})}return v}})()") % json.dumps(ids))
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page); page.wait_for_timeout(500)
+    page.reload(); page.wait_for_selector('.home'); wait_libs(page)
+    got = page.evaluate("""()=>{const {app,core,store}=window.__gm;const g=app.game(),gs=store.gameState('chess');
+      return {taught:Object.keys(gs.concepts||{}).length,q:core.buildQueue({game:g,gameState:gs,now:Date.now(),length:10,seed:1}).length,due:core.dueCount(g,gs,Date.now()),rush:core.rushQueue(g,gs,1).length}}""")
+    check(P + 'a profile with history before concepts gets its drills back after reload', got['taught'] > 0 and got['q'] > 0 and got['due'] > 0 and got['rush'] > 0, str(got))
+    check(P + 'no console errors (concepts, existing profile)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
 def run_functional(browser, vp):

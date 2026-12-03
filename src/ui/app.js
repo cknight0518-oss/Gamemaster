@@ -129,7 +129,7 @@ export function createApp({ root, store, hooks = {} }) {
   /** Recent accuracy on a concept's drills, {n, pct}, or null when none were tried. */
   app.conceptAccuracy = conceptId => {
     const game = app.game(); const gs = store.gameState(game.id);
-    const rows = (gs.attempts || []).filter(a => { const d = app.drill(game, a.drillId); return d && (d.conceptIds || []).includes(conceptId); }).slice(-20);
+    const rows = (gs.attempts || []).filter(a => { if (a.mode === 'practice') return false; const d = app.drill(game, a.drillId); return d && (d.conceptIds || []).includes(conceptId); }).slice(-20);
     if (!rows.length) return null;
     return { n: rows.length, pct: Math.round(100 * rows.filter(a => a.correct).length / rows.length) };
   };
@@ -303,6 +303,28 @@ export function createApp({ root, store, hooks = {} }) {
     }
   };
   app.syncUserDrills = syncUserDrills;
+  // Profiles with history from before concepts existed count as having been taught what they already drilled.
+  // Re-checked after loads and merges (cheap fingerprint); only adds markers, so it is safe to repeat.
+  const seedSig = new Map(); let seeding = false;
+  const seedTaught = () => {
+    if (seeding) return;
+    const p = store.record.profiles[store.record.activeProfile];
+    for (const g of core.getGames()) {
+      const gs = p && p.games && p.games[g.id]; if (!gs) continue;
+      const sig = store.record.activeProfile + '|' + (gs.attempts || []).length + '|' + Object.keys(gs.items || {}).length + '|' + Object.keys(gs.concepts || {}).length;
+      if (seedSig.get(g.id) === sig) continue;
+      seeding = true;
+      try {
+        let n = 0;
+        store.update(() => { n = core.seedTaughtFromHistory(g, store.gameState(g.id), Date.now()); });
+        if (n) store.saveNow();
+      } catch (e) { console.error(e); } finally { seeding = false; }
+      seedSig.set(g.id, store.record.activeProfile + '|' + (gs.attempts || []).length + '|' + Object.keys(gs.items || {}).length + '|' + Object.keys(gs.concepts || {}).length);
+    }
+  };
+  app.seedTaught = seedTaught;
+  seedTaught();
+  store.onChange && store.onChange(seedTaught);
   syncUserDrills();
   store.onChange && store.onChange(syncUserDrills);
   store.onStatus && store.onStatus(() => { app.applyPrefs(); app.refresh(); });

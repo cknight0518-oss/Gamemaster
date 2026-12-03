@@ -124,7 +124,9 @@ function normGame(g) {
   if (isObj(g.activePlacement)) out.activePlacement = { ...g.activePlacement, updatedAt: num(g.activePlacement.updatedAt) };
   if (isObj(g.concepts)) {
     for (const [id, c] of Object.entries(g.concepts)) {
-      if (isObj(c)) out.concepts[id] = { taughtAt: num(c.taughtAt), updatedAt: num(c.updatedAt, num(c.taughtAt)) };
+      if (!isObj(c)) continue;
+      out.concepts[id] = { taughtAt: num(c.taughtAt), updatedAt: num(c.updatedAt, num(c.taughtAt)) };
+      if (c.imp) out.concepts[id].imp = num(c.imp);
     }
   }
   out.userDrills = normUserDrills(g.userDrills);
