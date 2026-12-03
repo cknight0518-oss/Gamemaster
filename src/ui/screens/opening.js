@@ -51,10 +51,14 @@ export function openingsScreen(app, params, host) {
 
 const NOT_WRITTEN = () => h('p', { class: 'muted notwritten' }, 'Not written yet');
 
-/** A content slot: its paragraphs as written, or the muted "Not written yet". */
-function slot(text) {
+/** A content slot: its paragraphs as written (bullet lines keep their line breaks), or the muted "Not written yet".
+ *  When the text came from Wikibooks, `src` ({page,url,title}) adds the attribution line under it. */
+function slot(text, src) {
   const ps = typeof text === 'string' ? paragraphs(text) : [];
-  return ps.length ? h('div', { class: 'slot' }, ps.map(p => h('p', null, p))) : NOT_WRITTEN();
+  if (!ps.length) return NOT_WRITTEN();
+  return h('div', { class: 'slot' }, ps.map(p => h('p', p.includes('\n') ? { style: { whiteSpace: 'pre-line' } } : null, p)),
+    src && src.url ? h('p', { class: 'muted fromwiki' }, 'From Wikibooks: ',
+      h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.page), ', CC BY-SA') : null);
 }
 
 export function openingScreen(app, params, host) {
@@ -72,6 +76,7 @@ export function openingScreen(app, params, host) {
   let dead = false;
   const lessons = (game.openingLessons && game.openingLessons.openings && game.openingLessons.openings[group.id]) || {};
   const table = game.openingsTable || [];
+  const srcOf = key => (lessons.sources || []).find(x => (x.slots || []).includes(key));
   const ready = !app.needsLibs(game) || app.libs.status === 'ok';
   const hasLines = group.lineIds.length > 0;
   const board = (parent, sans, caption) => {
@@ -100,7 +105,7 @@ export function openingScreen(app, params, host) {
       r.playerType ? h('div', null, 'Player type: ' + r.playerType) : null,
       r.aim ? h('div', null, 'Aim: ' + r.aim) : null))));
   }
-  rec.append(slot(lessons.recognition));
+  rec.append(slot(lessons.recognition, srcOf('recognition')));
   wrap.append(rec);
 
   // 2. The opponent's main lines and aims
@@ -118,7 +123,7 @@ export function openingScreen(app, params, host) {
     board(box, L.moves);
     if (L.raw && L.raw.deepestNamedPosition) box.append(h('p', null, h('b', null, 'Deepest named position: '), L.raw.deepestNamedPosition));
     if (aimRow && aimRow.aim) box.append(h('p', null, h('b', null, 'Aim: '), aimRow.aim));
-    box.append(slot(mainLinesOf(lessons)[L.id]));
+    box.append(slot(mainLinesOf(lessons)[L.id], srcOf('mainLines.' + L.id)));
     main.append(box);
   }
   wrap.append(main);
