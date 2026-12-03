@@ -13,7 +13,9 @@ This folder is the only place Gamemaster is edited. It was moved here from Cowor
 - `npm run build`: writes `dist/gamemaster.html` and `dist/engine/stockfish.{js,wasm}`
 - `npm test`: unit tests for core and chess logic (node:test)
 - `npm run check`: validates every bundled chess position and line (`check_motifs.mjs` calls
-  `python` on Windows, `python3` elsewhere)
+  `python` on Windows, `python3` elsewhere). It now takes about 11 minutes.
+- `node tools/gap_report.mjs`: writes `docs/gap-report-2026-12-03.md` (empty lesson slots, hint coverage, groups with
+  0 or 1 lines, candidate sources). Pure Node, no network.
 
 Browser smoke tests use Playwright from the project's `.venv` (Python 3.14, Playwright 1.65.2,
 Playwright's own Chromium; set `GM_CHROME` to use another browser). Run them after a build:
@@ -51,6 +53,7 @@ the last build, in case it changed elsewhere. Build, test and commit before ever
 - `SPEC.md` (the product plan) and `BRIEF.md` (the original build contracts) are background.
   Paths in them like `/home/claude/gm` refer to Cowork's sandbox.
 - Size limits enforced by build.mjs: page 8 MB, all files 15 MB (artifact limit 16 MB).
+  The old 3 MB page budget in SPEC.md no longer applies.
 
 ## Working here
 
@@ -98,3 +101,26 @@ Where the styling lives:
 - Practice an opening (`practice` screen, `src/ui/screens/practice.js`; pure book logic in `src/chess/book.js`): the same
   game with a `book` ctx, so the computer follows a repertoire line, then the engine. Unrated; one `mode:'practice'`
   attempt per game goes straight into `gs.attempts` (moduleId `practice`). Smoke group: `run_practice`.
+  `pickLine` varies between a group's lines (fewest practice attempts first); `bookStep` flags the first off-book move,
+  shows the book move and lets the player take it back or play on. Undo (`undoPlan` in `play.js`) is for play only,
+  not drills or Rush. Groups with no lines read "No lines yet" and cannot be started.
+
+## Concepts, openings and two tries (built 2026-12-03 from "Gamemaster changes 2026-12-03"; conflicts are in SPEC.md)
+
+- Concepts: `content/concepts.json` plus one `op:<groupId>` concept per opening group that has lines (`src/chess/concepts.js`:
+  `buildConcepts`, `attachConcepts`, which sets `drill.conceptId` / `conceptIds`; worked-example drills get `EXAMPLE_ID` and
+  are never queued). `game.concepts`, `conceptById`, `conceptsFor(moduleId)`. A concept is taught once, then its drills are
+  served: `src/core/concepts.js` (`isTaught`, `markTaught`, `drillReady`) and `app.teach`, `app.startConcept`, `app.markLearned`,
+  `app.nextConcept` in `src/ui/app.js`. Teaching screens: `concept.js` (card concepts), `motif.js` (motif concepts), `opening.js`
+  (opening concepts).
+- Two tries: `src/chess/explain.js` (`triesFor`: two in session and lesson, one in Rush and Placement; `hintFor`, `checkerFacts`,
+  `engineReason`). Hints and explanations come only from content, the checker or the engine; what is missing goes in the gap report.
+- Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`). `content/opening_lessons.json` holds the slots recognition,
+  mainLines{lineId}, objectives, counters{lineId} and sources[] per group. `tools/wikibooks_to_lessons.mjs` filled it from
+  `content/gamemaster_wikibooks_openings.txt`; the opening page (`opening.js`, also the Openings index) shows a "From Wikibooks"
+  attribution line (CC BY-SA) under sourced text, and an empty slot reads "Not written yet". Every opening is open (no unlock chain).
+  Mastery (stay on book, depth against line length, drill accuracy) is `src/chess/openstats.js` (`repertoireStat`, `openingStats`),
+  shown on the Progress mastery card as a meter per opening that expands to its lines.
+- Rush: the end-of-run review of every miss, with the full line, is in `summary.js`.
+- Gap report: `tools/gap_report.mjs` (counting functions tested in `tests/chess/gap_report.test.mjs`) writes
+  `docs/gap-report-2026-12-03.md`: what content still has to be supplied, with candidate sources.
