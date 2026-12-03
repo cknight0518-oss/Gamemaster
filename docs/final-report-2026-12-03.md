@@ -54,7 +54,7 @@ The m3/m4 titles are my labels.
 ## Open questions for you
 
 1. Queen's Gambit Accepted: decided. Recognition now uses the "Accept the gambit" (2...dxc4) paragraph of the 2. c4 page (`RECOGNITION_SECTION` in `tools/wikibooks_to_lessons.mjs`).
-2. A drill solved on the second try counts as a miss: the scheduler brings it back sooner. Keep, or count it as half?
+2. Second-try solves: decided. They count as a miss (kept as built).
 3. Takebacks in games against the computer do not change the rating; the game only shows "· N takebacks". Keep?
 4. The Black tab has no 1.c4 / 1.Nf3 section (English, Réti, Zukertort and KIA appear only on the White tab). Add Black-side entries for them?
 5. Multiple-choice opening questions keep one try. Fine?
