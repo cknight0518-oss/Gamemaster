@@ -64,7 +64,32 @@ export function summaryScreen(app, params, host) {
       if (app.prefs().calm) app.toast(`New rush record: ${score}`);
       else { play('trophy'); app.dialog((box, close) => { box.append(h('div', { class: 'trophy' }, h('span', { html: icon.trophy }), h('h2', null, 'New rush record'), h('p', null, `${score} solved.`)), h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: close }, 'Nice'))); }); }
     }
-    return;
+    return rushReview();
+  }
+
+  // The run's misses, in order, each with the board, what you played and the full correct line from the puzzle data.
+  function rushReview() {
+    const misses = ((session && session.results) || []).filter(r => !r.correct && !r.retry);
+    if (!misses.length) return () => {};
+    const box = h('div', { class: 'sumcard card rush-review' }, h('h2', null, 'Review your misses'));
+    for (const r of misses) {
+      const d = app.drill(game, r.drillId);
+      if (!d || !d.payload || !Array.isArray(d.payload.moves)) continue;
+      const ex = { fen: d.payload.fen, moves: d.payload.moves, puzzleId: d.id };
+      const info = game.describeMotifExample ? game.describeMotifExample(ex) : null;
+      const theme = humanize((d.tags || [])[0] || (d.payload.themes || [])[0] || d.type);
+      const host = h('div', { class: 'rr-board' });
+      const entry = h('div', { class: 'rr-item' }, host,
+        h('div', { class: 'rr-text' },
+          h('b', { class: 'rr-theme' }, theme),
+          r.sheet && r.sheet.your ? h('p', { class: 'rr-your' }, 'Your move: ', h('span', { class: 'fig', text: game.formatMove ? game.formatMove(r.sheet.your) : r.sheet.your })) : null,
+          info ? h('p', { class: 'rr-line' }, 'The line: ', h('span', { class: 'fig', text: game.formatLine ? game.formatLine(info.line) : info.line })) : null));
+      box.append(entry);
+      try { const mh = game.renderMotifExample(ex, host, app.ctx('lesson')); if (mh) minis.push(mh); }
+      catch (e) { try { const mh = game.renderMini(d, host, app.ctx('lesson')); if (mh) minis.push(mh); } catch (e2) { /* */ } }
+    }
+    if (box.children.length > 1) wrap.append(box);
+    return () => minis.forEach(m => { try { m.destroy && m.destroy(); } catch (e) { /* */ } });
   }
 
   // ---- quick and learning sessions: the clipboard scoresheet beside the summary card

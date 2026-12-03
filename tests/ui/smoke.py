@@ -371,6 +371,12 @@ def run_rush_end(browser, vp, mode):
     score = page.locator('.rush-end').get_attribute('data-score')
     check(P + 'rush end has no stat tiles', page.locator('.summary .stat').count() == 0)
     check(P + 'score on summary', score == ('2' if mode == 'misses' else score) and int(score) >= 2, score)
+    if mode == 'misses':
+        rv = page.evaluate("""()=>{const s=window.__gm.app.session; const miss=(s&&s.results||[]).filter(r=>!r.correct&&!r.retry);
+          const items=[...document.querySelectorAll('.rush-review .rr-item')];
+          const d=window.__gm.app.drill(window.__gm.app.game(), miss[0].drillId); const info=window.__gm.app.game().describeMotifExample({fen:d.payload.fen,moves:d.payload.moves});
+          return {n:items.length,miss:miss.length,line:(items[0]&&items[0].querySelector('.rr-line')||{}).textContent||'',want:info?info.line:'',board:items.length&&items[0].querySelectorAll('.gm-board, svg, canvas').length>0};}""")
+        check(P + 'review lists every miss with the right full line', rv['n'] == rv['miss'] and rv['n'] >= 1 and rv['want'] != '' and rv['line'].startswith('The line: ') and len(rv['line'].split()) - 2 == len(rv['want'].split()) and rv['line'].split()[-1][1:] == rv['want'].split()[-1][1:], str(rv))
     shot(page, f'rush-end-{vp}-{mode}')
     check(P + 'no console errors', not errors, '; '.join(errors[:3]))
     ctx.close()

@@ -245,6 +245,12 @@ kbd{font:600 12px var(--display);border:1px solid var(--line);border-bottom-widt
 .sumcard h1{font-size:40px;line-height:.98;letter-spacing:-1.2px;margin:0}
 .sumcard .sec{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sumcard .sec h2{font-size:19px}
+.rush-review .rr-item{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.rush-review .rr-board{max-width:340px;width:100%}
+.rush-review .gm-look{display:none}
+.rush-review .rr-text p{margin:4px 0 0;font-size:16px;line-height:1.4}
+.rush-review .rr-theme{font-size:17px}
+@media(min-width:640px){.rush-review .rr-item{flex-direction:row;align-items:flex-start}.rush-review .rr-board{flex:0 0 300px}}
 .sumcard .vs{margin:0;font-size:17px;line-height:1.45;color:var(--ink2)}
 .sumcard .firsts{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
 .sumcard .coming ul{list-style:none;margin:0;padding:0}
