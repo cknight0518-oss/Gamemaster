@@ -2,14 +2,14 @@
  "version": 1,
  "openings": {
   "w-e4-e5": {
-   "recognition": "",
+   "recognition": "White develops a piece to a more active square, asserts control in the centre and over the d4 square, and attacks Black's e5-pawn. This is the most common opening played in chess.\n\nBlack now chooses: defend the pawn, or counter-attack?",
    "objectives": "",
    "mainLines": {
-    "w01": "",
-    "w02": "",
-    "w03": "",
-    "w04": "",
-    "w05": ""
+    "w01": "3...Bc5 · Giuoco Piano\n\nThis is one of the two main branches of the Italian game. Black develops their kingside bishop ahead of the knight: this move order keeps control of g5 until Black is ready to castle. Compared to the Two Knights defence (3...Nf6), where Black develops while making an attack on e4, this is considered the slower and more positional continuation, hence the name which in Italian means \"quiet game\".\n\nWhite chooses between two sorts of plans: to get their pawn to d4, or to content themselves with d3 (the hallmark move of the giuoco pianissimo, \"very quiet game\").\n\nStrike in the centre\n\nCurrently Black controls d4 three times and White twice, so White will need to wrestle for control of the square first if they wish to play d4 and keep it there.\n\n4. d4!? immediately is the Italian or Rosentreter gambit. White gambits the pawn and can lose it one of three ways: 4...exd4, 4...Bxd4, or 4...Nxd4. White usually pins their hopes on turning around a quick attack on the weak f7 pawn, e.g. 4...exd4 5. c3 dxc3? 6. Bxf7+! Kxf7 7. Qd5+!--but otherwise the gambit is not quite sound.\n\n4. c3 is the classical variation. This adds control to the d4 square and so prepares for White to occupy it with their d-pawn. After 4...Nf6 5. d4 exd4 6. cxd4 (Black's bishop is attacked) Bb4+ the modern main line is 7. Bd2, and Black chooses between 7...Bxd2+ or 7...Nxe4, the latter of which doesn't really win a pawn on account of a tactical sequence involving Bxf2+: 8. Bxb4 Nxb4 9. Bxf7+ Kxf7 10. Qb3+ Kf8 11. Qxb4+ Qe7 12. Qxe7+ Kxe7.\n\nThis endgame might be why the line with 6. cxd4 has fallen out of favor, so more common nowadays is 6. e5, which attacks the knight on f6, and gains space. Black almost responds with 6...d5, in which the game usually continues 7. Bb5 Ne4 8. cxd4 Bb6, with a slight advantage to White.\n\nAlternatively, White may also play 6. b4!?, known as the Dubov Italian, popularized by GM Daniil Dubov. Though this line is considered somewhat dubious, it can serve as a venomous weapon if Black isn't prepared.\n\nAlternatively, c3 can serve as a springboard for b4: 4...Nf6 5. b4!? is called Bird's attack.\n\n4. b4 is the Evan's gambit. This first deflects the bishop to b4, allowing White to play c3 with tempo on the bishop. This line was hugely popular in the 19th century.\n\nKeep the position closed\n\nWhite doesn't have to push for d4 right away. They may be happy with the solid d3: it supports e4 and is enough to allow the queen's bishop to develop. It also allows White's knight to reach the active c3 square. The key feature of the giuoco pianissimo is d3, whether it is played immediately 4. d3 or after castling 4. O-O Nf6 5. d3 or developing the knight 4. Nc3 Nf6 5. d3, etc.\n\nThe most common line today is for White to play with pawns on both c3 and d3 (after 4. d3 Nf6 5. c3 or in the order 4. c3 Nf6 d3) which is the most concrete continuation.\n\nWild gambits\n\n4. Bxf7+? is the unhinged Jerome gambit. Though a Bxf7+ sacrifice works in many lines in the Italian, this is far too early and it is objectively woeful for White. However, it is sharp enough that White has some success at the club level. The idea is 4...Kxf7 5. Nxe5+ Nxe5 6. Qh5+, and White hopes that between Black's exposed king and the skewering of Black's pieces on the fifth rank they will swindle compensation. e.g. 6. Qh5+ g6 7. Qxe5 d6?? (better is Qe7) 8. Qxh8.",
+    "w02": "3...Nf6 · Two knights defence\n\nWith 3...Nf6, Black develops a knight and attacks the e4-pawn, getting one step closer to castling.\n\nWhite has several ways to proceed from this position: defend the e-pawn, usually with 4. d3, attack f7 with the aggressive 4. Ng5 (taking advantage of the fact that Black's move 3...Nf6 blocked the queen's control of the g5-square), or sacrifice the pawn for an open centre and swift attack.\n\nDefend e4\n\nThe e4-pawn is attacked, so the most logical move for white would be to defend it.\n\n4. d3 is the most common move, defending the pawn and opening the c1-h6 diagonal for the dark squared bishop. This is known as the modern bishop's opening. After 4...Bc5 this transposes into the Giuoco Pianissimo. 4...Be7 continues with Ruy Lopez-style development.\n\n4. Nc3 transposes into the Italian variation of the four knights opening. Though this looks promising as it defends e4 while also developing a piece, it is less common and allows Black to play a centre fork trick. 4...Nxe4 5. Nxe4 d5 6. Bd3 dxe4 7. Bxe4 Bd6: Black temporarily sacrifices a piece in order to play d5 and get back the piece with a comfortable position and has equalised.\n\nAttack f7\n\n4. Ng5!? is a sideline but the most common amateur move. This Romantic move is an attack on f7 with the bishop and knight, taking advantage of the fact that Black gave up control of g5 and cannot castle yet. However, it is unprincipled to attack before having finished development and Black equalises with best play.\n\nThe most serious continuation is 4...d5, sacrificing a pawn to relieve the pressure on f7, 5. exd5 Na5, the Polerio defence which counter-attacks the bishop. 4...Bc5? is the venomous but objectively dubious Traxler counterattack. Black can answer 5. Nxf7? Bxf2+! 6. Kxf2 Nxe4+, but instead 5. Bxf7+ is a free pawn. In a sense 4. Ng5 also defends e4, because 4...Nxe4? (called the Ponziani-Steinitz gambit) is answered by 5. Bxf7+! Ke7 6. d4.\n\nSacrifice e4\n\n4. d4, called the open variation, opens up the centre. This almost always transposes into the Scotch gambit, 4...exd4, and the main moves are 5. O-O or 5. e5. If 4...Nxe4? there is a trap, 5. dxe5 Bc5?? 6. Qd5!, threatening Qxf7# to pick up the knight.\n\nWhite can also gambit the e4-pawn with 4. O-O?, intending to meet 4...Nxe4 with 5. Nc3 Nxc3 6. dxc3. White has sacrificed the pawn for a rapid lead in development and an open position, hoping for a swift attack on Black's uncastled king.\n\nHistory\n\nThis line has historically also been known as the Prussian defence.",
+    "w03": "3. Bc4 · Italian game\n\nWhite develops the bishop to a good square where it controls a valuable diagonal. From c4 the Bishop controls d5 and pressures Black's f7-pawn, the most vulnerable pawn in Blacks position. Having developed both their kingside minor pieces quickly, White is ready to castle. White's plans include a swift attack on f7 and building a big centre with c3 and d4.\n\nThere is no immediate threat to Black's position so they have some flexibility in how to respond. It would be good to develop a piece, and there are several options, the top two being 3...Nf6, the Two Knights, or 3...Bc5, the Giuoco Piano, which is a choice of whether to keep or to release control of g5.\n\nAttack e4\n\n3...Nf6 is the Two Knights defence. This develops a piece and puts pressure on e4.\n\nIf White should try to defend it with 4. Nc3, this allows the centre fork trick 4...Nxe4 5. Nxe4 d5 6. Bd3 dxe4 7. Bxe4. Therefore White more usually defends it with 4. d3, which can transpose into the Giuoco Pianissimo (see below), or with 4. Ng5, a sharp move that also attacks f7 and can lead to an aggressive knight sacrifice known as the Fried liver. The Two Knights defence has the reputation for bringing about a tactical and sharp game.\n\nControl g5\n\nThe most common move (about 53% of games) is 3...Bc5. By developing the kingside bishop before the kingside knight, Black's queen keeps control of the g5 square, then after 4...Nf6, Black is ready to castle 5...O-O.\n\nBy developing the kingside in this order, Black avoids the sharper Ng5 lines that follow the Two Knights defence: g5 is controlled by the queen until Black is ready to castle and defend f7 with the rook. Hence this continuation is called the Giuoco Piano (Italian: Quiet game): it avoids the sharp Ng5 continuations in favour of a steadier, more positional game.\n\nAlthough 3...Nf6 4. Ng5 is not winning by force, avoiding the complications with 3...Bc5 is a bit more common.\n\nAfter 3...Bc5, White usual plans are to continue with c3 and d4 to build a strong centre, or c3 and d3, the Giuoco Pianissimo (Italian: Very quiet game). Despite the \"quiet game\" soubriquet, Black may face some aggressive sidelines, including 4. b4, the Evans gambit.\n\n3...h6, called the Anti-Fried Liver, is an amateur attempt to avoid the Ng5 lines. The idea is to allow Black to play 4...Nf6 without giving up control of g5. Though this is a straightforward idea, its drawbacks are that it does not control the centre or develop a piece, and essentially just gives White extra tempo to attack. White can play 4. d4 to bust open the centre, and Black has no time to play 4...Nf6 after all. 4...exd4 5. Nxd4 Nxd4 6. Qxd4. Then, before Black can get their knight out, they must play 6...d6 to prevent e5, letting White get further ahead in development (see diagram). 3...h6 is strictly inferior to 3...Bc5.\n\n3...Be7, the Hungarian defence, is a minor sideline. This is a more conservative developing move to get ready to castle while not giving up control of g5 yet. After 4. d4 d6, a Philidor-style position is reached. This usually leads to the centre opening up and a queen trade. 5. dxe5 dxe5 6. Qxd8+ Bxd8.\n\n3...d6, the Paris defence, is very passive. It avoids developing a piece and restricts Black's kingside bishop to over defend e5, which wasn't at risk anyway. This usually transposes into an Exchange Philidor: 4. d4 exd4 5. Nxd4 Nf6 6. Nc3 and Black's bishop has nowhere better to go than 6...Be7.\n\nWild gambits\n\n3...Nd4?!, the Blackburne shilling gambit or Kostić gambit, is primarily a psychological try. Black pretends to blunder their e-pawn, but has a crushing response prepared: 4. Nxe5? Qg5! (see diagram). However after 4. Nxd4 exd4 Black is behind in development and cannot find compensation.\n\n3...f5?!, the Rousseau gambit, resembles a Vienna gambit with colours reversed. Black hopes White will take the offered pawn, 4. exf5?, deflecting one of their pawns from the centre and allowing 4...e4, and the only place for the White's knight to go is back to g1. However, White can decline with 4. d3 or countergambit with 4. d4\n\nHistory\n\nThe Italian game is one of the oldest openings in chess.\n\nEarly studies of the opening were published in the 17th century by the Italians Giulio Cesare Polerio and Gioachino Greco, the strongest player of his time. 3...Bc5, the Giuoco Piano, was the usual continuation.\n\nIn the 18th century it was promoted by the Modenese masters, including Domenico Lorenzo Ponziani. The Modenese school of thought emphasised piece activity and material over pawn structure (in contrast to their contemporary Philidor), and thought that White's bishop was better developed to c4, from where it could attack f7, rather than b5 to pressure the e5 (as in the Spanish game).\n\nIn the 19th century, the popularity of the Romantic style of lead to a shift to more tactical lines. 4. b4, the Evans gambit, reinvigorated the Giuoco Piano and became the most common continuation, a favourite of Morphy and the like. The more tactical Two knights defence received revival in the second half of the 19th century, and the theory received a shake-up with the invention of the audacious Traxler counterattack, 3...Nf6 4.Ng5 Bc5.\n\nIn the 20th century the more tactical Italian lines fell out of vogue in favour of the rich, strategic possibilities of the slower Giuoco Pianissimo.\n\nThe Italian remains a very popular opening for club players and a good alternative to the Spanish game. It is a solid choice that is easy to study and a popular recommendation for beginners.\n\nTheory table\n\n• Giuoco piano: 3...Bc5 4. c3 Nf6 5. d4 exd4 6. e5 d5 7. Bb5 Ne4 8. cxd4 Bb6 9. Nc3 O-O 10. Be3 Bg4 11. h3 Bh5 12. Qc2\n• Two knights defence (transposes to Giuoco pianissimo): 3...Nf6 4. d3 Bc5 5. -",
+    "w04": "2...d6 · Philidor defence\n\nBlack defends their e5 pawn with 2...d6, sparing a piece from being saddled with the job.\n\nThough solid, this is considered a more passive reply than 2...Nc6, as Black does not develop a piece and Black's pawn chain will get in the way of developing their dark square bishop.\n\n3. d4 is the main line, threatening to immediately crack open the centre with dxe5. White imagines a continuation like 3...Bg4?! 4. dxe5 dxe5? 5. Qxd8+ Kxd8 6. Nxe5 Be6 +- (White is up material and controls the centre, while Black has lost castling rights).\n\nAfter 3. d4, Black's best approaches are to give up their centre and open the game with 3...exd4, the Exchange variation, or to hold on to e5 and keep the tension with 3...Nd7, the Hanham variation. Black's most Romantic reply is 3...f5?!, the Philidor countergambit.\n\n3. Bc4 is an alternative for White. White may just follow with d4 anyway and transpose, or they may wish to play less confrontationally with d3, ensuring their bishop isn't hemmed in by their pawn chain first.\n\n3. Nc3 is another alternative, followed by either Be2, intending to castle short, or Bf4 and Qd2 to castle long.\n\nHistory\n\n2...d6 was recommended as an alternative to defending the pawn with 2...Nc6 by 16th century chess theoretician Ruy López de Segura, in order to avoid the reply 3. Bb5 (i.e. the Spanish opening) which he believed favoured White.\n\nIt is named for François-André Danican Philidor, the 18th century chess master, who advocated 2...d6 with the continuation 3. d4 f5?!, the Philidor countergambit, to assault White's centre. Philidor disliked moves like 2...Nc6 for impeding the advance the c- or f-pawns that he thought was more critical, advising:\n\nIl faut se garder de le jouer a la troisième case de fon fou, avant que le pion de ce fon, tait ete poussè deux pas, parce qu'autrement le cavalier empecherait sa marche. [Great care must be taken not to play the Knight to his Bishop's third square, before the Bishop's Pawn has been pushed two steps because, otherwise, the Knight would prove an hindrance to the motion of the Pawn.] -Philidor [contemporary translation]\n\nIn 1858 it was employed unsuccessfully by the Duke of Brunswick and Comte Isougard in their game against Paul Morphy. The Opera Game, as it is called, is widely used as an illustrative game in chess pedagogy today.\n\nIts popularity declined in the 20th century and it is no longer seen at the top levels of chess.\n\nTheory table\n\n• Exchange Philidor: 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Bf4 O-O 7. Qd2 Nc6 8. O-O-O Nxd4 9. Qxd4 Be6\n• Hanham variation: 3. ... Nd7 4. Bc4 c6 5. O-O Be7 6. dxe5 dxe5 7. Ng5 Bxg5 8. Qh5 Qe7 9. Qxg5 Qxg5 10. Bxg5 Ngf6\n• Nimzowitsch variation: 3. ... Nf6 4. dxe5 Nxe4 5. Qd5 Nc5 6. Bg5 Qd7 7. exd6 Bxd6 8. Nc3 O-O 9. O-O-O\n• 3. Bc4 Be7 4. d4 exd4 5. Nxd4 Nf6 6. Nc3 O-O 7. O-O c6",
+    "w05": "2...Nf6 · Petrov's defence or Russian game\n\nRather than defend e5, Black counterattacks e4. This is the Russian game, aka Petrov's or Petroff's defence, a solid if drawish opening.\n\nWhite's typical plan is to attack the centre, usually leading to a trade of pawns. Alternatively they may gambit their e4 pawn, or defend it and perhaps hope for a transposition.\n\nTrade e pawns\n\n3. Nxe5 is the main line, the Classical variation. As Black didn't defend their pawn, White takes it. Black can recover it, but not immediately on account of dangerous tactics resulting from 3...Nxe4!? 4. Qe2!, exploiting the open e-file (including the famous trap, 4...Nf6?? 5. Nc6+ winning the queen). The best line is 3...d6, chasing White's knight away, after which 4...Nxe4 is safe because if 5. Qe2 Qe7 defends the knight. 3...Nc6?!, the aggressive Stafford gambit, is the most common reply in amateur games. Black gives up a pawn for open lines and a sharp attack.\n\n3. d4, the Modern attack, was advocated by Steinitz. Of the two captures, 3...Nxe4 is most common. 3...exd4 is playable but after 4. e5 Black falls behind while their knight gets kicked about (4...Ne4 5. Qxd4 d5 6. exd6 Nxd6).\n\nGambit e4\n\n3. Bc4?!, the Italian variation, leaves White's e4 pawn undefended. It's usually played with the idea of sacrificing it for development: 3...Nxe4 4. Nc3?!, the  Boden-Kieseritzky gambit. Instead, 3...Nc6 transposes into a Two knights defence of the Italian game.\n\nDefend e4\n\nWhite may wish to prevent ...Nxe4, though taking the time to defend their pawn gives Black the chance to defend theirs too.\n\n3. Nc3, the Three knights variation, is a sound sideline. White develops a piece and invites Black to transpose to a Four knights with 3...Nc6 and avoid the Petrov  main lines. 3...Bb4 avoids transposing, pressures the knight on c3 and makes the game a little more active.\n\n3. d3 is, according to statistics, much more effective than it looks. White builds a strong fortress and Black must now defend his pawn. The game usually ends up looking like a Hanham variation of the Philidor with colours reversed (3...Nc6 4. Be2 d5 5. Nbd2 Bc5 ) or White adopts a King's Indian attack-style setup with g3 and Bg2.\n\nHistory\n\n2...Nf6 is a very old opening, appearing in the 15th/16th century Göttingen manuscript, the earliest manuscript dedicated to modern chess.\n\nHowever, it was largely overlooked until the 19th century. Jaenisch (1813―1872) levels (his typical, bombastic) criticism at previous attempts to characterise the opening in his 1842 book:\n\nThe fate of this opening has been somewhat \"bizarre.\" Proclaimed faulty from the 16th century (compare Damiano, Lopez, and Gianutio), it has been entirely thrown on one side, and has only since appeared in the books; which content themselves with reproducing, without change, the ancient analysis of the classics. Cozio, in truth, that frivolous genius, who saw everything superficially, without diving into it, at last briefly corrected the fallacies of the original analysis in question; but, curious enough, was not himself aware of the importance of his observation, which passed altogether unnoticed by later writers. —Carl Jaenisch (translation: Walker)\n\nIt was Alexander Petrov (1794―1867) and Jaenisch's analyses that led to the rejuvenation of opening in the 19th century (and it's after these two Russians the opening gets its appellation). Jaenisch highlights Petrov's independent (re-)discovery of Cozio's 3. Nxe5 d6! (over 3...Qd7).\n\nJaenisch also credits Petrov with 3. d4 as White, the line later advocated by Steinitz in his 1889 book."
    },
    "counters": {
     "w01": "",
@@ -17,159 +17,396 @@
     "w03": "",
     "w04": "",
     "w05": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3",
+     "revision": "2025-12-12T00:14:00Z",
+     "title": "2. Nf3 · King's knight opening",
+     "slots": [
+      "recognition"
+     ]
+    },
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Bc5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5",
+     "revision": "2025-11-30T01:24:13Z",
+     "title": "3...Bc5 · Giuoco Piano",
+     "slots": [
+      "mainLines.w01"
+     ]
+    },
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Nf6",
+     "revision": "2026-10-29T10:20:25Z",
+     "title": "3...Nf6 · Two knights defence",
+     "slots": [
+      "mainLines.w02"
+     ]
+    },
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4",
+     "revision": "2026-08-26T10:47:38Z",
+     "title": "3. Bc4 · Italian game",
+     "slots": [
+      "mainLines.w03"
+     ]
+    },
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...d6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...d6",
+     "revision": "2026-05-23T00:56:48Z",
+     "title": "2...d6 · Philidor defence",
+     "slots": [
+      "mainLines.w04"
+     ]
+    },
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nf6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nf6",
+     "revision": "2026-09-13T09:48:15Z",
+     "title": "2...Nf6 · Petrov's defence or Russian game",
+     "slots": [
+      "mainLines.w05"
+     ]
+    }
+   ]
   },
   "w-e4-c5": {
-   "recognition": "",
+   "recognition": "This is one of the main \"anti-Sicilians\", a way for White to avoid the theory-dense open lines following 2. Nf3.\n\n2. c3 supports pushing the pawn to d4. If 2...Nc6!?, which is a common amateur try, 3. d4 cxd4 4. cxd4 and White has achieved a two-pawn centre. When they played 1...c5, Black had hoped for an edge by taking central pawn with a less-important flanking c-pawn, but this disappeared when White was able to recapture with their own flank pawn. The line continues 4...d5 5. exd5 (5. e5?! allows Black to play ...Bf5 and ...e6, for an improved French defence structure) Qxd5 6. Nf3 e5 7. Nc3 Bb4 8. Bd2 Bxc3 9. Bxc3 e4 10. Ne5 Nxe5 11. dxe5 Ne7\n\nHowever, 2. c3 has the drawback of taking away the c3 square which White would otherwise like to place their knight. Black's two main moves, 2...d5 and 2...Nf6, seek to take advantage of this.\n\n2...d5 threatens 3...dxe4, and after 3. exd5 Qxd5, the Barmen defence, White can still play 4. d4, but they no longer get two pawns in the centre and Black has a development lead. White is unable to play Nc3 with tempo on the queen because they have already occupied that square with a pawn, and Black is in no hurry to play ...cxd4 cxd4 and free the c3 square for White. 2...d5 is the old main line.\n\n2...Nf6 has gained popularity and is now main response. 2...Nf6 attacks the pawn on e4, and White cannot defend with Nc3. The main line is 3. e5 Nd5 (3...Ne4? 4. d3! traps the knight) 4. d4 (threatening 5. c4 & 6. d5) cxd4, transposing into a Smith-Morra gambit declined. 5. cxd4 (or 5. Nf3 Nc6 6. cxd4) is usually met with ...d6, preparing to chip away at the pawn chain, or ...e6. Although not as aggressive for Black, it allows for a more solid structure going into the middle game.\n\n2...d6?! is occasionally played, where Black just allows White to take the full centre, as is 2...e6!? with the idea of 3...d5 and potentially transposing into a French defence, advance variation.",
    "objectives": "",
    "mainLines": {
-    "w06": "",
-    "w07": ""
+    "w06": "History\n\nThe earliest recorded game in this opening is Wolf Popert versus Howard Staunton, 1841. Staunton played 2...e6 and the game transposed into an advance French. It is named after Semyon Alapin, who played it first in Vienna in 1898.\n\nOne of its leading adherents in the 20th century was Evgeny Sveshnikov, who remarked that \"I can confidently say that the move 2. c3 has fed me and my family for almost forty years.\"\n\nDeep Blue employed the Alapin against Kasparov in games 1 and 3 of their 1996 match.\n\nToday it is a popular anti-Sicilian employed at the highest levels, including by Magnus Carlsen. A similar line is to play c3 on the third move, after 3. Nf3. By delaying c3, Black faces different choices depending on how they moved, e.g. 2. Nf3 d6 3. c3 and were Black to play ...d5, as they might against 2. c3, they have lost a tempo.\n\nTheory table\n\n1. e4 c5 2. c3",
+    "w07": "History\n\nThe earliest recorded game in this opening is Wolf Popert versus Howard Staunton, 1841. Staunton played 2...e6 and the game transposed into an advance French. It is named after Semyon Alapin, who played it first in Vienna in 1898.\n\nOne of its leading adherents in the 20th century was Evgeny Sveshnikov, who remarked that \"I can confidently say that the move 2. c3 has fed me and my family for almost forty years.\"\n\nDeep Blue employed the Alapin against Kasparov in games 1 and 3 of their 1996 match.\n\nToday it is a popular anti-Sicilian employed at the highest levels, including by Magnus Carlsen. A similar line is to play c3 on the third move, after 3. Nf3. By delaying c3, Black faces different choices depending on how they moved, e.g. 2. Nf3 d6 3. c3 and were Black to play ...d5, as they might against 2. c3, they have lost a tempo.\n\nTheory table\n\n1. e4 c5 2. c3"
    },
    "counters": {
     "w06": "",
     "w07": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...c5/2. c3",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3",
+     "revision": "2026-03-02T16:19:31Z",
+     "title": "2. c3 · Alapin variation",
+     "slots": [
+      "recognition",
+      "mainLines.w06",
+      "mainLines.w07"
+     ]
+    }
+   ]
   },
   "w-e4-e6": {
-   "recognition": "",
+   "recognition": "White advances their e-pawn. They gain some space and prevent Black from developing their king's knight to its most natural square f6.\n\nBecause Black's position is somewhat cramped at the moment, they usually decide to undermine White's pawn chain, which hinders Black from developing the pieces of their kingside to good squares. This is typically done by attacking the base of White's pawn chain―d4―by playing 3...c5.\n\nThe c5 pawn break is critical. 3. Nc6?, which prevents Black from moving the c-pawn, affords White an easy game.\n\nA couple of other sidelines have been tried to resolve the problem of Black's queenside \"French bishop\", which is difficult to develop actively as Black's e6 pawn does not look to be going anywhere.\n\n• 3...b6, intending ...Bb7 and hoping that they will be able to one day open the long diagonal by freeing their d5 pawn, or ...Ba6 to trade their \"bad\" bishop for White's \"good\" one.\n• 3...Bd7, called the Extended bishop swap, where Black would like to trade off bishops, eg. 4. Nf3 a6 5. Bd3 Bb5 6. O-O Bxd3 7. Qxd3.",
    "objectives": "",
    "mainLines": {
-    "w08": ""
+    "w08": "Theory table\n\n• Advance variation: 3...c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. Na3 cxd4 8. cxd4 Nf5 9. Nc2 Qb6 10. O-O Rc8\n• 3...b6 4. c3 Qd7 5. Nf3 Ba6 6. Bxa6 Nxa6\n• Extended bishop swap: 3...Bd7 4. Nf3 a6 5. Bd3 Bb5 6. O-O Bxd3 7. Qxd3."
    },
    "counters": {
     "w08": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. e5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e6/2._d4/2...d5/3._e5",
+     "revision": "2025-12-14T23:39:56Z",
+     "title": "3. e5 · Advance variation",
+     "slots": [
+      "recognition",
+      "mainLines.w08"
+     ]
+    }
+   ]
   },
   "w-e4-c6": {
-   "recognition": "",
+   "recognition": "3. e5 closes the centre and gains space. This is one of the most popular and serious lines against the Caro-Kann.\n\nBlack has two main responses: 3...Bf5 and 3...c5.\n\nA common idea is to achieve a pawn break with ...c5, attacking the base of White's pawn chain. However, If ...c5 there is a possibility of dxc5, and if so Black would ideally to recapture while developing their bishop. That requires moving the e-pawn, however.\n\nTherefore, 3...Bf5 is the main line. Black develops their light-square bishop, so that they may freely play ...e6, so that the dark-square bishop may support ...c5. Black achieves an improved version of the advanced French, having developed with their bishop outside of the pawn chain.\n\nThe main continuations are the patient Short variation, 4. Nf3 e6 5. Be2, and the sharp van der Wiel or Shirov attack, 4. Nc3 e6 5. g4.\n\n3...c5 immediately, the Botvinnik-Carls Defence, is an important sideline. 3...c5 attacks the base of White's pawn chain and threatens to undermine their centre. 3...c5 encourages 4. dxc5, weakening the pawn on e5. Black can usually recover the pawn, though has a harder time developing their light-squared bishop (4...Nc6 (attacks e5) 5. f4 e6 (discovered attack on c5) 6. Be3 d4! 7. Bf2 Bxc5). 4. Nf3 cxd4 5. Nxd4 is also played.\n\nIn principle it should be wrong for Black to move their c-pawn twice in the opening, and this is a disadvantage of the Caro-Kann compared to the French, but as White also moved a pawn twice, Black doesn't fall behind.\n\nMinor alternatives include 3...g6, which prepares ...Bg7 and suggests the possibility of avoiding e6 and playing an f6 pawn break; 3...Na6!?, preparing ...Nc7; and 3...Qb6?!.",
    "objectives": "",
    "mainLines": {
-    "w09": ""
+    "w09": "History\n\n3. e5 was regarded as inferior for a long time, owing chiefly to the strategic demolition that Aron Nimzowitsch with the white pieces suffered at the hands of Jose Capablanca in 1927. However, it has been revitalised with lines ranging from positional manoeuvring to aggressive and tactical: today it is the main line in tournament chess.\n\nTheory table\n\n• 3... Bf5\n• 3... c5\n• 3... g6\n• 3... Na6\n• 3... e6\n• 3... Qb6"
    },
    "counters": {
     "w09": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5",
+     "revision": "2026-07-21T18:13:15Z",
+     "title": "3. e5 · Advance variation",
+     "slots": [
+      "recognition",
+      "mainLines.w09"
+     ]
+    }
+   ]
   },
   "w-e4-d5": {
-   "recognition": "",
+   "recognition": "Black takes on White's centre head on. They are determined to disrupt White's centre and immediately open up the board, even if they have to give up their own hopes of big centre and some tempo to do it.\n\nWhite could trade the pawn, defend it, or gambit it. 1...d5 is a very forcing response: almost invariably White captures, their plans derailed.",
    "objectives": "",
    "mainLines": {
-    "w10": ""
+    "w10": "Trade the pawn\n\n2. exd5 is almost always played. It's in White's interest to trade pawns.\n\nUsually Black recaptures with 2...Qxd5. This exposes the chief drawback of the Scandinavian. Developing one's queen too early makes it a vulnerability, and White can develop 3. Nc3 while gaining tempo on it. For this reason, the modern variation follows up with 2...Nf6, intending to trade off knights first so that 4...Qxd5 can't be met with 5. Nc3.\n\nDefend the pawn\n\nTrying to defend the e pawn comes with trade offs, ranging from small (2. d3?! or 2. Nc3?!) to severe (2...f3?).\n\n• 2. d3?! lets Black trade pawns then queens, and White loses the right to castle 2... dxe4 3. dxe4 Qxd1 4. Kxd1. Black's achieved equality and the nice open position they wanted but the game is drawish. After 2... dxe4, White can play 3. Nc3!? exd3 4. Bxe3, giving up all their central pawns for some development and transposing into something called the Dunst-Perrenet Gambit.\n• 2. Nc3?! allows 2...d4, kicking White's knight. 3. Nce2 e5 4. Ng3 and Black has a strong centre while White is cramped, but this leads to some tricky positions and offers White practical chances. Alternatively, 2...dxe4 results in a roughly equal position.\n• 2. f3? defends e4 but is very unpleasant for White. If White intends 2... dxe4 3. fxe4, they may avoid the Scandinavian at the cost of a weakened kingside. However, if 2...e5 instead, leaving the tension, White's position is awful: they can't play Nf3 because their pawn is there, the king's bishop has no good squares, and Nc3 will be met by d4. White should probably play exd5 anyway, and end up the Scandinavian game they were wanting to avoid, but where they've also played f3.\n• 2. e5?! to avoid the pawn trade allows Black to clamp down on d4 with 2...c5, and/or play Bf5 then e6, achieving a superior French defence structure without its passive bishop.\n\nGambit the pawn\n\nIf White really wants to avoid the Scandinavian, then they'd do better to gambit the pawn instead.\n\n• 2. d4?! transposes into the Blackmar-Diemer gambit, usually seen after 1.d4 d5. It has some chance of leading Black awry if they do not play 1...d5 against 1. d4. If Black prefers to decline the gambit, they can steer the game into the French, Caro-Kann, or Nimzowitsch defences.\n• 2. Nf3?! is the Tennison gambit. At first it looks like a pre-move mistake, as 2... dxe4 will kick the knight. One plan for White is to win the pawn back only after getting ahead in development thanks to the threat on f7. It can lead to several tricky lines, including the internet-famous Intercontinental Ballistic Missile Gambit. Alternatively Black can decline and transpose into a number of different openings.\n\nBad moves\n\n• 2. c3? allows White to regain the pawn after 2... dxe4 3. Qa4+. White decides that they would rather have their queen bullied about the board to give Black free tempi: 3...Nc6 4. Qxe4 Nf6 5. Qa4 and White is way behind in development.\n• 2. b4? is called the Zilbermints gambit.\n\nHistory\n\n1. e4 d5 is one of the oldest chess openings, described in a 15th Century Valencian poem.\n\nIn the 19th and early 20th centuries this opening was known as centre-counter gambit. It was not very well regarded at the time: the Handbuch doesn't give the line a name but does give the move 1...d5 and question mark and the criticism, \"this move is not good, as White gains a tempo\" (translated from German).\n\nIt is uncertain how the name \"Scandinavian\" originated. It may come from the 1897 Nordic Congress, held in Stockholm, Sweden, where the line was played by brothers Ludvig and Gustaf Collijn. The term was used in German in the early 20th century and may have come to English from German chess literature.\n\nBent Larsen revived the opening and defeated Anatoly Karpov with it in 1979.\n\nIts appeal to modern players is two-fold: firstly, 1...d5 is very forcing. Whereas with 1...e5, say, Black must be prepared to face a host of openings at White's choosing (the Italian, Spanish, Vienna, king's gambit, to name a few), after 1...d5 2. exd5 almost always occurs so Black dictates the course of play. They may reliably reach 2...Qxd5 3. Nc3 Qa5 almost every time they face 1. e4 if they choose.\n\nSecondly is the character of the typical Scandinavian pawn structure, which results in quieter and easy play for Black. Matthias Wahls writes on the popularity of the Scandinavian,\n\nIn the majority of all cases, the same standard pawn centre appears with a white pawn on d4 and black pawns on e6 and c6. The stability of this pawn constellation confers a static character on the position. Sharp, forcing lines are the exception. The Scandinavian is unquestionably a model opening... You can also steer the course through the opening moves relatively easily without extensive theoretical knowledge, simply by making use of patterns and structural rules.\n\nTheory table\n\n• Scandinavian defence, main line: 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bd2 Bf5\n• Modern Scandinavian: 2... Nf6 3. d4\n• Blackburne-Kloosterboer gambit: 2...c6\n• Tennison gambit: 2. Nf3 dxe4 3. Ng5 Nf6 4. Bc4 e6 5. Nc3 Qd4 6. Qe2\n• Blackmar-Diemer gambit (by transposition): 2. d4 dxe4 3. Nc3 Nf6 4. f3 exf3 5. Nxf3 g6 6. Bc4 Bg7\n• Lizard attack: 2. Nc3 d4 3. Nce2 e5 4. Ng3 Be6\n• Dunst Perrenet gambit (by transposition): 2. d3?! dxe4 3. Nc3 exd3 4. Bxd3 Nc6 5. Bg5 h6 6. Bh4 Nf6 7. Nf3 g5 8. Bg3 Bg7 9. Qe2\n• Inverted Hanham defence (by transposition): 2...Nc6 3. Nd2 Nf6 4. Ngf3 e5 5. Be2"
    },
    "counters": {
     "w10": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...d5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5",
+     "revision": "2026-08-31T20:21:55Z",
+     "title": "1...d5 · Scandinavian defence",
+     "slots": [
+      "recognition",
+      "mainLines.w10"
+     ]
+    }
+   ]
   },
   "w-e4-d6": {
-   "recognition": "",
+   "recognition": "The Pirc defence is a hypermodern response to 1. e4 where, rather than fill the centre with pawns, they look to exert pressure on the centre from afar with their pieces.\n\nIn the Pirc, Black would like to control e4 with their knight from f6. However, were they to play ...Nf6 immediately then White could kick it with e5!. 1...d6 controls e5 and so prepares for Black to play ...Nf6 safely. Black also intends ...g6 and ...Bg7 to project pressure over the centre from the long diagonal.\n\nAs Black hasn't contested the central squares yet, 2. d4 is nearly almost played, and White often builds a huge centre with f4 as well: the main line is 2. d4 Nf6 3. Nc3 g6 4. f4, the Austrian attack.\n\n2. Nf3 may be played instead, but this prevents White's plan of f4. This gives Black the option to transpose into an Open Sicilian with 2...c5 or a Philidor with 2...e5.",
    "objectives": "",
    "mainLines": {
-    "w11": ""
+    "w11": "History\n\nFianchetto openings were very popular in 19th century India and introduced to the West when John Cochrane (1798―1878) published his games against Indian chess master Moheschunder Bannerjee. Bannerjee's 1...Nf6 against 1. d4 is known as the Indian defence. Against 1. e4, Bannerjee played in the same style, 1...d6 to prepare 2...Nf6.\n\nThe Pirc (pronounced \"peerts\") is named for Vasja Pirc (1907―1980). It is a cousin to the King's Indian defence, where Black plays the same kingside fianchetto setup against 1. d4. A difference is that in the King's Indian White controls the centre with c4, d4, and e4, but usually plays f3 or Nf3 instead of f4. In the Pirc White's three-pawn centre is d4, e4, and f4.\n\nIt is closely related, too, to the Modern defence, 1...g6, where Black prepares to fianchetto and does not (or does not yet) develop their knight to f6. The two are sometimes treated together as the \"Pirc-Robatsch defence.\""
    },
    "counters": {
     "w11": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...d6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d6",
+     "revision": "2025-09-08T09:18:08Z",
+     "title": "1...d6 · Pirc defence",
+     "slots": [
+      "recognition",
+      "mainLines.w11"
+     ]
+    }
+   ]
   },
   "w-e4-g6": {
-   "recognition": "",
+   "recognition": "1...g6 is the Modern defence, also known as the Robatsch defence after Karl Robatsch. Black prepares to fianchetto their bishop to g7. It is a hypermodern opening: Black allows White space and a classical centre, hoping to undermine it later.\n\nThis is a similar idea to the Pirc, 1...d6. In the Pirc player wants to play Nf6 and pressure e4, but needs d6 first to prevent White from playing e5!. In the Modern, Black delays a decision on the g8 knight and so doesn't need to commit to d6 just yet. They prioritise the fianchetto with with 1...g6 and 2...Bg7 instead (but d6 and Nf6 may come later).\n\nWhite usually takes the centre with 2. d4 and Black completes the fianchetto with 2...Bg7. After that White has options: usually 3. Nc3 d6 follows, but since Black hasn't played Nf6 to threaten e4, White can try 3. c4, obtaining structure normally seen against the King's Indian defence, or 3. Nf3.",
    "objectives": "",
    "mainLines": {
-    "w12": ""
+    "w12": "History\n\nThe first modern defences were played in the 19th century and involved 1...g6 and 2...e6 setup. That setup was horrible at a time when people were used to playing open, tactical games, and as a result, 1...g6 was considered to be a very bad opening. Its reputation was sealed when Wilhelm Steinitz beat Augustus Mongredien's Modern defence in under 30 moves. No one knew how to use its flexibility and dynamism to its potential.\n\nIn the mid-19th century, John Cochrane played some players from India. The Indian players have an interesting style of play. They responded to 1.d4 with 1...Nf6 and used a setup with a kingside fianchetto, what is known as the King's Indian defence. For the early opening, their pieces were in the last 3 ranks. These games inspired  hypermodernism in Europe: players like Aaron Nimzowitsch and Richard Retí claimed that a large centre was a target for attack. Instead, they proposed flexible set-ups with fianchettoing instead of usual ways of development.\n\nAt the time, the hypermodernists preferred queenside fianchettos, especially the Queen's Indian. After the Second World War, Vasja Pirc, Robatsch, and Anatoly Ufimtsev began playing systems with a kingside fianchetto. The Pirc begins 1...d6 then 2...Nf6, later fianchettoing Black's kingside bishop. This opening became popular and then people started the wonder, wouldn’t the bishop be more effective if it wasn’t blocked by the knight? And so the modern was analysed and employed by many, even Mikhail Botvinnik. The first system to be employed successfully is the g6/d6/c6/b5 system. The queenside expansion is highly unusual, but it was effective. However, the system that really took off is the 'Hippopotamus'. It has the double Fianchetto, controlling both long diagonals. Then, the pawns are pushed to e6 and d6 to place the knights behind them, not blocking the bishops. Then, the flank pawns are usually pushed to a6/h6. This makes an indestructible fortress, with a barricade on the fifth rank. It lulls white to attack it and overextend, then hit back with a powerful counterattack.\n\nMany other systems were invented, too. The Gurgundize merges the Caro-Kann with the Modern, making it more passive but also more safe and solid. Then, Tiger's Modern was invented. It uses a6 to support the expansion on b5 instead of c6, allowing the queenside Fianchetto to be much more effective. And finally, the Pterodactyl combines c5 with the modern, but it is too simple for high level play.\n\nTheory table\n\n1. e4 g6"
    },
    "counters": {
     "w12": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...g6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...g6",
+     "revision": "2025-05-25T13:53:10Z",
+     "title": "1...g6 · Modern defence",
+     "slots": [
+      "recognition",
+      "mainLines.w12"
+     ]
+    }
+   ]
   },
   "w-e4-Nf6": {
-   "recognition": "",
+   "recognition": "1...Nf6 makes an immediate attack on the e4-pawn. The main idea of the Alekhine is to provoke White to advance and push pawns, which Black can pick at later. This leads to an asymmetric and unbalanced game and aggressive tactical opportunities.\n\n2. e5 is the main move. White takes more space and kicks Black's knight, usually to d5. White is able to keep taking space in the centre: they must weigh taking more space against developing their minor pieces. Meanwhile, Black hopes that White's pawn centre will be overextended and so possible to exploit later in the game.\n\n2. Nc3, defending the pawn, is an alternative. If 2...e5 this transposes into the Vienna game, otherwise 2...d5, the Scandinavian variation, has its own original and transpositional possibilities.\n\n2. Bc4?!, the Krejcik variation, allows Black to take on e4, 2...Nxe4, with the idea to win the material back with 3. Bxf7+ Kxf7 4. Qh5+ Kg8 5. Qd5+ e6 6. Qxe4 d5 . This flashy sequence is not thought to be great for White however: Black's king is safe on g8 and White has given up the space advantage and the bishop pair.",
    "objectives": "",
    "mainLines": {
-    "w13": ""
+    "w13": "History\n\nThe opening is named after Alexander Alekhine, who played it in Budapest in 1921. The tournament, where Alekhine triumphed, was his first international chess tournament since 1914 and put an end to the rumour that he had died during the Russian Revolution. The British Chess Magazine reported, \"[Alekhine] proved that, in spite of his Bolshevist experiences, he is still the great player that he was before the war.\"\n\nSome earlier appearances of the defence are known: it was among the lines analysed by Allgaier in his 1819 work, and anecdotally Alexander McDonnell (1798―1835) would sometimes employ 1. e4 Nf6 2. e5 Ng8?!, later termed the Brooklyn variation, to induce White to overextend their centre. A game in the four pawns attack, 1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. f4,  was recorded between Lenin (the Russian revolutionary) and Maxim Gorky in 1908.\n\nIt is not unsound, though conceding the space advantage can be dangerous for Black. While it is not played very often at master level, it appears occasionally as a surprise weapon."
    },
    "counters": {
     "w13": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...Nf6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...Nf6",
+     "revision": "2026-11-19T08:06:53Z",
+     "title": "1...Nf6 · Alekhine's defence",
+     "slots": [
+      "recognition",
+      "mainLines.w13"
+     ]
+    }
+   ]
   },
   "b-e4-italian": {
-   "recognition": "",
+   "recognition": "This is one of the two main branches of the Italian game. Black develops their kingside bishop ahead of the knight: this move order keeps control of g5 until Black is ready to castle. Compared to the Two Knights defence (3...Nf6), where Black develops while making an attack on e4, this is considered the slower and more positional continuation, hence the name which in Italian means \"quiet game\".\n\nWhite chooses between two sorts of plans: to get their pawn to d4, or to content themselves with d3 (the hallmark move of the giuoco pianissimo, \"very quiet game\").",
    "objectives": "",
    "mainLines": {
-    "b01": "",
-    "b02": "",
-    "b03": ""
+    "b01": "Strike in the centre\n\nCurrently Black controls d4 three times and White twice, so White will need to wrestle for control of the square first if they wish to play d4 and keep it there.\n\n4. d4!? immediately is the Italian or Rosentreter gambit. White gambits the pawn and can lose it one of three ways: 4...exd4, 4...Bxd4, or 4...Nxd4. White usually pins their hopes on turning around a quick attack on the weak f7 pawn, e.g. 4...exd4 5. c3 dxc3? 6. Bxf7+! Kxf7 7. Qd5+!--but otherwise the gambit is not quite sound.\n\n4. c3 is the classical variation. This adds control to the d4 square and so prepares for White to occupy it with their d-pawn. After 4...Nf6 5. d4 exd4 6. cxd4 (Black's bishop is attacked) Bb4+ the modern main line is 7. Bd2, and Black chooses between 7...Bxd2+ or 7...Nxe4, the latter of which doesn't really win a pawn on account of a tactical sequence involving Bxf2+: 8. Bxb4 Nxb4 9. Bxf7+ Kxf7 10. Qb3+ Kf8 11. Qxb4+ Qe7 12. Qxe7+ Kxe7.\n\nThis endgame might be why the line with 6. cxd4 has fallen out of favor, so more common nowadays is 6. e5, which attacks the knight on f6, and gains space. Black almost responds with 6...d5, in which the game usually continues 7. Bb5 Ne4 8. cxd4 Bb6, with a slight advantage to White.\n\nAlternatively, White may also play 6. b4!?, known as the Dubov Italian, popularized by GM Daniil Dubov. Though this line is considered somewhat dubious, it can serve as a venomous weapon if Black isn't prepared.\n\nAlternatively, c3 can serve as a springboard for b4: 4...Nf6 5. b4!? is called Bird's attack.\n\n4. b4 is the Evan's gambit. This first deflects the bishop to b4, allowing White to play c3 with tempo on the bishop. This line was hugely popular in the 19th century.\n\nKeep the position closed\n\nWhite doesn't have to push for d4 right away. They may be happy with the solid d3: it supports e4 and is enough to allow the queen's bishop to develop. It also allows White's knight to reach the active c3 square. The key feature of the giuoco pianissimo is d3, whether it is played immediately 4. d3 or after castling 4. O-O Nf6 5. d3 or developing the knight 4. Nc3 Nf6 5. d3, etc.\n\nThe most common line today is for White to play with pawns on both c3 and d3 (after 4. d3 Nf6 5. c3 or in the order 4. c3 Nf6 d3) which is the most concrete continuation.\n\nWild gambits\n\n4. Bxf7+? is the unhinged Jerome gambit. Though a Bxf7+ sacrifice works in many lines in the Italian, this is far too early and it is objectively woeful for White. However, it is sharp enough that White has some success at the club level. The idea is 4...Kxf7 5. Nxe5+ Nxe5 6. Qh5+, and White hopes that between Black's exposed king and the skewering of Black's pieces on the fifth rank they will swindle compensation. e.g. 6. Qh5+ g6 7. Qxe5 d6?? (better is Qe7) 8. Qxh8.",
+    "b02": "Strike in the centre\n\nCurrently Black controls d4 three times and White twice, so White will need to wrestle for control of the square first if they wish to play d4 and keep it there.\n\n4. d4!? immediately is the Italian or Rosentreter gambit. White gambits the pawn and can lose it one of three ways: 4...exd4, 4...Bxd4, or 4...Nxd4. White usually pins their hopes on turning around a quick attack on the weak f7 pawn, e.g. 4...exd4 5. c3 dxc3? 6. Bxf7+! Kxf7 7. Qd5+!--but otherwise the gambit is not quite sound.\n\n4. c3 is the classical variation. This adds control to the d4 square and so prepares for White to occupy it with their d-pawn. After 4...Nf6 5. d4 exd4 6. cxd4 (Black's bishop is attacked) Bb4+ the modern main line is 7. Bd2, and Black chooses between 7...Bxd2+ or 7...Nxe4, the latter of which doesn't really win a pawn on account of a tactical sequence involving Bxf2+: 8. Bxb4 Nxb4 9. Bxf7+ Kxf7 10. Qb3+ Kf8 11. Qxb4+ Qe7 12. Qxe7+ Kxe7.\n\nThis endgame might be why the line with 6. cxd4 has fallen out of favor, so more common nowadays is 6. e5, which attacks the knight on f6, and gains space. Black almost responds with 6...d5, in which the game usually continues 7. Bb5 Ne4 8. cxd4 Bb6, with a slight advantage to White.\n\nAlternatively, White may also play 6. b4!?, known as the Dubov Italian, popularized by GM Daniil Dubov. Though this line is considered somewhat dubious, it can serve as a venomous weapon if Black isn't prepared.\n\nAlternatively, c3 can serve as a springboard for b4: 4...Nf6 5. b4!? is called Bird's attack.\n\n4. b4 is the Evan's gambit. This first deflects the bishop to b4, allowing White to play c3 with tempo on the bishop. This line was hugely popular in the 19th century.\n\nKeep the position closed\n\nWhite doesn't have to push for d4 right away. They may be happy with the solid d3: it supports e4 and is enough to allow the queen's bishop to develop. It also allows White's knight to reach the active c3 square. The key feature of the giuoco pianissimo is d3, whether it is played immediately 4. d3 or after castling 4. O-O Nf6 5. d3 or developing the knight 4. Nc3 Nf6 5. d3, etc.\n\nThe most common line today is for White to play with pawns on both c3 and d3 (after 4. d3 Nf6 5. c3 or in the order 4. c3 Nf6 d3) which is the most concrete continuation.\n\nWild gambits\n\n4. Bxf7+? is the unhinged Jerome gambit. Though a Bxf7+ sacrifice works in many lines in the Italian, this is far too early and it is objectively woeful for White. However, it is sharp enough that White has some success at the club level. The idea is 4...Kxf7 5. Nxe5+ Nxe5 6. Qh5+, and White hopes that between Black's exposed king and the skewering of Black's pieces on the fifth rank they will swindle compensation. e.g. 6. Qh5+ g6 7. Qxe5 d6?? (better is Qe7) 8. Qxh8.",
+    "b03": "4. b4 · Evans gambit\n\nWhite offers a pawn to divert the bishop away from the centre.\n\nWhite would like to play d4 and put both d and e pawns in the centre. At the moment, Black has too much control over the d4 square for that to be worthwhile. White can prepare d4 with c3, as in 4. c3, the classical variation. However, this gives Black extra time to develop and get ready to castle. The idea of 4. b4 is to achieve c3 and d4 with tempo instead.\n\nIf Black accepts the pawn, 4...Bxb4, 5. c3 prepares d4 while also forcing Black's bishop to move again. c3 also gives White's queen access to b3. 5...Ba5 (5...Bc5? and the bishop can be kicked again) 6. d4 and the main reply is 6...d6. 6...exd4 appears to be winning because the c-pawn is pinned to the king, White doesn't have to take back immediately and can unpin first. 7. Qb3 (battery against f7) Qe7 8. O-O (unpins) Bb6 9. cxd4 Nxd4 10. Nxd4 Bxd4, and though Black is up two pawns, White is thought to have compensation.\n\n6. O-O before playing d4, known as the slow variation, avoids the c3 pawn becoming pinned and was popular in the Romantic era.\n\n4...Bb6 declines the gambit and White switches plans to expanding on the queen's side. 5. a4 a6 (to prevent the bishop becoming trapped) 6. Nc3 is the Showalter variation.\n\nHistory\n\nWelsh sea captain William Davies Evans originated the idea of 4. b4. He first played the idea in the order 4. O-O d6 5. b4 against MacDonnell in 1827. He played 4. b4 a few years later in 1833.\n\nThis new gambit received lots of attention, leading to lots of open, tactical games and more importantly opportunities for sacrifices favoured by chess players of the era, who preferred quick, sacrificial games over long positional games. It became featured in many well-known miniatures like the \"Evergreen Game\" and one of the main lines of the 19th century.\n\nThe Evans gambit began to fall out of popularity with the rise of positional play, introduced by Wilhelm Steinitz, which aimed for long term advantages instead of attacking all the time. The coup de grâce came in the 20th century from Emanuel Lasker, who's defence against the gambit was to return the pawn and trade queens, sucking the energy out of the position. This was bad for the gambit player.\n\nLasker's defence killed the preferred slow variation. The 6. d4 line was briefly revitalised in the interwar period by Savielly Tartakower's attack, 7. Qb3. This turned out to be the best variation.\n\nA later outing for the Evans gambit was in Garry Kasparov versus Vishwanathan Anand, 1995, but otherwise it is now rare at the highest levels of chess."
    },
    "counters": {
     "b01": "",
     "b02": "",
     "b03": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Bc5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5",
+     "revision": "2025-11-30T01:24:13Z",
+     "title": "3...Bc5 · Giuoco Piano",
+     "slots": [
+      "recognition",
+      "mainLines.b01",
+      "mainLines.b02"
+     ]
+    },
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Bc5/4. b4",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5/4._b4",
+     "revision": "2026-04-05T15:06:28Z",
+     "title": "4. b4 · Evans gambit",
+     "slots": [
+      "mainLines.b03"
+     ]
+    }
+   ]
   },
   "b-e4-ruy": {
-   "recognition": "",
+   "recognition": "3. Bb5 is known as the Ruy López opening or Spanish game. White threatens to trade off Black's c6 knight, the defender of e5, so indirectly threatens to win the pawn, though it's not an immediate threat because of a tactical trick where Black can win the pawn back.\n\nWhite is playing for quick development (they are ready to castle already) and control of the centre. They'd like to eventually play c3 and d4 to build a pawn majority in the centre.\n\nUsually, Black wishes to play ...Nf6, which develops a piece while threatening to take White's undefended e4 pawn, so the most common lines are to develop the knight straight away (3...Nf6) or after first kicking the bishop (3...a6 usually followed by 4...Nf6). However, Black has a wide range of turn three or turn four sidelines to choose from so can respond in a variety of ways.",
    "objectives": "",
    "mainLines": {
-    "b04": "",
-    "b05": ""
+    "b04": "Morphy defence\n\n3...a6, the Morphy defence, forces White to make a decision about the bishop: retreat, or exchange. The oldest continuation is to take the knight, 4. Bxc6, the Exchange variation. This doesn't win the e5 pawn, however (4...dxc6 5. Nxe5? Qd4! and Black can win the pawn back). The Exchange variation is playable, but more popular is 4. Ba4, preserving the bishop pair and pressure on Black's knight.\n\nAfter 4. Ba4, the main line is 4...Nf6, as in the Berlin. However, by including 3...a6 4. Ba4, Black now has the option of cutting off the bishop's pressure whenever they wish with ...b5.\n\nBerlin defence\n\n3...Nf6, the Berlin defence, is the main sideline. Recognising there is no immediate threat to their pawn centre, Black develops and threatens ...Nxe4 instead. The Berlin has a reputation for being solid but very drawish. The opening often leads into a quick exchange of queens and equal endgame (the Berlin Endgame) or a fast draw by repetition.\n\nPrincipal sidelines\n\nMany other moves are available, some neglecting completely the protection of the knight and the pawn and continuing development.\n\nThe two next most commons sidelines in master-level play are 3...f5!? and 3...g6.\n\n• 3...f5!?, the Schliemann or Jaenisch gambit, is a sharp line where Black attacks White's centre from the flank. Accepting with 4. exf5 allows 4...e4. The usual response is 4. d3, which renews the threat of 5. exf5 because the pawn on d3 prevents 5...e4.\n• 3...g6, the fianchetto or Smyslov defence, prepares a king-side fianchetto, although often Black delays actually playing ...Bg7 until they have played ...d6.\n\nIn amateur games, more common sidelines are 3...Bc5 and 3...d6.\n\n• 3...Bc5 is the Classical variation. Since there is no danger to e5 yet, Black simply develops the bishop to pressure White's kingside and the vulnerable f2 square. This is one of the oldest defences.\n• 3...d6, the Old Steinitz defence, was the continuation recommended by Wilhelm Steinitz. Playing 3...a6 and later b5, he reasoned, just allows White's bishop to get to where it would like to go: to man the dangerous b3-to-f7 diagonal. Steinitz advocated 3...d6 instead to defend the e5 pawn directly. However, this is passive, inhibiting Black dark square bishop, and Black self-pins their knight: White's most critical reply is 4. d4. A \"Modern\" Steinitz defence delays ...d6 until after 3...a6.\n\nMinor sidelines\n\nOther lines have been tried. These include, in rough order of legitimacy:\n\n• 3...Nge7, Cozio defence, defending the knight with the other knight.\n• 3...Be7, the Lucena variation, likely to transpose to the main line closed variation after 4. O-O a6 5. Ba4 Nf6.\n• 3...Nd4!?, Bird's defence. Black counterattacks the bishop: after 4. Nxd4 exd4 Black has gained some space but has slightly worsened their pawn structure.\n• 3...Nb4?! is a rare trap tried once by Marshall where 4. Nxe5? is met with 4...Qg5!.\n• 3...f6?!, the Nürnberg variation, defending e5 but at the cost of severely weakening Black's kingside.\n• 3...Bb4?!, the Alapin defence.\n• 3...Qf6?!, the Frankfurt defence.\n• 3...d5?, the Spanish countergambit. Black hopes to bamboozle White by offering them a choice of centre pawns to capture.\n• 3...a5?!, the Bulgarian variation, looks like a mis-click. Perhaps the idea is 4. O-O Nd4 5. Nxd4 exd4 where a careless 6. d3? c6 7. Bc4 b5 traps White's bishop.\n• 3...b6?!, the Rotary-Albany gambit.\n• 3...Qe7?, the Vinogradov variation, defends the e-pawn with the queen. However, on e7 the queen blocks development of Black's king side bishop and runs into a dangerous x-ray after 4. O-O Nf6 5. Re1. It may be played with the idea 4...Nd8 and 5...c6.\n• 3...Nb8?, the humorous retreat variation.\n• 3...g5?, the Brentano Gambit.\n• 3...Na5?, the Pollock variation, sidestepping the bishop's vision.\n\nHistory\n\nThe earliest known analysis of this opening is from the 15th century Göttingen manuscript. The 16th century Spanish priest Ruy López de Segura analysed the opening in his 1561 book on chess, from which both the modern names Spanish opening and Ruy López derive. Ruy López de Segura considered the danger posed to Black by 3. Bb5 to be so severe that it refuted 2...Nc6, and recommended 2...d6 to Black instead.\n\nIn the 18th century, the \"Modenese masters\" Ercole del Rio and Domenico Lorenzo Ponziani analysed the exchange variation of the opening (3...a6 4. Bxc6) and concluded that the bishop was better placed on the c4-to-f7 diagonal (i.e. 3. Bc4, the Italian game).\n\nIn the mid-19th century, Carl Jaenisch published detailed analysis of 1. e4 e5 in French and English circulars. Writing \"this opening has been strangely overlooked and passed by, we may say in contempt, by all writers\", Jaenisch's treatment of 3. Bb5 reinvigorated interest in what he called \"Lopez's Knight's Game\". Jaenisch was dismissive of the defences 3...Nge7 (Cozio defence) and 3...Nd4 (what we now call Bird's defence), and especially critical of del Rio and Ponziani's analysis (which he called \"very defective\"). Jaenisch's treatment of 3...a6 reads as very modern:\n\nWhite's correct move is simply to withdraw the attacked Bishop to [a4], preserving its menacing direction. This shows that the move, [3...a6], is absolutely useless, for if Black follow it up with [4...b5], White's Bishop is brought into a good line of attack on [b3]... We may remark in general, that the object of [3. Bb5] is not to double a Pawn for Black by taking his [Knight], but to confine the development of his right wing as long as possible; and it is precisely in order not to allow him to escape from the confinement that the Bishop, if attacked by [a6], either at the third or any subsequent move, must not take the [Knight] but retire to [a4].\n\nThis was the beginning of the modern Spanish main line.\n\nIn 1918, Frank Marshall introduced an aggressive turn 8 gambit that reinvigorated Black's attacking chances in the closed Spanish.\n\nThe next major shake up occurred in the 1960s when new theory in the Marshall gambit drove White players to adopt anti-Marshall systems to avoid it.\n\nIn 2000, the main alternative to 3...a6, 3...Nf6, was re-popularised when Vladimir Kramnik used it as a drawing weapon against Garry Kasparov during his successful World Championship challenge.\n\nNowadays the Spanish opening is known as one of the most deeply studied and popular chess openings, and one of the most frequently seen at the highest levels of chess. It is the continuation of the Open Game most commonly seen in master-level play, adopted by virtually all players at some point in their chess career.\n\nTheory table\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5",
+    "b05": "Morphy defence\n\n3...a6, the Morphy defence, forces White to make a decision about the bishop: retreat, or exchange. The oldest continuation is to take the knight, 4. Bxc6, the Exchange variation. This doesn't win the e5 pawn, however (4...dxc6 5. Nxe5? Qd4! and Black can win the pawn back). The Exchange variation is playable, but more popular is 4. Ba4, preserving the bishop pair and pressure on Black's knight.\n\nAfter 4. Ba4, the main line is 4...Nf6, as in the Berlin. However, by including 3...a6 4. Ba4, Black now has the option of cutting off the bishop's pressure whenever they wish with ...b5.\n\nBerlin defence\n\n3...Nf6, the Berlin defence, is the main sideline. Recognising there is no immediate threat to their pawn centre, Black develops and threatens ...Nxe4 instead. The Berlin has a reputation for being solid but very drawish. The opening often leads into a quick exchange of queens and equal endgame (the Berlin Endgame) or a fast draw by repetition.\n\nPrincipal sidelines\n\nMany other moves are available, some neglecting completely the protection of the knight and the pawn and continuing development.\n\nThe two next most commons sidelines in master-level play are 3...f5!? and 3...g6.\n\n• 3...f5!?, the Schliemann or Jaenisch gambit, is a sharp line where Black attacks White's centre from the flank. Accepting with 4. exf5 allows 4...e4. The usual response is 4. d3, which renews the threat of 5. exf5 because the pawn on d3 prevents 5...e4.\n• 3...g6, the fianchetto or Smyslov defence, prepares a king-side fianchetto, although often Black delays actually playing ...Bg7 until they have played ...d6.\n\nIn amateur games, more common sidelines are 3...Bc5 and 3...d6.\n\n• 3...Bc5 is the Classical variation. Since there is no danger to e5 yet, Black simply develops the bishop to pressure White's kingside and the vulnerable f2 square. This is one of the oldest defences.\n• 3...d6, the Old Steinitz defence, was the continuation recommended by Wilhelm Steinitz. Playing 3...a6 and later b5, he reasoned, just allows White's bishop to get to where it would like to go: to man the dangerous b3-to-f7 diagonal. Steinitz advocated 3...d6 instead to defend the e5 pawn directly. However, this is passive, inhibiting Black dark square bishop, and Black self-pins their knight: White's most critical reply is 4. d4. A \"Modern\" Steinitz defence delays ...d6 until after 3...a6.\n\nMinor sidelines\n\nOther lines have been tried. These include, in rough order of legitimacy:\n\n• 3...Nge7, Cozio defence, defending the knight with the other knight.\n• 3...Be7, the Lucena variation, likely to transpose to the main line closed variation after 4. O-O a6 5. Ba4 Nf6.\n• 3...Nd4!?, Bird's defence. Black counterattacks the bishop: after 4. Nxd4 exd4 Black has gained some space but has slightly worsened their pawn structure.\n• 3...Nb4?! is a rare trap tried once by Marshall where 4. Nxe5? is met with 4...Qg5!.\n• 3...f6?!, the Nürnberg variation, defending e5 but at the cost of severely weakening Black's kingside.\n• 3...Bb4?!, the Alapin defence.\n• 3...Qf6?!, the Frankfurt defence.\n• 3...d5?, the Spanish countergambit. Black hopes to bamboozle White by offering them a choice of centre pawns to capture.\n• 3...a5?!, the Bulgarian variation, looks like a mis-click. Perhaps the idea is 4. O-O Nd4 5. Nxd4 exd4 where a careless 6. d3? c6 7. Bc4 b5 traps White's bishop.\n• 3...b6?!, the Rotary-Albany gambit.\n• 3...Qe7?, the Vinogradov variation, defends the e-pawn with the queen. However, on e7 the queen blocks development of Black's king side bishop and runs into a dangerous x-ray after 4. O-O Nf6 5. Re1. It may be played with the idea 4...Nd8 and 5...c6.\n• 3...Nb8?, the humorous retreat variation.\n• 3...g5?, the Brentano Gambit.\n• 3...Na5?, the Pollock variation, sidestepping the bishop's vision.\n\nHistory\n\nThe earliest known analysis of this opening is from the 15th century Göttingen manuscript. The 16th century Spanish priest Ruy López de Segura analysed the opening in his 1561 book on chess, from which both the modern names Spanish opening and Ruy López derive. Ruy López de Segura considered the danger posed to Black by 3. Bb5 to be so severe that it refuted 2...Nc6, and recommended 2...d6 to Black instead.\n\nIn the 18th century, the \"Modenese masters\" Ercole del Rio and Domenico Lorenzo Ponziani analysed the exchange variation of the opening (3...a6 4. Bxc6) and concluded that the bishop was better placed on the c4-to-f7 diagonal (i.e. 3. Bc4, the Italian game).\n\nIn the mid-19th century, Carl Jaenisch published detailed analysis of 1. e4 e5 in French and English circulars. Writing \"this opening has been strangely overlooked and passed by, we may say in contempt, by all writers\", Jaenisch's treatment of 3. Bb5 reinvigorated interest in what he called \"Lopez's Knight's Game\". Jaenisch was dismissive of the defences 3...Nge7 (Cozio defence) and 3...Nd4 (what we now call Bird's defence), and especially critical of del Rio and Ponziani's analysis (which he called \"very defective\"). Jaenisch's treatment of 3...a6 reads as very modern:\n\nWhite's correct move is simply to withdraw the attacked Bishop to [a4], preserving its menacing direction. This shows that the move, [3...a6], is absolutely useless, for if Black follow it up with [4...b5], White's Bishop is brought into a good line of attack on [b3]... We may remark in general, that the object of [3. Bb5] is not to double a Pawn for Black by taking his [Knight], but to confine the development of his right wing as long as possible; and it is precisely in order not to allow him to escape from the confinement that the Bishop, if attacked by [a6], either at the third or any subsequent move, must not take the [Knight] but retire to [a4].\n\nThis was the beginning of the modern Spanish main line.\n\nIn 1918, Frank Marshall introduced an aggressive turn 8 gambit that reinvigorated Black's attacking chances in the closed Spanish.\n\nThe next major shake up occurred in the 1960s when new theory in the Marshall gambit drove White players to adopt anti-Marshall systems to avoid it.\n\nIn 2000, the main alternative to 3...a6, 3...Nf6, was re-popularised when Vladimir Kramnik used it as a drawing weapon against Garry Kasparov during his successful World Championship challenge.\n\nNowadays the Spanish opening is known as one of the most deeply studied and popular chess openings, and one of the most frequently seen at the highest levels of chess. It is the continuation of the Open Game most commonly seen in master-level play, adopted by virtually all players at some point in their chess career.\n\nTheory table\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5"
    },
    "counters": {
     "b04": "",
     "b05": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bb5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5",
+     "revision": "2026-09-21T09:27:16Z",
+     "title": "3. Bb5 · Ruy López or Spanish game",
+     "slots": [
+      "recognition",
+      "mainLines.b04",
+      "mainLines.b05"
+     ]
+    }
+   ]
   },
   "b-e4-scotch": {
-   "recognition": "",
+   "recognition": "With this aggressive pawn advance, White looks to open up the centre.\n\n3...exd4 is played almost every time. It releases the central tension and leads to a very open game, with a lot of space for both players.\n\n3...Nxd4, the Lolli variation, is playable. White can trade on d4, 4. Nxd4 exd4 5. Qxd4, taking advantage of the fact Black has traded their knight to centralise their queen, or play 4. Nxe5, threatening Qxd4.\n\nA few tries have been made with 3...d6, transposing into a Philidor defence, but this affords White a range of good options: 4. d5, kicking the knight and expanding in the centre is the most straight-forward, or 4. Bb5 transposing into an Old Steinitz Spanish.",
    "objectives": "",
    "mainLines": {
     "b06": ""
    },
    "counters": {
     "b06": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. d4",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4",
+     "revision": "2026-09-16T08:11:59Z",
+     "title": "3. d4 · Scotch game",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "b-e4-four-knights": {
-   "recognition": "",
+   "recognition": "White prioritises development of their knights, sticking to the maxim to develop \"knights before bishops,\" with the idea that they will always want to place Nc3 and Nf3, so why not play those moves first?\n\nBlack usually develops their knight next, too, and the best place for that is 3...Nf6, entering the quiet but respectable Four knights game. This is by far the main line: while White's move didn't make any threats, it is surprisingly forcing simply because none of the ways to break symmetry are very appealing.\n\nIf Black would like to develop their bishop instead, there isn't a great place for it right now:\n\n• 3...Bc5 allows 4. Nxe5, the centre fork trick. Black's knight was not really defending the e5 pawn because after 4...Nxe5 5. d4! wins back the material with a fork. Black isn't down material, but it's a small positional mistake.\n• 3...Bb4 is playable, but it may be too early because White can play 4. Nd5. This move is best reserved for after White's d-pawn has moved and the bishop would pin the knight.\n• Black may consider fianchettoing it instead: the sideline 3...g6 is called the Steinitz variation and prepares ...Bg7, but is slow comparing to playing ...Nf6 now and waiting to develop the bishop along the a3 to f8 diagonal in one move later.\n\nAnother sideline is the audacious 3...f5?, the Winawer defence. Black gambits the f-pawn. The mainline is 4. d4, but even taking the pawn 4. exf5 should be winning for White, though Black has some practical chances in amateur games.",
    "objectives": "",
    "mainLines": {
-    "b07": ""
+    "b07": "History\n\nThe instruction, \"knights before bishops\", originates from Emanuel Lasker, who wrote (emphasis added):\n\nI have added to these principles the law: Get the Knights into action before both Bishops are developed. The advantage obtained in following this law is certainly not great, yet it is distinctly perceptible.\n\nIn its full form, (\"before both bishops\") it is clear that he was not dismissing continuations where one knight and one bishop are developed first (the Italian game, etc) as unprincipled."
    },
    "counters": {
     "b07": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3",
+     "revision": "2026-04-30T03:40:04Z",
+     "title": "3. Nc3 · Three knights game",
+     "slots": [
+      "recognition",
+      "mainLines.b07"
+     ]
+    }
+   ]
   },
   "b-e4-kings-gambit": {
-   "recognition": "",
+   "recognition": "White attacks Black's pawn on e5 with the f-pawn, even though that pawn is itself attacked and undefended. White seeks to pry Black's pawn away from control of d4, so that they may place their own pawn there. In addition, White's trying to open the f-file so that once they have castled, their rook is activated on the open file immediately.\n\nThe king's gambit is a very aggressive opening that comes with severe trade offs. By moving the f-pawn so early, before they have castled, White has greatly weakened their kingside and exposed their king to danger.",
    "objectives": "",
    "mainLines": {
-    "b08": ""
+    "b08": "Accept the gambit\n\n2...exf4, accepting the gambit, is the main move. Black grabs the extra pawn. Accepting the gambit and forcing White to justify an advantage is the most testing response. Although White has succeeded in deflecting the pawn, they cannot play 3. d4?! yet because Black threatens 3...Qh4+!.\n\nUsually White controls h4 first with 3. Nf3, sometimes called the king's knight gambit. This leads to a variety of continuations that promise Black a superior position. In most lines, Black will try to hold on to the pawn with ...g5 and exploit the e1-h4 and a7-g1 diagonals with ...Qh4+ and ...Bc5.\n\n3. Bc4, the bishop's gambit, is an alternative: White allows 3...Qh4+ intending Kf1 & Nf3 to gain tempo on the queen. The usual move is 3...Nf6, although 3...d5 and 3...Nc6 have their merits.\n\nDecline the gambit\n\nThere are several effective ways Black may decline the gambit instead. The most popular and sound are 2...Bc5 and 2...d5.\n\nIt's important to realise two things: Black can't immediately exploit the weakened e1-h4 diagonal (2...Qh4+? 3. g3! and the queen has to go back) but they could were White to move their f-pawn. Therefore, White isn't really threatening fxe5 yet. That is to say, Black doesn't need to defend the e5-pawn directly, (say with 2...d6!?) because if White takes on e5, Black has the reply ...Qh4+!.\n\nFor example, 2...Bc5, the classical way to decline the gambit, and if 3. fxe5?? Qh4+! 4. g3 (4. Ke2?? Qxe4#) Qxe4+ picking up the rook on h1. 3. Nf3 is the main move: controlling h4 so that fxe5 (or Nxe5) is now a threat, 3...d6 to defend the pawn then White has a variety of plans including c3 & d4 and building a mammoth three pawn centre. Overall 2...Bc5 gives an even game and avoids the fireworks of the king's gambit accepted, but other than setting a few traps is not as critical of White's play.\n\n2...d5, the Falkbeer countergambit, is the main way of declining the gambit in modern times. 3. exd5 exf4 4. Nf3 Nf6 is the main line: Black still takes the pawn on f4, but rather than holding on to the extra material, they want to trade it for an open position and easy development. With an open position and active pieces, Black expects that, all other things being equal, they must come out on top eventually due to White's king's side weaknesses.\n\n2...Nc6, the queen's knight defence, is the most common way of declining the gambit in amateur games. After 3. Nf3, preventing ...Qh4, 3...d5 4. exd5 Qxd5 5. Nc3 scores tempo on the queen. At higher levels the main idea is 3...f5, the Miles defence.\n\nUnorthodox moves\n\nOther possible approaches, in roughly descending order of legitimacy, are:\n\n• 2...Nf6, resembling a reversed Latvian gambit, was suggested by Petroff.\n• 2...c5?! is the Mafia defence.\n• 2...f5? is a dubious countergambit sometimes called the Panteldakis countergambit. Black volunteers to sabotage their king's side too, which White gets to exploit e.g. 3. exf5 exf4? 4. Qh5+. In the game Kennaugh vs Shirazi, the game continued 3...e4?! 4. Qh5+ Ke7 5. d3 Nf6! 6. Qg5?!, and Black went on to win a wild game.\n• 2...Qf6?, the Norwalde variation, is playable but at best a mistake of missed opportunity.\n• 2...f6?, bad.\n• 2...g5??, called the Zilbermints double countergambit, is irredeemable.\n\nHistory\n\nThe king's gambit is one of the oldest recorded openings. It was extremely popular during the Romantic era of chess, when attacking, tactical chess was in vogue and it was seen as unsporting to decline a gambit. Open any 19th century book of analysis and you will see it was regarded as one of the main-est of main lines.\n\nThis admirable opening, in which is comprehended every variety of the game... gives birth to the most intricate and beautiful combinations of which the chess-men are susceptible ―Howard Staunton\n\nIn 1851, the opening was played in what would become one of the most famous chess games of all time, the Immortal Game, where Adolf Anderssen as White sacrificed twenty-one points of material and mated their opponent.\n\nTowards the end of the century, the popularity of the gambit declined with improvements in technique for Black and as Steinitz's new \"positional\" chess began to displace Romantic chess. By the 1930s, Tarrasch wrote that the strength of the defences 2...d5, 2...Bc5, or 2...exf4 3. Nf3 Nf6, rendered the king's gambit:\n\na decisive mistake [that] it is almost madness to play ―Siegbert Tarrasch\n\nIn 1968, Bobby Fischer published a famous monograph advocating the continuation 2...exf4 3. Nf3 d6, the Fischer defence, as a refutation.\n\nThe gambit is uncommon in serious tournament chess, as White gives up their advantage against a well-prepared opponent. However, it is still playable as a surprise weapon in faster time controls and popular in amateur games."
    },
    "counters": {
     "b08": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. f4",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._f4",
+     "revision": "2026-01-13T15:57:38Z",
+     "title": "2. f4 · King's gambit",
+     "slots": [
+      "recognition",
+      "mainLines.b08"
+     ]
+    }
+   ]
   },
   "b-e4-vienna": {
-   "recognition": "",
+   "recognition": "After 2... Nf6, Black attacks e4 and contests d5. White can continue with sacrificing their f-pawn, or choose quieter options.\n\n3. f4, the Vienna Gambit. White sacrifices their f-pawn for an open f-file and to divert Black's e-pawn away from the center.\n3. Bc4, the Stanley Variation. White restrains themselves from the committal f4 and places another piece where it controls d5.\n3. Nf3 transposes into the Three Knights variation of Petrov's Defense.\n3. a3, the Mengarini Variation, preventing Bb4, but the bishop can go to c4 instead.\n3. d3. Having challenged Black to some old-fashioned fisticuffs, White sadistically transposes to a solid King's Indian Attack.",
    "objectives": "",
    "mainLines": {
-    "b09": ""
+    "b09": "Theory table\n\n."
    },
    "counters": {
     "b09": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e5/2. Nc3/2...Nf6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nc3/2...Nf6",
+     "revision": "2026-05-30T02:23:01Z",
+     "title": "Vienna Game: Falkbeer Variation",
+     "slots": [
+      "recognition",
+      "mainLines.b09"
+     ]
+    }
+   ]
   },
   "b-d4-qgd": {
-   "recognition": "",
+   "recognition": "With 2...e6, Black declines the Queen's Gambit in the traditional fashion. 2...e6 bolsters the d5 pawn and opens a diagonal for the development of Black's dark-squared bishop. However, 2...e6 also blocks the c8-h3 diagonal for Black's light-squared bishop. Finding a way to productively develop this piece is a perennial challenge for Black players in the QGD.",
    "objectives": "",
    "mainLines": {
-    "d01": "",
-    "d02": "",
-    "d03": ""
+    "d01": "Theory table\n\n• Orthodox defence: 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7\n• 3. Nf3\n• Semi-Slav defence: 3. Nc3 c6 4. Nf3 Nf6 5. e3 Nbd7 6. Bd3 dxc4\n• Tarrasch defence: 3. Nc3 c5 4. cxd5 exd5 5. Nf3 Nc6 6. g3 Nf6\n• Exchange variation: 3. cxd5 exd5 4. Nc3 c6 5. Bf4 Bd6 7. Bg3 Ne7\n• Catalan opening: 3. g3 Nf6 4. Bg2 dxc4 5. Nf3 Nc6",
+    "d02": "Theory table\n\n• Orthodox defence: 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7\n• 3. Nf3\n• Semi-Slav defence: 3. Nc3 c6 4. Nf3 Nf6 5. e3 Nbd7 6. Bd3 dxc4\n• Tarrasch defence: 3. Nc3 c5 4. cxd5 exd5 5. Nf3 Nc6 6. g3 Nf6\n• Exchange variation: 3. cxd5 exd5 4. Nc3 c6 5. Bf4 Bd6 7. Bg3 Ne7\n• Catalan opening: 3. g3 Nf6 4. Bg2 dxc4 5. Nf3 Nc6",
+    "d03": "Theory table\n\n• Orthodox defence: 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 Nbd7\n• 3. Nf3\n• Semi-Slav defence: 3. Nc3 c6 4. Nf3 Nf6 5. e3 Nbd7 6. Bd3 dxc4\n• Tarrasch defence: 3. Nc3 c5 4. cxd5 exd5 5. Nf3 Nc6 6. g3 Nf6\n• Exchange variation: 3. cxd5 exd5 4. Nc3 c6 5. Bf4 Bd6 7. Bg3 Ne7\n• Catalan opening: 3. g3 Nf6 4. Bg2 dxc4 5. Nf3 Nc6"
    },
    "counters": {
     "d01": "",
     "d02": "",
     "d03": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. d4/1...d5/2. c4/2...e6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...e6",
+     "revision": "2026-07-15T16:14:37Z",
+     "title": "2...e6 · Queen's Gambit Declined",
+     "slots": [
+      "recognition",
+      "mainLines.d01",
+      "mainLines.d02",
+      "mainLines.d03"
+     ]
+    }
+   ]
   },
   "b-d4-catalan": {
    "recognition": "",
@@ -182,24 +419,48 @@
    }
   },
   "b-d4-london": {
-   "recognition": "",
+   "recognition": "White develops the dark-square bishop. Developing the bishop first allows White to support their d4-pawn with e3, without trapping this bishop behind the pawn chain.\n\nThis is the beginning of the London system. The appeal of this system is that White can go for the same general set-up in response to most of Black's replies (see diagram). General plans for White include planting their kingside knight on e5, controlled by d4 and the dark-square bishop. Often White's light-square bishop is sacrificed on h7 to open up a castled king, followed by Qh5+.\n\nFormally, the Accelerated London follows 1...d5, but the London set up can be played against 1...Nf6 just as well and may transpose if Black plays d5.\n\nAt higher levels, the move order 2. Nf3 Nf6 3. Bf4 to reach the London system is more common.\n\nThe main alternative for White is the Rapport-Jobava London system, with Nc3 (in either order, 2. Nc3 & 3. Bf4 or 2. Bf4 & 3. Nc3) where plans include the knight coordinating with the f4 bishop to attack c7, and an early e4.",
    "objectives": "",
    "mainLines": {
-    "d05": ""
+    "d05": "Responses\n\nBecause White can play the same system in response to most of Black's replies, White usually continues 3. e3, 4. c3, 5. Nd2 etc regardless. Most move orders are interchangeable.\n\nBlack's most common reply is 2...Nf6, then they have two main approaches: 3...c5 or 3...e6.\n\nThe idea behind the 3...e6 line is to play 4...Bd6, getting ready to castle quickly and threatening to trade off White's London bishop. White can drop their bishop back to g3, inviting Black to trade but after hxg3 White gets the semi-open h-file in return. In the e6 lines, Black's light square bishop often has difficulty developing. This approach resembles a Semi-Slav defence with colours reversed.\n\nThe ...c5 line (either 3...c5, or in the order 2...c5 3. e6 Nf6) is called the Steinitz countergambit. Black's idea is to  prioritise ...Bf5 and  ...Qb6 before they finish developing the kingside and castling. Black seeks counterplay by pressuring b2, which White left undefended when they moved their bishop early on. (White does not want to take the offered c5 pawn of course: they'd rather play c3 and let Black trade into them, so that they can keep two pawns in the centre).\n\nHaving committed to d5 already, the King's Indian-style approach with 3...g6 is less common but still playable. Black continues 4...Bg7, and 5...O-O. White usually includes h3, so there is a retreat square for their bishop on h2, and Be2.\n\nTrap\n\nBlack can also play the uncommon 2...h5!?, and the bishop is trapped if if 3. e3? is played (3...e5 4. dxe5 g5 5. Bg3 h4 6. Bxh4 or 4. Bxe5 f6).\n\nHistory\n\nPossibly the earliest example of 1. d4 d5 2. Bf4 was given by Jacob Sarratt in his 1808 book A Treatise on the Game of Chess. This continued 2...Bf5 3. Nc3 Nc6 4. f3.\n\nJames Mason pioneered the London system continuation (i.e. where White plays e3, places a knight on d2 and their light square bishop on d3 or e2) in the 1882 Vienna tournament. It became known as the London after the 1922 London tournament, where it was played by Capablanca and others.\n\nThe London system is popular with amateurs. It is often recommended to beginners as White can develop in the same way irrespective of how Black chooses to respond. It is occasionally seen at the highest levels of chess, e.g. in Ding v Nepomniachtchi in their 2023 World Championship match.\n\nA recent innovation is to combine Bf4 and Nc3, the Rapport-Jobava London, developed by Richárd Rapport and Baduur Jobava."
    },
    "counters": {
     "d05": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. d4/1...d5/2. Bf4",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4",
+     "revision": "2026-11-13T15:12:48Z",
+     "title": "2. Bf4 · Accelerated London system",
+     "slots": [
+      "recognition",
+      "mainLines.d05"
+     ]
+    }
+   ]
   },
   "b-d4-colle": {
-   "recognition": "",
+   "recognition": "A flexible developing move. While this move usually leads to a Queen's Gambit, it is also used to go into a Colle System—a solid line that prepares e2-e4 earlier and can be more aggressive than the usual lines.\n\nBlack can develop a number of ways, though 2...Nf6 is most common due to its flexibility.",
    "objectives": "",
    "mainLines": {
-    "d06": ""
+    "d06": "Theory table\n\n• Colle system: 2. ... Nf6 3. e3\n• Queen's gambit declined: 2. ... e6 3. c4 Nf6\n• Slav defence: 2. ... c6 3. c4 Nf6\n• Krause variation: 2. ... c5 3. c4\n• 2. ... f5"
    },
    "counters": {
     "d06": ""
-   }
+   },
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. d4/1...d5/2. Nf3",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Nf3",
+     "revision": "2026-02-17T16:01:19Z",
+     "title": "2. Nf3",
+     "slots": [
+      "recognition",
+      "mainLines.d06"
+     ]
+    }
+   ]
   },
   "n-benko-gambit": {
    "recognition": "",
@@ -220,34 +481,89 @@
    "counters": {}
   },
   "n-queens-gambit-accepted": {
-   "recognition": "",
+   "recognition": "The Queen's gambit is one of the oldest openings in chess. White offers a pawn in order to gain control of the centre. This opening is very popular among modern players and is one of the best openings for 1. d4.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. d4/1...d5/2. c4",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4",
+     "revision": "2026-03-29T02:54:23Z",
+     "title": "2. c4 · Queen's gambit",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-french-defense": {
-   "recognition": "",
+   "recognition": "1...e6 is the French defence. Black plans to gain space in the centre with their d pawn. If they were to play ...d5 immediately, White could take it, so first Black supports ...d5 with another pawn move. This way, they can recapture and keep a pawn on the d5 square.\n\nThe trade-off in supporting ...d5 with ...e6 is that it obstructs Black's queen-side bishop and makes it harder to develop. In the Caro-Kann on the other hand, 1...c6 is played to prepare the way for ...d5, where Black avoids the \"French bishop\" but with the trade off that ...c6 prevents developing ...Nc6, and Black has lost a tempo if they ever want to play ...c5.\n\nWhite can now play 2. d4 and build a two pawn centre―which they almost invariably do―and Black can continue 2...d5.\n\n2. d3 is a sideline, the King's Indian Attack.\n\n2. Nf3 or 2. Nc3 are sometimes seen. These usually transpose into a main line French with d4 (e.g. 2. Nf3 d5 3. exd5 exd5 4. d4, the exchange French, or 2. Nc3 d5 3. d4 the Paulsen). Developing both knights (2. Nf3 d5 3. Nc3) is the Two Knights variation.\n\nUncommon sidelines include:\n\n• 2. c4, the Steiner variation, adding control to d5. This can lead to the Orthoschnapp gambit if after 2...d5 3. cxd5 exd5 White plays 4. Qb3 instead of recapturing the pawn.\n• 2. Qe2, the Chigorin variation.\n• 2. b3, the Horwitz attack, preparing to fianchetto.\n• 2. e5, the Steinitz attack.\n• 2. Bc4 invites 2...d5 with tempo.\n• 2. f4, the La Bourdonnais variation.\n• 2. Bb5?!, the Bird Invitation, pinning the d-pawn to prevent d5.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...e6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e6",
+     "revision": "2026-11-29T20:53:18Z",
+     "title": "1...e6 · French defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-caro-kann-defense": {
-   "recognition": "",
+   "recognition": "1...c6 is the Caro-Kann. Black prepares to play 2...d5, with the c pawn ready to take back should White take it.\n\nIn the traditional Open Game (1. e4 e5), many of the major threats that Black faces target their weak f7-square with White's bishop positioned on c4. Black often can consider this threat resolved if they succeed in pushing their queen's pawn to d5, controlling c4. So, by achieving d5, Black makes their kingside safer.\n\nCompared to the French defence, which prepares 2...d5 with 1...e6 instead, this avoids blocking in Black's own bishop, but at the cost of preventing Black from playing Nc6. Additionally, if Black later wishes to assault White's centre with c5, they will have lost a tempo on this move.\n\n2. d4 is the main line. By not making a threat or controlling d4, Black allowed White to put two pawns in the centre. Black responds with 2...d5 and then the game can go in several directions depending on how White proceeds. Options include trading pawns, advancing the e-pawn to e5, or defending the e4 pawn with a piece or pawn.\n\nA sideline is the Two Knights attack, where White plays 2. Nc3, defending e4, followed by 3. Nf3, or 2. Nf3 followed by 3. Nc3. It is played about once for every ten games in the mainline. Usually, White will wait a little bit before placing the d pawn on d4 and sometimes just places it on the d3 square.\n\n2. c4, the Accelerated Panov attack, is an aggressive sideline. Recognising that Black is determined to play d5, White wishes to make it impossible for them to hold onto it. This usually results in White and Black exchanging two pawns: 2...d5 3. cxd5 cxd5 4. exd5 Nf6 5. Nc3 Nxd5. In this line, White hopes to weaken Black's c- and d-files. White ends up with an isolated queen's pawn which may be a liability in the long run.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...c6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6",
+     "revision": "2026-03-08T16:59:14Z",
+     "title": "1...c6 · Caro-Kann defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-scandinavian-defense": {
-   "recognition": "",
+   "recognition": "Black takes on White's centre head on. They are determined to disrupt White's centre and immediately open up the board, even if they have to give up their own hopes of big centre and some tempo to do it.\n\nWhite could trade the pawn, defend it, or gambit it. 1...d5 is a very forcing response: almost invariably White captures, their plans derailed.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...d5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5",
+     "revision": "2026-08-31T20:21:55Z",
+     "title": "1...d5 · Scandinavian defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-sicilian-defense": {
-   "recognition": "",
+   "recognition": "1...c5 is the Sicilian defence, a counter-attacking, asymmetric opening. Black controls the d4 square with a flank pawn, asserting that trading their flank c-pawn for White's d-pawn will surely be to their advantage, as it will leave them with two central pawns to White's one. Black would love to one day achieve d5, and exploit the c-file should it open.\n\nThe main approach for White is the Open Sicilian: 2. Nf3 intending to bust open the position with 3. d4. This is the most testing approach, but as it is also normally what Black is most prepared for, a number of other approaches, the \"anti-Sicilians\", are also popular.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...c5",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5",
+     "revision": "2026-03-29T21:38:17Z",
+     "title": "1...c5 · Sicilian defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-kings-indian-defense": {
    "recognition": "",
@@ -268,22 +584,55 @@
    "counters": {}
   },
   "n-pirc-defense": {
-   "recognition": "",
+   "recognition": "The Pirc defence is a hypermodern response to 1. e4 where, rather than fill the centre with pawns, they look to exert pressure on the centre from afar with their pieces.\n\nIn the Pirc, Black would like to control e4 with their knight from f6. However, were they to play ...Nf6 immediately then White could kick it with e5!. 1...d6 controls e5 and so prepares for Black to play ...Nf6 safely. Black also intends ...g6 and ...Bg7 to project pressure over the centre from the long diagonal.\n\nAs Black hasn't contested the central squares yet, 2. d4 is nearly almost played, and White often builds a huge centre with f4 as well: the main line is 2. d4 Nf6 3. Nc3 g6 4. f4, the Austrian attack.\n\n2. Nf3 may be played instead, but this prevents White's plan of f4. This gives Black the option to transpose into an Open Sicilian with 2...c5 or a Philidor with 2...e5.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...d6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d6",
+     "revision": "2025-09-08T09:18:08Z",
+     "title": "1...d6 · Pirc defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-modern-defense": {
-   "recognition": "",
+   "recognition": "1...g6 is the Modern defence, also known as the Robatsch defence after Karl Robatsch. Black prepares to fianchetto their bishop to g7. It is a hypermodern opening: Black allows White space and a classical centre, hoping to undermine it later.\n\nThis is a similar idea to the Pirc, 1...d6. In the Pirc player wants to play Nf6 and pressure e4, but needs d6 first to prevent White from playing e5!. In the Modern, Black delays a decision on the g8 knight and so doesn't need to commit to d6 just yet. They prioritise the fianchetto with with 1...g6 and 2...Bg7 instead (but d6 and Nf6 may come later).\n\nWhite usually takes the centre with 2. d4 and Black completes the fianchetto with 2...Bg7. After that White has options: usually 3. Nc3 d6 follows, but since Black hasn't played Nf6 to threaten e4, White can try 3. c4, obtaining structure normally seen against the King's Indian defence, or 3. Nf3.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...g6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...g6",
+     "revision": "2025-05-25T13:53:10Z",
+     "title": "1...g6 · Modern defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-alekhine-defense": {
-   "recognition": "",
+   "recognition": "1...Nf6 makes an immediate attack on the e4-pawn. The main idea of the Alekhine is to provoke White to advance and push pawns, which Black can pick at later. This leads to an asymmetric and unbalanced game and aggressive tactical opportunities.\n\n2. e5 is the main move. White takes more space and kicks Black's knight, usually to d5. White is able to keep taking space in the centre: they must weigh taking more space against developing their minor pieces. Meanwhile, Black hopes that White's pawn centre will be overextended and so possible to exploit later in the game.\n\n2. Nc3, defending the pawn, is an alternative. If 2...e5 this transposes into the Vienna game, otherwise 2...d5, the Scandinavian variation, has its own original and transpositional possibilities.\n\n2. Bc4?!, the Krejcik variation, allows Black to take on e4, 2...Nxe4, with the idea to win the material back with 3. Bxf7+ Kxf7 4. Qh5+ Kg8 5. Qd5+ e6 6. Qxe4 d5 . This flashy sequence is not thought to be great for White however: Black's king is safe on g8 and White has given up the space advantage and the bishop pair.",
    "objectives": "",
    "mainLines": {},
-   "counters": {}
+   "counters": {},
+   "sources": [
+    {
+     "page": "Chess Opening Theory/1. e4/1...Nf6",
+     "url": "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...Nf6",
+     "revision": "2026-11-19T08:06:53Z",
+     "title": "1...Nf6 · Alekhine's defence",
+     "slots": [
+      "recognition"
+     ]
+    }
+   ]
   },
   "n-english-opening": {
    "recognition": "",

@@ -1689,6 +1689,10 @@ def run_openings(browser, vp):
     check(P + 'lines show what they are against', 'Against' in page.locator('.sec-lines').inner_text())
     nw = page.locator('.opening .notwritten').count()
     check(P + 'empty slots read Not written yet', nw >= 1 and 'Not written yet' in page.locator('.opening').inner_text(), str(nw))
+    wl = page.locator('.opening .fromwiki a')
+    ft = page.locator('.opening .fromwiki').first.inner_text() if wl.count() else ''
+    check(P + 'filled slots show the Wikibooks attribution: a CC BY-SA link that opens in a new tab', wl.count() >= 1 and 'From Wikibooks:' in ft and 'CC BY-SA' in ft and wl.first.get_attribute('href').startswith('https://en.wikibooks.org/') and wl.first.get_attribute('target') == '_blank' and 'noopener' in wl.first.get_attribute('rel'), str(wl.count()))
+    check(P + 'the attribution follows filled text only', page.evaluate("[...document.querySelectorAll('.opening .fromwiki')].every(e=>e.previousElementSibling&&e.previousElementSibling.tagName==='P'&&!e.parentElement.classList.contains('notwritten'))"))
     check(P + 'both buttons are there', page.get_by_role('button', name='Start drills on this opening').count() == 1 and page.get_by_role('button', name='Practice against the computer').count() == 1)
     gid = page.evaluate("window.__gm.app.params.groupId")
     page.get_by_role('button', name='Practice against the computer').click()
