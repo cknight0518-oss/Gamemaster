@@ -40,12 +40,12 @@ Sources:
 |---|---|---|---|---|
 | 1...e5 (e4) | ok | - | 5/5 | 0/5 |
 | Sicilian Defense (e4) | ok | - | 2/2 | 0/2 |
-| 1...e6 (e4) | ok | - | 1/1 | 0/1 |
-| 1...c6 (e4) | ok | - | 1/1 | 0/1 |
+| French Defense (e4) | ok | - | 1/1 | 0/1 |
+| Caro-Kann Defense (e4) | ok | - | 1/1 | 0/1 |
 | Scandinavian Defense (e4) | ok | - | 1/1 | 0/1 |
-| 1...d6 (e4) | ok | - | 1/1 | 0/1 |
-| 1...g6 (e4) | ok | - | 1/1 | 0/1 |
-| 1...Nf6 (e4) | ok | - | 1/1 | 0/1 |
+| Pirc Defense (e4) | ok | - | 1/1 | 0/1 |
+| Modern Defense (e4) | ok | - | 1/1 | 0/1 |
+| Alekhine Defense (e4) | ok | - | 1/1 | 0/1 |
 | King's Indian Attack (Nf3) | - | - | no lines | no lines |
 | English Opening (c4) | - | - | no lines | no lines |
 | Zukertort Opening (Nf3) | - | - | no lines | no lines |
@@ -194,12 +194,12 @@ Groups with 0 or 1 lines. Practice varies between lines only where a group has m
 
 | Group | Lines |
 |---|---|
-| 1...e6 (e4) | one |
-| 1...c6 (e4) | one |
+| French Defense (e4) | one |
+| Caro-Kann Defense (e4) | one |
 | Scandinavian Defense (e4) | one |
-| 1...d6 (e4) | one |
-| 1...g6 (e4) | one |
-| 1...Nf6 (e4) | one |
+| Pirc Defense (e4) | one |
+| Modern Defense (e4) | one |
+| Alekhine Defense (e4) | one |
 | King's Indian Attack (Nf3) | none |
 | English Opening (c4) | none |
 | Zukertort Opening (Nf3) | none |
@@ -232,4 +232,4 @@ Groups with 0 or 1 lines. Practice varies between lines only where a group has m
 
 Groups with more than one line (these vary): 1...e5 (5), Sicilian Defense (2), Italian Game (3), Ruy Lopez (2), Queen's Gambit Declined (3).
 
-Source for more lines: Lichess opening explorer (terms unverified; pull at build time) and Wikibooks theory tables, after Chris picks the defense. Defenses with no Wikibooks page in the sources doc: 1...d6, 1...g6, 1...Nf6, Benko Gambit, King's Indian Attack, Dutch Defense, King's Indian Defense, Grünfeld Defense, Nimzo-Indian Defense, Pirc Defense, Modern Defense, Alekhine Defense, English Opening, Zukertort Opening, Réti Opening.
+Source for more lines: Lichess opening explorer (terms unverified; pull at build time) and Wikibooks theory tables, after Chris picks the defense. Defenses with no Wikibooks page in the sources doc: Pirc Defense, Modern Defense, Alekhine Defense, Benko Gambit, King's Indian Attack, Dutch Defense, King's Indian Defense, Grünfeld Defense, Nimzo-Indian Defense, Pirc Defense, Modern Defense, Alekhine Defense, English Opening, Zukertort Opening, Réti Opening.
