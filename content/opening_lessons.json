@@ -1,0 +1,307 @@
+{
+ "version": 1,
+ "openings": {
+  "w-e4-e5": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w01": "",
+    "w02": "",
+    "w03": "",
+    "w04": "",
+    "w05": ""
+   },
+   "counters": {
+    "w01": "",
+    "w02": "",
+    "w03": "",
+    "w04": "",
+    "w05": ""
+   }
+  },
+  "w-e4-c5": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w06": "",
+    "w07": ""
+   },
+   "counters": {
+    "w06": "",
+    "w07": ""
+   }
+  },
+  "w-e4-e6": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w08": ""
+   },
+   "counters": {
+    "w08": ""
+   }
+  },
+  "w-e4-c6": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w09": ""
+   },
+   "counters": {
+    "w09": ""
+   }
+  },
+  "w-e4-d5": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w10": ""
+   },
+   "counters": {
+    "w10": ""
+   }
+  },
+  "w-e4-d6": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w11": ""
+   },
+   "counters": {
+    "w11": ""
+   }
+  },
+  "w-e4-g6": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w12": ""
+   },
+   "counters": {
+    "w12": ""
+   }
+  },
+  "w-e4-Nf6": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "w13": ""
+   },
+   "counters": {
+    "w13": ""
+   }
+  },
+  "b-e4-italian": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "b01": "",
+    "b02": "",
+    "b03": ""
+   },
+   "counters": {
+    "b01": "",
+    "b02": "",
+    "b03": ""
+   }
+  },
+  "b-e4-ruy": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "b04": "",
+    "b05": ""
+   },
+   "counters": {
+    "b04": "",
+    "b05": ""
+   }
+  },
+  "b-e4-scotch": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "b06": ""
+   },
+   "counters": {
+    "b06": ""
+   }
+  },
+  "b-e4-four-knights": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "b07": ""
+   },
+   "counters": {
+    "b07": ""
+   }
+  },
+  "b-e4-kings-gambit": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "b08": ""
+   },
+   "counters": {
+    "b08": ""
+   }
+  },
+  "b-e4-vienna": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "b09": ""
+   },
+   "counters": {
+    "b09": ""
+   }
+  },
+  "b-d4-qgd": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "d01": "",
+    "d02": "",
+    "d03": ""
+   },
+   "counters": {
+    "d01": "",
+    "d02": "",
+    "d03": ""
+   }
+  },
+  "b-d4-catalan": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "d04": ""
+   },
+   "counters": {
+    "d04": ""
+   }
+  },
+  "b-d4-london": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "d05": ""
+   },
+   "counters": {
+    "d05": ""
+   }
+  },
+  "b-d4-colle": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {
+    "d06": ""
+   },
+   "counters": {
+    "d06": ""
+   }
+  },
+  "n-benko-gambit": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-kings-indian-attack": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-dutch-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-queens-gambit-accepted": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-french-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-caro-kann-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-scandinavian-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-sicilian-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-kings-indian-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-grunfeld-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-nimzo-indian-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-pirc-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-modern-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-alekhine-defense": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-english-opening": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-zukertort-opening": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  },
+  "n-reti-opening": {
+   "recognition": "",
+   "objectives": "",
+   "mainLines": {},
+   "counters": {}
+  }
+ }
+}

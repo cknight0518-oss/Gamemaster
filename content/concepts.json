@@ -1,0 +1,371 @@
+{
+ "version": 1,
+ "concepts": [
+  {
+   "id": "fork",
+   "moduleId": "m1",
+   "order": 1,
+   "title": "The fork",
+   "kind": "motif",
+   "motifId": "fork",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "fork"
+    ]
+   }
+  },
+  {
+   "id": "pin",
+   "moduleId": "m1",
+   "order": 2,
+   "title": "The pin",
+   "kind": "motif",
+   "motifId": "pin",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "pin"
+    ]
+   }
+  },
+  {
+   "id": "skewer",
+   "moduleId": "m1",
+   "order": 3,
+   "title": "The skewer",
+   "kind": "motif",
+   "motifId": "skewer",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "skewer"
+    ]
+   }
+  },
+  {
+   "id": "discoveredAttack",
+   "moduleId": "m1",
+   "order": 4,
+   "title": "The discovered attack",
+   "kind": "motif",
+   "motifId": "discoveredAttack",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "discoveredAttack"
+    ]
+   }
+  },
+  {
+   "id": "doubleCheck",
+   "moduleId": "m1",
+   "order": 5,
+   "title": "Double check",
+   "kind": "motif",
+   "motifId": "doubleCheck",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "doubleCheck"
+    ]
+   }
+  },
+  {
+   "id": "hangingPiece",
+   "moduleId": "m1",
+   "order": 6,
+   "title": "Hanging pieces",
+   "kind": "motif",
+   "motifId": "hangingPiece",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "hangingPiece"
+    ]
+   }
+  },
+  {
+   "id": "deflection",
+   "moduleId": "m1",
+   "order": 7,
+   "title": "Deflection",
+   "kind": "motif",
+   "motifId": "deflection",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "deflection"
+    ]
+   }
+  },
+  {
+   "id": "attraction",
+   "moduleId": "m1",
+   "order": 8,
+   "title": "Attraction (decoy)",
+   "kind": "motif",
+   "motifId": "attraction",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "attraction"
+    ]
+   }
+  },
+  {
+   "id": "backRankMate",
+   "moduleId": "m2",
+   "order": 1,
+   "title": "Back-rank mate",
+   "kind": "motif",
+   "motifId": "backRankMate",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "backRankMate"
+    ]
+   }
+  },
+  {
+   "id": "smotheredMate",
+   "moduleId": "m2",
+   "order": 2,
+   "title": "Smothered mate",
+   "kind": "motif",
+   "motifId": "smotheredMate",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "smotheredMate"
+    ]
+   }
+  },
+  {
+   "id": "mateIn1",
+   "moduleId": "m2",
+   "order": 3,
+   "title": "Mate in one",
+   "kind": "motif",
+   "motifId": "mateIn1",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "mateIn1"
+    ]
+   }
+  },
+  {
+   "id": "mateIn2",
+   "moduleId": "m2",
+   "order": 4,
+   "title": "Mate in two",
+   "kind": "motif",
+   "motifId": "mateIn2",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "mateIn2"
+    ]
+   }
+  },
+  {
+   "id": "mateIn3",
+   "moduleId": "m2",
+   "order": 5,
+   "title": "Mate in three",
+   "kind": "motif",
+   "motifId": "mateIn3",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "mateIn3"
+    ]
+   }
+  },
+  {
+   "id": "m3-kp-win",
+   "moduleId": "m3",
+   "order": 1,
+   "title": "King and pawn: opposition and key squares",
+   "kind": "card",
+   "text": "",
+   "examples": [
+    {
+     "kind": "card"
+    }
+   ],
+   "drills": {
+    "endgames": [
+     "eg01",
+     "eg02",
+     "eg03",
+     "eg04",
+     "eg06",
+     "eg09",
+     "eg10",
+     "eg19"
+    ]
+   },
+   "cardParagraphs": [
+    0
+   ]
+  },
+  {
+   "id": "m3-kp-special",
+   "moduleId": "m3",
+   "order": 2,
+   "title": "King and pawn: stalemate, the square, rook pawns",
+   "kind": "card",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "endgames": [
+     "eg05",
+     "eg07",
+     "eg08"
+    ]
+   }
+  },
+  {
+   "id": "m3-kp-defend",
+   "moduleId": "m3",
+   "order": 3,
+   "title": "King and pawn: defending",
+   "kind": "card",
+   "text": "",
+   "examples": [],
+   "drills": {
+    "tags": [
+     "pawnEndgame"
+    ],
+    "endgames": [
+     "eg11",
+     "eg12",
+     "eg13",
+     "eg14",
+     "eg15",
+     "eg16",
+     "eg17",
+     "eg18"
+    ]
+   },
+   "cardParagraphs": [
+    0
+   ],
+   "requires": [
+    "m3-kp-win"
+   ]
+  },
+  {
+   "id": "m3-lucena",
+   "moduleId": "m3",
+   "order": 4,
+   "title": "Rook endings: the Lucena position",
+   "kind": "card",
+   "text": "",
+   "examples": [
+    {
+     "kind": "endgame",
+     "id": "eg20"
+    }
+   ],
+   "drills": {
+    "endgames": [
+     "eg21",
+     "eg22",
+     "eg23",
+     "eg24"
+    ]
+   },
+   "cardParagraphs": [
+    1
+   ]
+  },
+  {
+   "id": "m3-rook-defend",
+   "moduleId": "m3",
+   "order": 5,
+   "title": "Rook endings: the Philidor and defending",
+   "kind": "card",
+   "text": "",
+   "examples": [
+    {
+     "kind": "endgame",
+     "id": "eg25"
+    }
+   ],
+   "drills": {
+    "tags": [
+     "rookEndgame"
+    ],
+    "endgames": [
+     "eg26",
+     "eg27",
+     "eg28",
+     "eg29",
+     "eg30"
+    ]
+   },
+   "cardParagraphs": [
+    2
+   ],
+   "requires": [
+    "m3-lucena"
+   ]
+  },
+  {
+   "id": "m4-principles",
+   "moduleId": "m4",
+   "order": 1,
+   "title": "Opening principles",
+   "kind": "card",
+   "cardParagraphs": [
+    0
+   ],
+   "text": "",
+   "examples": [
+    {
+     "kind": "card"
+    }
+   ],
+   "drills": {}
+  },
+  {
+   "id": "m4-types",
+   "moduleId": "m4",
+   "order": 2,
+   "title": "The five player types",
+   "kind": "card",
+   "cardParagraphs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "text": "",
+   "examples": [],
+   "drills": {
+    "types": [
+     "openingRecognition",
+     "openingIntent"
+    ]
+   }
+  }
+ ]
+}

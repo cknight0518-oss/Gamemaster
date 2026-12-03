@@ -56,6 +56,8 @@ ${jsonBlock('gm-lessons', 'content/lesson_cards.json')}
 ${jsonBlock('gm-openings', 'content/openings_table.json')}
 ${jsonBlock('gm-repertoire', 'content/repertoire.json')}
 ${jsonBlock('gm-motifs', 'content/motif_lessons.json')}
+${jsonBlock('gm-concepts', 'content/concepts.json')}
+${jsonBlock('gm-opening-lessons', 'content/opening_lessons.json')}
 ${spriteBlock('gm-sprite-staunty', 'node_modules/cm-chessboard/assets/pieces/staunty.svg')}
 ${spriteBlock('gm-sprite-classic', 'node_modules/cm-chessboard/assets/pieces/standard.svg')}
 <script>${bootScript}</script>

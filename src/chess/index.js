@@ -1,5 +1,5 @@
 // Chess game module. `createChessGame(content)` builds the game object the shell registers.
-//   content = {puzzles, endgames, intent, openings, repertoire, lessonCards, motifs?}  (the JSON files, as written;
+//   content = {puzzles, endgames, intent, openings, repertoire, lessonCards, motifs?, concepts?, openingLessons?}  (the JSON files, as written;
 //   `motifs` is content/motif_lessons.json and may be missing or null)
 // The shell calls `await game.init(deps)` once with the libraries it loaded from the CDN:
 //   deps = {Chess, Chessboard, COLOR, INPUT_EVENT_TYPE, Markers, MARKER_TYPE, PromotionDialog,
@@ -16,6 +16,8 @@ import { isOwnDrill, OWN_MODULE } from './owndrills.js';
 import { figurine, figurineLine } from './figurine.js';
 import { renderPlay } from './play.js';
 import * as cpuLogic from './cpu.js';
+import { buildConcepts, attachConcepts } from './concepts.js';
+import { openingGroups } from './openings.js';
 
 export { boardCss, installCss } from './css.js';
 export * as logic from './logic.js';
@@ -24,6 +26,8 @@ export { playLine, legalMoves, chessCoachTools, describeMotifExample, motifShowP
 export * as owndrills from './owndrills.js';
 export { figurine, figurineLine } from './figurine.js';
 export * as cpu from './cpu.js';
+export * as concepts from './concepts.js';
+export * as openings from './openings.js';
 export { canMate, newPlayState, undoPlan } from './play.js';
 
 const REQUIRED = ['Chess', 'Chessboard', 'COLOR', 'INPUT_EVENT_TYPE', 'Markers', 'MARKER_TYPE', 'PromotionDialog', 'PROMOTION_DIALOG_RESULT_TYPE'];
@@ -42,6 +46,13 @@ export function normalizeMotifs(raw) {
 export function createChessGame(content) {
   const drills = buildDrills(content);
   const modules = buildModules(content, drills);
+  const m4 = modules.find(m => m.id === 'm4');
+  if (m4) m4.open = true; // the opening module is open from the start; its concepts still gate their drills
+  const groups = openingGroups(content.repertoire, content.openings);
+  const motifLessons = normalizeMotifs(content && content.motifs);
+  const concepts = buildConcepts(content.concepts, groups);
+  if (concepts.length) attachConcepts(drills, concepts, groups, motifLessons);
+  const conceptMap = new Map(concepts.map(c => [c.id, c]));
   const byId = new Map(drills.map(d => [d.id, d]));
   const contentCount = drills.length;
   const contentIds = new Set(byId.keys());
@@ -82,7 +93,14 @@ export function createChessGame(content) {
       return true;
     },
     /** content/motif_lessons.json ({routine, motifs}) or null when the page has none. */
-    motifLessons: normalizeMotifs(content && content.motifs),
+    motifLessons,
+    /** Ordered concepts (content/concepts.json plus one per opening group with lines). */
+    concepts,
+    conceptById: id => conceptMap.get(id) || null,
+    conceptsFor: moduleId => concepts.filter(c => c.moduleId === moduleId),
+    openingGroups: groups,
+    /** content/opening_lessons.json (parsed) or null. */
+    openingLessons: content.openingLessons || null,
 
     /** Receives the CDN libraries. Throws if one is missing. */
     async init(deps) {
