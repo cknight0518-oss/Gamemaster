@@ -125,7 +125,7 @@ export function sessionScreen(app, params, host) {
   drawSound();
 
   // ---------- state ----------
-  let outcomeEnded = false, handle = null, answered = false, finished = false, lastCp = 0, fatigueDismissed = false, shimmers = 0, advTimer = null;
+  let outcomeEnded = false, handle = null, answered = false, finished = false, lastCp = 0, fatigueDismissed = false, shimmers = 0, advTimer = null, laterTok = 0;
   let rushStart = 0, rushTimer = null, misses = 0, score = 0;
   const startedAt = meta.startedAt || Date.now();
   let nudges = 0;
@@ -180,7 +180,7 @@ export function sessionScreen(app, params, host) {
     clearTimeout(advTimer);
     const drill = session.current();
     if (!drill) return finish();
-    answered = false;
+    answered = false; laterTok++;
     drawHintBtn(false);
     if (handle) { try { handle.destroy && handle.destroy(); } catch (e) { /* */ } handle = null; }
     clear(boardHost); feedback.hidden = true; nextBtn.disabled = true; status.textContent = '';
@@ -232,6 +232,11 @@ export function sessionScreen(app, params, host) {
     if (revealed) fbText.append(h('p', { class: 'fb-theme' }, `Theme: ${humanize(revealed)}.`));
     if (fb && fb.fine) fbText.append(h('div', { class: 'fine' }, fb.fine));
     if (!res.correct && kind !== 'rush') addMissTeaching(drill);
+    // a sentence that arrives later (the engine's view of a missed move): added to this card if it is still the one on screen
+    if (d.explainLater && typeof d.explainLater.then === 'function') {
+      const tok = laterTok;
+      d.explainLater.then(t => { if (t && tok === laterTok && !finished) fbText.append(h('p', { class: 'engine-line' }, t)); }, () => {});
+    }
     fbIcon.textContent = res.correct ? '!' : '?';
     feedback.className = 'feedback card ' + (res.correct ? 'ok' : 'no'); feedback.hidden = false;
     if (kind === 'rush') {

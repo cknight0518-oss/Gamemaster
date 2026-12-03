@@ -103,7 +103,7 @@ def solve_puzzle(page, mobile):
         page.wait_for_timeout(900)
     page.wait_for_selector('.feedback.ok:not([hidden])', timeout=5000)
 
-def wrong_move(page, mobile):
+def wrong_move(page, mobile, two_tries=True):
     d = cur(page)
     page.wait_for_timeout(1000)
     legal = page.evaluate("""async (a)=>{const m=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js');
@@ -111,6 +111,10 @@ def wrong_move(page, mobile):
       return g.moves({verbose:true}).filter(x=>x.lan!==a.moves[1]&&!x.promotion&&!x.san.includes('#')).map(x=>[x.from,x.to]);}""", {'fen': d['fen'], 'moves': d['moves']})
     f, t = legal[0]
     tap(page, mobile, f); page.wait_for_timeout(150); tap(page, mobile, t)
+    if two_tries:   # session puzzles: the first wrong move shows a hint card and takes the move back; the second ends the puzzle
+        page.wait_for_selector('.gm-explain.hint', timeout=5000)
+        page.wait_for_timeout(300)
+        tap(page, mobile, f); page.wait_for_timeout(150); tap(page, mobile, t)
     page.wait_for_selector('.feedback.no:not([hidden])', timeout=5000)
 
 def skip_placement(page):
@@ -926,7 +930,7 @@ def run_c_features(browser, vp):
     page.evaluate("window.__gm.app.startRush()"); page.wait_for_selector('.clock', timeout=8000)
     d = cur(page)
     if d and d['type'] in ('tactic', 'mate'):
-        wrong_move(page, mobile)
+        wrong_move(page, mobile, two_tries=False)
         check(P + 'rush: nothing extra after a miss', page.locator('.feedback .linkbtn').count() == 0 and page.locator('.feedback .misstip').count() == 0)
     check(P + 'no console errors (motif lessons)', not errors, '; '.join(errors[:3]))
     ctx.close()
@@ -1189,6 +1193,9 @@ def run_own_drills(browser, vp):
     page.evaluate("window.__gm.app.go('own')")
     page.wait_for_selector('.owndrills li[data-drill]')
     page.get_by_role('button', name='Play this drill').click()
+    play_own(page, mobile, 'g8f6')
+    page.wait_for_selector('.gm-explain.hint', timeout=6000)   # first wrong move: hint, try again
+    page.wait_for_timeout(300)
     play_own(page, mobile, 'g8f6')
     page.wait_for_selector('.feedback.no:not([hidden])', timeout=6000)
     ft = page.locator('.feedback').inner_text()
