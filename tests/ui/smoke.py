@@ -119,8 +119,10 @@ def solve_puzzle(page, mobile):
         page.wait_for_timeout(900)
     page.wait_for_selector('.feedback.ok:not([hidden])', timeout=5000)
 
-def wrong_move(page, mobile, two_tries=True):
+def wrong_move(page, mobile, two_tries=None):
     d = cur(page)
+    if two_tries is None:   # Rush and Placement measure, so they give one try; other sessions give two
+        two_tries = page.evaluate("()=>{const a=window.__gm.app;const k=(a.session&&a.session.kind)||(a.params&&a.params.kind)||'quick';return k!=='rush'&&k!=='placement';}")
     page.wait_for_timeout(1000)
     legal = page.evaluate("""async (a)=>{const m=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js');
       const g=new m.Chess(a.fen); const f=a.moves[0]; g.move({from:f.slice(0,2),to:f.slice(2,4),promotion:f[4]});
@@ -1082,7 +1084,7 @@ def run_review_engine(browser, vp):
         page.wait_for_function("(document.querySelector('#gm-line-step')||{}).textContent.startsWith('6 of')", timeout=12000)
         auto = page.locator('#gm-line-step').inner_text()
     except Exception: auto = page.locator('#gm-line-step').inner_text() if page.locator('#gm-line-step').count() else 'gone'
-    check(P + 'Show the better line plays its first six half-moves by itself', st0.startswith('Position before') and auto.startswith('6 of') and '3... Qe7' in auto, st0 + ' / ' + auto)
+    check(P + 'Show the better line plays its first six half-moves by itself', st0.startswith('Position before') and auto.startswith('6 of') and ': 3... ' in auto, st0 + ' / ' + auto)  # the engine's choice of move varies between runs
     page.wait_for_timeout(1300)
     check(P + 'autoplay stops after six', page.locator('#gm-line-step').inner_text().startswith('6 of'))
     page.keyboard.press('ArrowLeft')
@@ -1512,8 +1514,8 @@ def run_play(browser, vp):
     # ---- a real game from Train
     page.evaluate("window.__gm.app.go('train')")
     page.wait_for_selector('.playcta')
-    check(P + 'Train has a Play the computer card at 800', '800' in page.locator('.playcta').inner_text())
-    page.locator('.playcta .btn.primary').click()
+    check(P + 'Train has a Play the computer card at 800', '800' in page.locator('.playcta', has_text='Play the computer').inner_text())
+    page.locator('.playcta', has_text='Play the computer').locator('.btn.primary').click()
     page.wait_for_selector('.playsetup')
     check(P + 'set-up shows the rating 800', page.locator('.playrating').inner_text().strip() == '800')
     page.locator('.playsetup .seg[aria-label="Your colour"] button', has_text='White').click()
@@ -1535,8 +1537,8 @@ def run_play(browser, vp):
     # leave and come back: the game is kept
     page.evaluate("window.__gm.app.go('train')")
     page.wait_for_selector('.playcta')
-    check(P + 'Train offers to carry on the game', 'Carry on your game' in page.locator('.playcta').inner_text())
-    page.locator('.playcta .btn.primary').click()
+    check(P + 'Train offers to carry on the game', 'Carry on your game' in page.locator('.playcta', has_text='Play the computer').inner_text())
+    page.locator('.playcta', has_text='Play the computer').locator('.btn.primary').click()
     page.wait_for_selector('.gm-play .gm-board svg', timeout=10000)
     check(P + 'the game comes back with its moves', play_moves(page).strip().startswith('1.'), play_moves(page))
     # resign: two taps
