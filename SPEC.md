@@ -1,5 +1,17 @@
 # Chess Learning Plan
 
+## Changes 2026-12-03
+
+Where the change list "Gamemaster changes 2026-12-03" disagrees with the sections below, the change list wins. The older sections are left as written. The conflicts:
+
+- Look: Walnut Club is not the current look. The Park table look (light) and park at night (dark) stay. Change list: "Walnut Club look" in its project rules.
+- Page size: there is no 3 MB cap. build.mjs enforces 8 MB for the page and 15 MB for all files (the artifact limit is 16 MB). Change list: item 9, "Page budget".
+- Lessons: one concept at a time, not one lesson card per module. A concept's teaching step comes first, then drills on that concept only. Change list: item 1.
+- Unlocking: every opening, White and Black, is open from the start, with mastery tracked per opening and per line; there is no unlock chain. Change list: item 8.
+- Wrong moves: two tries in session and lesson drills (hint after the first miss, the correct move and why after the second); one try in Rush and Placement. Change list: item 2. This replaces "a wrong move fails the item".
+- Puzzles: about 600 per theme, not about 200. Change list: item 9.
+- Repertoire drills: two tries per ply, plus practice games against the computer that follow the book. Change list: items 4, 5 and 8.
+
 ## Goal
 
 Relearn chess properly, with real theory. Chris was strong as a kid but has no adult rating and has played only sparingly on chess.com. The plan pairs spoken concept lessons with the Claude voice coach and drill-based repetition in a separate trainer. Budget is minimal: this is a fun project, so free and public sources are preferred.
