@@ -25,8 +25,15 @@ export function drillReady(drill, gs) {
 export function seedTaughtFromHistory(game, gs, now) {
   if (!game || !gs || !Array.isArray(game.drills)) return 0;
   const items = gs.items || {};
-  const tried = new Set();
-  for (const a of gs.attempts || []) if (a && a.drillId) tried.add(a.drillId);
+  // Placement calibrates before any teaching step and practice games are not drills, so neither counts as having
+  // learned a concept. A drill counts when it has a real attempt, or a seen item whose logged attempts (if any are
+  // still in the capped log) are not all placement/practice.
+  const NOT_TAUGHT = new Set(['placement', 'practice']);
+  const tried = new Set(), other = new Set();
+  for (const a of gs.attempts || []) {
+    if (!a || !a.drillId) continue;
+    if (NOT_TAUGHT.has(a.mode)) other.add(a.drillId); else tried.add(a.drillId);
+  }
   const lookup = typeof game.conceptById === 'function' ? game.conceptById : null;
   const addWithRequires = (id, seen) => {
     if (seen.has(id)) return 0;
@@ -42,7 +49,7 @@ export function seedTaughtFromHistory(game, gs, now) {
   for (const d of game.drills) {
     if (!Array.isArray(d.conceptIds) || !d.conceptIds.length) continue;
     const it = items[d.id];
-    if (!((it && it.seen > 0) || tried.has(d.id))) continue;
+    if (!(tried.has(d.id) || (it && it.seen > 0 && !other.has(d.id)))) continue;
     for (const id of d.conceptIds) added += addWithRequires(id, seen);
   }
   return added;

@@ -177,6 +177,25 @@ test('seedTaughtFromHistory: old record with history gets drills back; fresh sta
   assert.deepEqual(fresh.concepts, {});
 });
 
+test('seedTaughtFromHistory: placement and practice answers do not count as taught', () => {
+  const game = makeGame({ perModule: 30 });
+  tagConcepts(game);
+  const m1 = game.drills.filter((d) => d.moduleId === 'm1');
+  const gs = migrate({ profiles: { Chris: { games: { chess: {
+    attempts: [
+      { id: 'p1', drillId: m1[0].id, correct: true, at: 5, tags: [], mode: 'placement' },
+      { id: 'p2', drillId: m1[1].id, correct: true, at: 6, tags: [], mode: 'practice' },
+    ],
+    items: { [m1[0].id]: { seen: 1, correct: 1, updatedAt: 5, box: 1, due: 0 } },
+  } } } } }).profiles.Chris.games.chess;
+  assert.equal(seedTaughtFromHistory(game, gs, 1), 0);
+  assert.deepEqual(gs.concepts, {});
+  // a later quick-session attempt on the same drill does count
+  gs.attempts.push({ id: 'q1', drillId: m1[0].id, correct: true, at: 7, tags: [], mode: 'quick' });
+  assert.ok(seedTaughtFromHistory(game, gs, 2) > 0);
+  assert.equal(isTaught(gs, m1[0].conceptIds[0]), true);
+});
+
 test('mostMissedTags ignores practice attempts', () => {
   const att = [
     { id: '1', at: 1, correct: false, tags: ['fork'], mode: 'practice' },
