@@ -13,6 +13,11 @@ export const NO_PAGE = {
   'b-d4-catalan': 'the file has no Catalan page (only a theory-table row on the Queen\'s Gambit Declined page)',
 };
 
+/** Groups whose recognition is one named section of their page, not its first section (chosen by the user, 2026-12-03). */
+export const RECOGNITION_SECTION = {
+  'n-queens-gambit-accepted': 'Accept the gambit', // the 2. c4 page's paragraph on 2...dxc4
+};
+
 const DROP_HEADINGS = new Set(['references', 'see also', 'external links', 'further reading', 'notes', 'footnotes']);
 const decode = s => s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const lastPart = a => String(a).replace(/^:/, '').replace(/^(?:w|wikipedia):/i, '').split('/').filter(Boolean).pop() || String(a);
@@ -111,8 +116,11 @@ export function fillLessons(lessons, groups, repertoire, pages) {
     let recPage = null;
     if (!NO_PAGE[g.id]) {
       recPage = deepestPage(ps, g.prefix);
-      if (recPage && recPage.sections.length && mayWrite('recognition', entry.recognition)) {
-        entry.recognition = recPage.sections[0].text;
+      const recSec = recPage && (RECOGNITION_SECTION[g.id]
+        ? recPage.sections.find(s => s.heading === RECOGNITION_SECTION[g.id])
+        : recPage.sections[0]);
+      if (recSec && mayWrite('recognition', entry.recognition)) {
+        entry.recognition = recSec.text;
         use(recPage, 'recognition'); note.recognition = recPage.page;
       } else recPage = null;
       for (const id of g.lineIds) {

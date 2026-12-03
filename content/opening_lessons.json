@@ -481,7 +481,7 @@
    "counters": {}
   },
   "n-queens-gambit-accepted": {
-   "recognition": "The Queen's gambit is one of the oldest openings in chess. White offers a pawn in order to gain control of the centre. This opening is very popular among modern players and is one of the best openings for 1. d4.",
+   "recognition": "2...dxc4, accepting the gambit, is playable. Black is up a pawn but only temporarily, as it turns out it's impractical for Black to hold onto it. By accepting the gambit Black loses control of e4. White can reclaim the gambitted pawn and take a bigger share of the centre with 3. e4, discovering an attack on c4. The main line however is 3. Nf3, seeking to prevent ...e5 and recovering the pawn later after 3...Nf6 4. e3 e6 5. Bxc4.",
    "objectives": "",
    "mainLines": {},
    "counters": {},
