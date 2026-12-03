@@ -163,6 +163,21 @@
 - Progress screen "Openings" card: per opening three meters (Stays on book, Depth vs length, Drill accuracy) with numbers, `<details>` expanding to lines; both colours. RepertoireRun sends `detail.stat = {group, len, depth, side}`.
 - [ ] Tests: `openingStats` on a hand-built log; repertoire detail.stat values. Commit.
 
+### Task 9b: Fill opening lessons from Chris's Wikibooks file (decided 2026-12-03)
+
+**Files:**
+- Create: `tools/wikibooks_to_lessons.mjs`, `tests/chess/wikibooks.test.mjs`
+- Modify: `content/opening_lessons.json`, `src/ui/screens/opening.js`, `src/ui/screens/settings.js` (credits line)
+- Read only: `content/gamemaster_wikibooks_openings.txt` (Chris's file; commit it unchanged)
+
+**Interfaces:**
+- `parseWikibooks(text) -> [{page, url, revision, title, sections:[{heading, level, text}]}]`; `wikiToPlain(wikitext) -> string`: links `[[a|b]]` → `b`, `[[a]]` → last path part, `'''x'''`/`''x''` → `x`, templates `{{...}}` and `<div>`/`<ref>` removed, list bullets kept as "• ", the `{{Chess Opening Theory/Position|...}}` header and "References"/"See also" sections dropped. Theory tables are kept only as plain move rows if they parse cleanly, else dropped.
+- Page → group: a page matches the group whose identifying `prefix` (Task 3) equals the page's move path, or the deepest page whose path is a prefix of the group's lines. A page may serve several groups (e.g. `1. e4/1...e5/2. Nf3` for the e5 groups).
+- Slot filling (`opening_lessons.json` gains `sources:[{page,url,revision}]` per group): `recognition` ← the page's top section text (the `== move · name ==` section, before its first `===` subsection); `mainLines` ← per line, the text of the deepest page on that line's path (its subsections joined with their headings); `objectives` and `counters` stay empty unless a page section heading names the side Chris plays (then leave it for Chris: do not infer). Text is copied, never rewritten or summarised.
+- Opening screen shows each filled slot with "From Wikibooks: <page link>, CC BY-SA" under it. Settings credits add "Opening explanations: Wikibooks, Chess Opening Theory (CC BY-SA), linked on each lesson."
+- [ ] Tests: `wikiToPlain` cases (link forms, bold/italic, templates, refs); every group with a matching page has ≥ 1 source; Catalan has none; no slot text contains `[[`, `{{` or `'''`.
+- [ ] Gap report (Task 10) lists slots still empty after filling. Commit.
+
 ### Task 10: Gap report and full verification (item 10)
 
 **Files:** Create `tools/gap_report.mjs`, `docs/gap-report-2026-12-03.md`
