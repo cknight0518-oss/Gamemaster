@@ -43,6 +43,7 @@ function startSubtitle(app, game, gs, now) {
   try {
     const q = app.core.buildQueue({ game, gameState: gs, now, length: n, seed: 1 });
     reviews = q.filter(id => app.core.isDue((gs.items || {})[id], now)).length;
+    if (!q.length && app.firstUnlearned()) return 'Nothing taught yet: starts with a lesson';
   } catch (e) { reviews = 0; }
   return reviews ? `${plural(n, noun)}, ${reviews} of them reviews` : `${plural(n, noun)}, about ${Math.max(1, Math.round(n * 0.6))} minutes`;
 }
@@ -100,6 +101,13 @@ export function homeScreen(app, params, host) {
         handle = playInPlace(app, game, at, boardHost, out => { clear(slot); slot.append(resultLine(app, game, at, out)); drawPill(); });
       } catch (e) { console.error(e); boardHost.remove(); }
     }
+  }
+
+  else if (libsOk) {
+    // nothing taught can be drilled: point at the next lesson instead of an empty board
+    const learn = app.firstUnlearned();
+    if (learn) left.append(h('div', { class: 'home-head' }, h('h1', null, 'Time to learn something new.'), h('p', { class: 'sub' }, `Next up: ${learn.title}. Drills open once you have learned a concept.`)),
+      h('div', { class: 'card learnfirst' }, h('button', { class: 'btn primary block', onClick: () => app.teach(learn.id, { then: { kind: 'quick', moduleId: learn.moduleId, length: 10 } }) }, `Start the lesson: ${learn.title}`)));
   }
 
   // ---- the primary pill: resume what is paused, otherwise start a session

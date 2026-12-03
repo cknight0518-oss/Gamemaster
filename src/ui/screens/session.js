@@ -52,15 +52,22 @@ export function sessionScreen(app, params, host) {
     try {
       if (kind0 === 'rush') queue = core.rushQueue(game, gs, seed);
       else if (kind0 === 'placement') queue = core.placementQueue(game, gs);
-      else queue = core.buildQueue({ game, gameState: gs, now, length: params.length || 10, moduleId: params.moduleId || undefined, seed, tag: params.tag || undefined, dueOnly: !!params.dueOnly, first: params.first || undefined });
+      else queue = core.buildQueue({ game, gameState: gs, now, length: params.length || 10, moduleId: params.moduleId || undefined, seed, tag: params.tag || undefined, concept: params.concept || undefined, dueOnly: !!params.dueOnly, first: params.first || undefined });
     } catch (e) { console.error(e); queue = []; }
     if (!queue || !queue.length) {
+      const learn = kind0 !== 'placement' && app.firstUnlearned();
+      if (learn) {
+        host.append(app.backBar('Nothing to drill yet'), h('div', { class: 'card learnfirst' }, h('p', null, 'Nothing to drill yet: learn a concept first.'),
+          h('p', { class: 'muted' }, `Next up: ${learn.title}.`),
+          h('button', { class: 'btn primary', onClick: () => app.teach(learn.id, { then: { kind: 'quick', moduleId: learn.moduleId, length: 10 } }) }, 'Start the lesson')));
+        return;
+      }
       host.append(app.backBar('Nothing to practice'), h('div', { class: 'card' }, h('p', null, 'There are no items to serve right now. Check the puzzle band in Settings, or unlock another module.'),
         h('button', { class: 'btn', onClick: () => app.go('settings') }, 'Open Settings')));
       return;
     }
     session = core.createSession({ game, store, kind: kind0, queue, now, moduleId: params.moduleId || null });
-    meta = { kind: kind0, before: masterySnapshot(app, game), openEnded: !!params.openEnded, carried: params.carried || 0, moduleId: params.moduleId || null, tag: params.tag || null, startedAt: now, rushHigh: (gs.rush && gs.rush.high) || 0 };
+    meta = { kind: kind0, before: masterySnapshot(app, game), openEnded: !!params.openEnded, carried: params.carried || 0, moduleId: params.moduleId || null, tag: params.tag || null, concept: params.concept || null, startedAt: now, rushHigh: (gs.rush && gs.rush.high) || 0 };
     meta.sessionId = session.id;
     writeMeta(kind0 === 'rush' ? null : meta);
     if (kind0 === 'rush') meta.rushHigh = (gs.rush && gs.rush.high) || 0;
@@ -302,7 +309,7 @@ export function sessionScreen(app, params, host) {
     try { summaryRaw = session.end(); } catch (e) { console.error(e); }
     writeMeta(null);
     app.session = null;
-    app.go('summary', { session, summaryRaw, meta, kind, gameId: game.id, rushScore: score, moduleId: session.moduleId || params.moduleId || meta.moduleId || null, tag: params.tag || meta.tag || null });
+    app.go('summary', { session, summaryRaw, meta, kind, gameId: game.id, rushScore: score, moduleId: session.moduleId || params.moduleId || meta.moduleId || null, tag: params.tag || meta.tag || null, concept: params.concept || meta.concept || null });
   }
 
   // Open-ended learning: when a batch of 100 runs out, log it and continue with a fresh batch (same module).
