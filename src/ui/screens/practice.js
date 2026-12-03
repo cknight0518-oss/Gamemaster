@@ -37,18 +37,29 @@ function drawList(app, game, wrap, params) {
   wrap.append(h('div', { class: 'card' }, h('div', { class: 'setrow' }, h('label', null, 'You play'), seg), lead), lists);
 }
 
-function groupLists(app, game, side) {
+/** The side's openings grouped by first move, 1.e4 first; groups with lines come before those without. [{first, groups}] */
+export function groupsByFirst(game, side) {
   const groups = game.openingGroups.filter(g => g.side === side);
   const firsts = [...FIRSTS.filter(f => groups.some(g => g.first === f)), ...[...new Set(groups.map(g => g.first))].filter(f => !FIRSTS.includes(f))];
   return firsts.map(first => {
     const inFirst = groups.filter(g => g.first === first);
-    const sorted = [...inFirst.filter(g => g.lineIds.length), ...inFirst.filter(g => !g.lineIds.length)];
+    return { first, groups: [...inFirst.filter(g => g.lineIds.length), ...inFirst.filter(g => !g.lineIds.length)] };
+  });
+}
+
+function groupLists(app, game, side) {
+  const gs = app.store.gameState(game.id);
+  const stats = game.openstats ? game.openstats.openingStats(gs.attempts || [], game.openingGroups, id => app.drill(game, id)) : {};
+  return groupsByFirst(game, side).map(({ first, groups }) => {
     const card = h('div', { class: 'card motiflist' }, h('div', { class: 'eyebrow patgroup' }, `1.${game.formatMove(first)}`));
-    for (const g of sorted) {
+    for (const g of groups) {
       const n = g.lineIds.length;
       const info = n ? (n === 1 ? '1 line' : `${n} lines`) : 'No lines yet';
-      card.append(h('button', { class: 'motifrow', disabled: !n, 'aria-label': `${g.name}. ${info}`, onClick: () => app.go('practice', { side, groupId: g.id }) },
-        h('span', { class: 'mt' }, g.name), h('span', { class: 'ma' }, info)));
+      const st = stats[g.id];
+      const stay = st && st.book.n ? Math.round(100 * st.book.stayed / st.book.n) : null;
+      card.append(h('button', { class: 'motifrow', disabled: !n, 'aria-label': `${g.name}. ${info}${stay == null ? '' : `. Stays on book ${stay}%`}`, onClick: () => app.go('practice', { side, groupId: g.id }) },
+        h('span', { class: 'mt' }, g.name), h('span', { class: 'ma' }, info),
+        stay == null ? null : h('span', { class: 'bar thin', title: `Stays on book ${stay}%` }, h('i', { style: { width: stay + '%' } }))));
     }
     return card;
   });

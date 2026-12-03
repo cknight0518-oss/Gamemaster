@@ -208,8 +208,8 @@ def run_concepts(browser, vp):
     # an opening concept without a lesson screen yet still has a page
     page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     oid = page.evaluate("window.__gm.app.game().concepts.find(c=>c.kind==='opening').id")
-    page.evaluate("(id)=>window.__gm.app.teach(id,{from:'home'})", oid); page.wait_for_selector('.concept h1')
-    check(P + 'an opening concept shows its name and lines', page.locator('.concept li').count() >= 1 and page.get_by_role('button', name='Start drills on this concept').count() == 1)
+    page.evaluate("(id)=>window.__gm.app.teach(id,{from:'home'})", oid); page.wait_for_selector('.opening h1')
+    check(P + 'an opening concept opens the opening page with its drill button', page.locator('.opening .card').count() >= 3 and page.get_by_role('button', name='Start drills on this opening').count() == 1)
     check(P + 'no console errors (concepts)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
@@ -1656,6 +1656,65 @@ def run_practice(browser, vp):
     check(P + 'no console errors', not errors, '; '.join(errors)[:300])
     ctx.close()
 
+def run_openings(browser, vp):
+    """Openings index and lesson page: both tabs, an opening with lines and one without, the three sections,
+    unwritten slots, Start drills marks taught, and the Progress Openings card."""
+    mobile = vp == 'phone'
+    P = vp + ': openings: '
+    errors = []
+    ctx = new_ctx(browser, vp, taught=False)
+    page = new_page(ctx, errors)
+    page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
+    skip_placement(page)
+    page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.playcta')
+    page.get_by_role('button', name='Browse the openings').click()
+    page.wait_for_selector('.openings .motifrow')
+    check(P + 'index opens on White with grouped rows', page.locator('.openings .patgroup').count() >= 1 and page.locator('.openings .seg button[aria-pressed=true]').inner_text() == 'White')
+    nrows = page.locator('.openings .motifrow').count()
+    all_open = page.evaluate("[...document.querySelectorAll('.openings .motifrow')].every(b=>!b.disabled)")
+    check(P + 'every opening is open (no locks, none disabled)', nrows >= 8 and all_open, f'{nrows} {all_open}')
+    page.locator('.openings .seg button', has_text='Black').click()
+    page.wait_for_selector('.openings .patgroup')
+    heads = page.locator('.openings .patgroup').all_inner_texts()
+    check(P + 'Black tab groups by first move, 1.e4 first', len(heads) >= 2 and heads[0].strip().startswith('1.e4'), str(heads))
+    check(P + 'Black tab lists openings without lines too', page.locator('.openings .motifrow', has_text='No lines yet').count() >= 1)
+    page.locator('.openings .seg button', has_text='White').click()
+    # an opening with lines
+    page.locator('.openings .motifrow', has_text='lines').first.click()
+    page.wait_for_selector('.opening .sec-recognition')
+    page.wait_for_timeout(600)
+    check(P + 'page has the three sections', page.locator('.opening .sec-recognition').count() == 1 and page.locator('.opening .sec-lines').count() == 1 and page.locator('.opening .sec-objectives').count() == 1)
+    check(P + 'recognition and each line have a board', page.locator('.opening .lessonboard svg').count() >= 2, str(page.locator('.opening .lessonboard svg').count()))
+    check(P + 'table rows show family, player type and aim', 'Aim:' in page.locator('.sec-recognition').inner_text() and 'Player type:' in page.locator('.sec-recognition').inner_text())
+    check(P + 'lines show what they are against', 'Against' in page.locator('.sec-lines').inner_text())
+    nw = page.locator('.opening .notwritten').count()
+    check(P + 'empty slots read Not written yet', nw >= 1 and 'Not written yet' in page.locator('.opening').inner_text(), str(nw))
+    check(P + 'both buttons are there', page.get_by_role('button', name='Start drills on this opening').count() == 1 and page.get_by_role('button', name='Practice against the computer').count() == 1)
+    gid = page.evaluate("window.__gm.app.params.groupId")
+    page.get_by_role('button', name='Practice against the computer').click()
+    page.wait_for_selector('.gm-play .gm-board svg', timeout=10000)
+    check(P + 'Practice against the computer opens that opening game', page.evaluate("window.__gm.app.screen+':'+window.__gm.app.params.groupId") == 'practice:' + gid)
+    page.evaluate("window.__gm.app.go('opening',{groupId:%s,from:'openings'})" % json.dumps(gid)); page.wait_for_selector('.opening .sec-lines')
+    check(P + 'not taught before Start drills', page.evaluate("!(window.__gm.store.gameState('chess').concepts||{})['op:%s']" % gid))
+    page.get_by_role('button', name='Start drills on this opening').click()
+    page.wait_for_selector('.sess', timeout=8000)
+    check(P + 'Start drills marks it taught and starts a session', page.evaluate("!!(window.__gm.store.gameState('chess').concepts||{})['op:%s']" % gid))
+    # an opening with no lines
+    nid = page.evaluate("window.__gm.app.game().openingGroups.find(g=>!g.lineIds.length).id")
+    page.evaluate("(id)=>window.__gm.app.go('opening',{groupId:id,from:'openings'})", nid); page.wait_for_selector('.opening .sec-lines')
+    check(P + 'no-line opening says No lines yet, keeps the sections, offers no drills', 'No lines yet' in page.locator('.sec-lines').inner_text() and page.locator('.opening .sec-objectives').count() == 1 and page.get_by_role('button', name='Start drills on this opening').count() == 0)
+    check(P + 'no-line opening still has unwritten slots', page.locator('.opening .notwritten').count() >= 1)
+    # Progress card
+    page.evaluate("window.__gm.app.go('progress')"); page.wait_for_selector('.openstats')
+    check(P + 'Progress has an Openings card with three meters per opening', page.locator('.openstats .openrow').count() >= 8 and page.locator('.openstats .openrow > .meters .meter').count() == 3 * page.locator('.openstats .openrow').count())
+    names = page.locator('.openstats .openrow').first.locator('> .meters .meter .ml').all_text_contents()
+    check(P + 'the meters are Stays on book, Depth vs length, Drill accuracy', names == ['Stays on book', 'Depth vs length', 'Drill accuracy'], str(names))
+    check(P + 'both colours are listed', page.locator('.openstats .patgroup', has_text='As White').count() == 1 and page.locator('.openstats .patgroup', has_text='As Black').count() == 1)
+    page.locator('.openstats .openrow summary').first.click()
+    check(P + 'opening expands to its lines', page.locator('.openstats .openrow[open] .linestat').count() >= 1)
+    check(P + 'no console errors', not errors, '; '.join(errors)[:300])
+    ctx.close()
+
 def main():
     srv = serve()
     only = sys.argv[1] if len(sys.argv) > 1 else 'all'
@@ -1705,6 +1764,11 @@ def main():
                 try: run_practice(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_practice crashed', False, repr(e)[:300]); traceback.print_exc()
+        if only in ('all', 'run_openings'):
+            for vp in ('phone', 'desktop'):
+                try: run_openings(browser, vp)
+                except Exception as e:
+                    check(f'{vp}: run_openings crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_park'):
             for vp, scheme in (('phone', 'light'), ('phone', 'dark'), ('desktop', 'light'), ('desktop', 'dark')):
                 try: run_park(browser, vp, scheme)

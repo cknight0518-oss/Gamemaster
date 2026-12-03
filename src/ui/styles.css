@@ -438,3 +438,21 @@ details.routine>summary{cursor:pointer;min-height:44px;display:flex;align-items:
 .playend .actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .playend .pgnbox{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;margin-top:6px}
 @media (max-width:520px){.playrecent .pr-row{flex-direction:column;align-items:flex-start}.playrecent .pr-btns{justify-content:flex-start}}
+
+/* Openings: the opening page, the practice-row bar, and the Progress meters */
+.opening .moves{font-family:var(--display);font-weight:700;margin:6px 0}
+.opening .linebox{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.opening .linebox h4,.opening .card>h4{margin:0 0 4px;font-size:16px}
+.opening .linebox h5{margin:8px 0 2px;font-size:14px;color:var(--muted)}
+.opening .rowlist{margin:8px 0}
+.opening .rowlist li{margin-bottom:8px}
+.opening .slot p:last-child{margin-bottom:0}
+.motifrow .bar.thin{height:5px;margin-top:6px}
+.meter{display:grid;grid-template-columns:130px 1fr;gap:2px 10px;align-items:center;font-size:14px;padding:4px 0}
+.meter .bar{margin:0}
+.meter .mv{grid-column:1/-1;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.openstats .openrow{border-top:1px solid var(--line);padding:6px 0}
+.openstats .openrow summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:var(--display);font-weight:700;font-size:16px}
+.openstats .linestat{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+.openstats .linestat .mt{font-weight:600;font-size:14px}
+@media (max-width:520px){.meter{grid-template-columns:110px 1fr}}

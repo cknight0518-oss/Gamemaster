@@ -42,7 +42,8 @@ export function trainScreen(app, params, host) {
     wrap.append(h('div', { class: 'card playcta' },
       h('h3', null, 'Practice an opening'),
       h('p', { class: 'muted' }, 'Pick a defense or an opening and play it against the computer, which follows your repertoire lines while it can. Not rated.'),
-      h('button', { class: 'btn block', onClick: () => { if (!app.requireLibs(game)) return; app.go('practice'); } }, 'Practice an opening')));
+      h('button', { class: 'btn block', onClick: () => { if (!app.requireLibs(game)) return; app.go('practice'); } }, 'Practice an opening'),
+      h('button', { class: 'btn block', style: { marginTop: '8px' }, onClick: () => app.go('openings') }, 'Browse the openings')));
   }
 
   const card = h('div', { class: 'card' });

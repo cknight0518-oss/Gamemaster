@@ -19,6 +19,7 @@ import * as cpuLogic from './cpu.js';
 import * as bookLogic from './book.js';
 import { buildConcepts, attachConcepts } from './concepts.js';
 import { openingGroups } from './openings.js';
+import * as openstatsLogic from './openstats.js';
 
 export { boardCss, installCss } from './css.js';
 export * as logic from './logic.js';
@@ -30,6 +31,7 @@ export * as cpu from './cpu.js';
 export * as book from './book.js';
 export * as concepts from './concepts.js';
 export * as openings from './openings.js';
+export * as openstats from './openstats.js';
 export { canMate, newPlayState, undoPlan } from './play.js';
 
 const REQUIRED = ['Chess', 'Chessboard', 'COLOR', 'INPUT_EVENT_TYPE', 'Markers', 'MARKER_TYPE', 'PromotionDialog', 'PROMOTION_DIALOG_RESULT_TYPE'];
@@ -56,6 +58,9 @@ export function createChessGame(content) {
   if (concepts.length) attachConcepts(drills, concepts, groups, motifLessons);
   const conceptMap = new Map(concepts.map(c => [c.id, c]));
   const byId = new Map(drills.map(d => [d.id, d]));
+  const lineGroup = new Map();
+  for (const g of groups) for (const id of g.lineIds) lineGroup.set(id, g);
+  const repLines = new Map(((content.repertoire && content.repertoire.lines) || (Array.isArray(content.repertoire) ? content.repertoire : [])).map(l => [l.id, l]));
   const contentCount = drills.length;
   const contentIds = new Set(byId.keys());
   let userSig = '';
@@ -101,6 +106,13 @@ export function createChessGame(content) {
     conceptById: id => conceptMap.get(id) || null,
     conceptsFor: moduleId => concepts.filter(c => c.moduleId === moduleId),
     openingGroups: groups,
+    /** The opening group a repertoire line belongs to, or null. */
+    groupOfLine: lineId => lineGroup.get(lineId) || null,
+    /** A repertoire line as written in content/repertoire.json (against, note, deepestNamedPosition...), or null. */
+    repertoireLine: lineId => repLines.get(lineId) || null,
+    /** content/openings_table.json rows. */
+    openingsTable: Array.isArray(content.openings) ? content.openings : (content.openings && content.openings.rows) || [],
+    openstats: openstatsLogic,
     /** content/opening_lessons.json (parsed) or null. */
     openingLessons: content.openingLessons || null,
 
