@@ -318,7 +318,7 @@ export function buildReport(content) {
   const multi = game.openingGroups.filter(g => g.lineIds.length > 1).map(g => `${g.name} (${g.lineIds.length})`);
   p(`Groups with more than one line (these vary): ${multi.join(', ') || 'none'}.`);
   p('');
-  p('Source for more lines: ' + LINE_SOURCE_NOTE + '. Defenses with no Wikibooks page in the sources doc: ' + tg.filter(g => sourceFor(g.id) === NONE).map(g => g.name).join(', ') + '.');
+  p('Source for more lines: ' + LINE_SOURCE_NOTE + '. Defenses with no Wikibooks page in the sources doc: ' + [...new Set(tg.filter(g => sourceFor(g.id) === NONE).map(g => g.name))].join(', ') + '.');
   p('');
   const markdown = L.join('\n').replace(/\n+$/, '') + '\n';
   return { markdown, stats, conceptGaps: cg, slotGaps: sg, hintRows: hc, categoryTotals: ct, thinGroups: tg };

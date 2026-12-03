@@ -49,6 +49,15 @@ test('no-line entries', () => {
   assert.equal(new Set(groups.map(g => g.id)).size, groups.length);
 });
 
+test('Black has an entry for 1.c4 and for 1.Nf3, with no lines', () => {
+  const eng = byId['b-c4-english-opening'], zuk = byId['b-nf3-zukertort-opening'];
+  assert.ok(eng && zuk);
+  for (const g of [eng, zuk]) { assert.equal(g.side, 'black'); assert.deepEqual(g.lineIds, []); assert.equal(g.defense, undefined); }
+  assert.equal(eng.name, 'English Opening'); assert.equal(eng.first, 'c4'); assert.deepEqual(eng.prefix, ['c4']);
+  assert.equal(zuk.name, 'Zukertort Opening'); assert.equal(zuk.first, 'Nf3'); assert.deepEqual(zuk.prefix, ['Nf3']);
+  assert.equal(groups.filter(g => g.side === 'black' && (g.first === 'c4' || g.first === 'Nf3')).length, 2);
+});
+
 test('every repertoire line is in exactly one group', () => {
   for (const l of repertoire.lines) assert.equal(groups.filter(g => g.lineIds.includes(l.id)).length, 1, l.id);
 });

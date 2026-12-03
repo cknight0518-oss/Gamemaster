@@ -22,7 +22,7 @@ Gap list: `docs/gap-report-2026-12-03.md` (run `node tools/gap_report.mjs` to re
 | 2 | Two tries, hint, then answer and why | Met for move drills in sessions and lessons. First miss: board resets, the piece is highlighted, and a hint shows (motif tip from content, else the mechanical "Look for a check / capture / quiet move"). Second miss: correct move, checker facts, the content line or note, and the engine's rating when it answers within 4 s. Rush and Placement keep one try. Multiple-choice opening questions keep one try. |
 | 3 | Opening lesson structure | Met. Each opening page has three sections: Recognition; the opponent's main lines and aims; your objectives and counters. Black is organised by White's first move. Empty slots say "Not written yet". Text comes verbatim from your Wikibooks file, with a CC BY-SA link under each slot. |
 | 4 | Practice as White vs a chosen defense | Met. The computer follows your lines (the least-practised line first) and then plays at your rating. When you leave the book it shows "Off the book. The line plays X here." with Take back / Play on. Defenses with one line are in the gap report. |
-| 5 | Practice as Black vs a chosen opening | Met. Openings with no lines show "No lines yet" instead of being hidden. Caveat below: no 1.c4 / 1.Nf3 section on the Black tab. |
+| 5 | Practice as Black vs a chosen opening | Met. Openings with no lines show "No lines yet" instead of being hidden. The Black tab also has 1.c4 and 1.Nf3 entries (no lines yet). |
 | 6 | Undo | Met. Free play and book practice only. Takes back your move and the reply, with no confirmation. |
 | 7 | Rush end-of-run review | Met. Every miss, with board, theme, your move and the full correct line. |
 | 8 | Openings open, mastery per opening and line | Met. All openings are open. Progress has an Openings card with three meters per opening (stays on book, depth vs line length, drill accuracy), which expands to its lines, for both colours. |
@@ -56,8 +56,8 @@ The m3/m4 titles are my labels.
 1. Queen's Gambit Accepted: decided. Recognition now uses the "Accept the gambit" (2...dxc4) paragraph of the 2. c4 page (`RECOGNITION_SECTION` in `tools/wikibooks_to_lessons.mjs`).
 2. Second-try solves: decided. They count as a miss (kept as built).
 3. Takebacks: decided. They do not change the rating (kept as built).
-4. The Black tab has no 1.c4 / 1.Nf3 section (English, Réti, Zukertort and KIA appear only on the White tab). Add Black-side entries for them?
-5. Multiple-choice opening questions keep one try. Fine?
+4. Black tab: decided. It now has a 1.c4 (English Opening) and a 1.Nf3 (Zukertort Opening) entry, both "No lines yet", with empty lesson slots; they are in the gap report.
+5. Multiple-choice opening questions: decided. They keep one try.
 
 ## Before publishing
 
@@ -68,8 +68,8 @@ The m3/m4 titles are my labels.
 
 - Concepts: "King and pawn: stalemate, the square, rook pawns" has no text and no example. "King and pawn: defending" and "The five player types" have no worked example.
   - Sources: Capablanca, *Chess Fundamentals*; Freeborough, *Chess Endings*.
-- Opening slots: 75 of 126 are empty. Every "your objectives" and "counters" slot is empty; the sources doc has nothing for them, so they need your own notes.
+- Opening slots: 79 of 130 are empty. Every "your objectives" and "counters" slot is empty; the sources doc has nothing for them, so they need your own notes.
 - Recognition is also empty for openings with no Wikibooks page: Benko, King's Indian Attack, Dutch, King's Indian Defense, Grünfeld, Nimzo-Indian, English, Zukertort, Réti, plus the Catalan (left empty on purpose).
-- Lines: 17 openings have no lines and 13 have one. Practice only varies in the 1...e5 group, Sicilian, Italian, Ruy Lopez and QGD.
+- Lines: 19 openings have no lines and 13 have one. Practice only varies in the 1...e5 group, Sicilian, Italian, Ruy Lopez and QGD.
   - Sources: Lichess opening explorer, Wikibooks theory tables.
 - Hints: pawn-ending and rook-ending puzzles (1,217), the 30 endgame drills and the 28 repertoire lines have only the mechanical hint. The sources doc has no hint text for them.

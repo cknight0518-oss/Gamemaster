@@ -7,9 +7,9 @@ Made by `node tools/gap_report.mjs` from the content files. It lists gaps only; 
 | What | Count |
 |---|---|
 | Concepts missing text or a worked example | 3 of 20 |
-| Opening lesson slots empty | 75 of 126 (+1 thin) |
-| Opening groups with no lines | 17 of 35 |
-| Opening groups with one line | 13 of 35 |
+| Opening lesson slots empty | 79 of 130 (+1 thin) |
+| Opening groups with no lines | 19 of 37 |
+| Opening groups with one line | 13 of 37 |
 | Drills with a written hint | 7816 of 9091 that have a hint step |
 | Drills with a written explanation | 7941 of 9158 |
 | Content drills with no concept | 0 of 9158 |
@@ -32,7 +32,7 @@ Sources:
 
 ## 2. Opening lessons
 
-35 groups. Slots: recognition (R), objectives (O), main lines (L, per line) and counters (C, per line). "ok" is filled, "thin" is under 100 characters, "-" is empty. L and C show filled/total.
+37 groups. Slots: recognition (R), objectives (O), main lines (L, per line) and counters (C, per line). "ok" is filled, "thin" is under 100 characters, "-" is empty. L and C show filled/total.
 
 ### White: defenses you meet
 
@@ -78,6 +78,8 @@ Sources:
 | Pirc Defense (e4) | ok | - | no lines | no lines |
 | Modern Defense (e4) | ok | - | no lines | no lines |
 | Alekhine Defense (e4) | ok | - | no lines | no lines |
+| English Opening (c4) | - | - | no lines | no lines |
+| Zukertort Opening (Nf3) | - | - | no lines | no lines |
 
 ### Empty or thin slots, by group
 
@@ -137,13 +139,19 @@ Source: no candidate in the sources doc.
 **English Opening** (white). recognition empty; no lines, so no main-line or counter slots.
 Source: no candidate in the sources doc.
 
+**English Opening** (black). recognition empty; no lines, so no main-line or counter slots.
+Source: no candidate in the sources doc.
+
 **Zukertort Opening** (white). recognition empty; no lines, so no main-line or counter slots.
+Source: no candidate in the sources doc.
+
+**Zukertort Opening** (black). recognition empty; no lines, so no main-line or counter slots.
 Source: no candidate in the sources doc.
 
 **Réti Opening** (white). recognition empty; no lines, so no main-line or counter slots.
 Source: no candidate in the sources doc.
 
-**Objectives:** empty in 35 of 35 groups. **Counters:** empty for 28 of 28 lines. Objectives and counters are Chris's; the sources doc has nothing for them (Wikibooks plan text for the same page may help, unchecked).
+**Objectives:** empty in 37 of 37 groups. **Counters:** empty for 28 of 28 lines. Objectives and counters are Chris's; the sources doc has nothing for them (Wikibooks plan text for the same page may help, unchecked).
 
 **Needs a checked source:** Queen's Gambit Accepted (recognition is the generic Queen's Gambit (2.c4) page text, not a QGA page).
 
@@ -229,7 +237,9 @@ Groups with 0 or 1 lines. Practice varies between lines only where a group has m
 | Pirc Defense (e4) | none |
 | Modern Defense (e4) | none |
 | Alekhine Defense (e4) | none |
+| English Opening (c4) | none |
+| Zukertort Opening (Nf3) | none |
 
 Groups with more than one line (these vary): 1...e5 (5), Sicilian Defense (2), Italian Game (3), Ruy Lopez (2), Queen's Gambit Declined (3).
 
-Source for more lines: Lichess opening explorer (terms unverified; pull at build time) and Wikibooks theory tables, after Chris picks the defense. Defenses with no Wikibooks page in the sources doc: Pirc Defense, Modern Defense, Alekhine Defense, Benko Gambit, King's Indian Attack, Dutch Defense, King's Indian Defense, Grünfeld Defense, Nimzo-Indian Defense, Pirc Defense, Modern Defense, Alekhine Defense, English Opening, Zukertort Opening, Réti Opening.
+Source for more lines: Lichess opening explorer (terms unverified; pull at build time) and Wikibooks theory tables, after Chris picks the defense. Defenses with no Wikibooks page in the sources doc: Pirc Defense, Modern Defense, Alekhine Defense, Benko Gambit, King's Indian Attack, Dutch Defense, King's Indian Defense, Grünfeld Defense, Nimzo-Indian Defense, English Opening, Zukertort Opening, Réti Opening.

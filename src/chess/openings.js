@@ -80,6 +80,10 @@ export function openingGroups(repertoire, openingsTable) {
     const g = { id: 'n-' + slug(r.family), side: defense ? 'black' : 'white', first, name: r.family, lineIds: [], prefix: moves };
     if (defense) g.defense = true;
     groups.push(g);
+    // Black also has to answer White's flank first moves (1.c4, 1.Nf3): one entry each, named as the table names the move
+    if (!defense && moves.length === 1) {
+      groups.push({ id: `b-${first.toLowerCase()}-${slug(r.family)}`, side: 'black', first, name: r.family, lineIds: [], prefix: moves });
+    }
   }
   return groups;
 }
