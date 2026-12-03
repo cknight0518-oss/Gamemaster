@@ -44,7 +44,8 @@ the last build, in case it changed elsewhere. Build, test and commit before ever
 - `src/ui/`: screens, styles, app wiring. `src/main.js` is the entry.
 - `content/`: chess content JSON. Do not rewrite chess content by hand; anything that looks wrong
   gets reported to the user first. `tools/gamemaster_filter.py` builds `gamemaster_puzzles.json`
-  from the Lichess puzzle CSV.
+  from the Lichess puzzle CSV; `tools/add_puzzles.mjs` tops it up from the .zst (existing puzzles kept) and
+  `tools/check_puzzles.py` replays every puzzle with `checker/mini_chess.py`.
 - chess.js and cm-chessboard load from jsDelivr at runtime (pinned versions in `src/main.js`).
   The build only reads cm-chessboard's CSS and piece sprites from node_modules.
 - `SPEC.md` (the product plan) and `BRIEF.md` (the original build contracts) are background.

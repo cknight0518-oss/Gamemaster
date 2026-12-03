@@ -22,11 +22,11 @@ const altsOf = d => { if (!altCache.has(d.id)) altCache.set(d.id, findAlternativ
 
 // ---------------------------------------------------------------- puzzles
 
-test('3,030 puzzles convert to drills with the right shape', () => {
+test('9,033 puzzles convert to drills with the right shape', () => {
   const ps = content.puzzles.puzzles;
-  assert.equal(ps.length, 3030);
+  assert.equal(ps.length, 9033);
   const out = ps.map(puzzleToDrill);
-  assert.equal(out.length, 3030);
+  assert.equal(out.length, 9033);
   for (const d of out) {
     assert.match(d.id, /^p:/);
     assert.ok(['m1', 'm2', 'm3'].includes(d.moduleId));
@@ -48,7 +48,7 @@ test('every puzzle solution plays through the state machine to "solved"', () => 
     assert.deepEqual(r.machine.detail().movesPlayed, expectUser, d.id);
     n++;
   }
-  assert.equal(n, 3030);
+  assert.equal(n, 9033);
 });
 
 test('alternative mates are accepted (66 positions in the set)', () => {
@@ -76,10 +76,10 @@ test('alternative mates are accepted (66 positions in the set)', () => {
   }
 });
 
-test('exactly 66 puzzles allow an alternative mate', () => {
+test('exactly 231 puzzles allow an alternative mate', () => {
   const ids = new Set();
   for (const d of drills.filter(x => x.id.startsWith('p:'))) if (altsOf(d).length) ids.add(d.id);
-  assert.equal(ids.size, 66);
+  assert.equal(ids.size, 231);
 });
 
 // a legal move that is not `book` and does not mate (uses move/undo on the live instance; leaves it unchanged)
@@ -145,7 +145,7 @@ test('illegal moves are not answers (misdrag) and do not change the state', () =
 test('module assignment: pawnEndgame / rookEndgame puzzles are in m3', () => {
   const all = drills.filter(x => x.id.startsWith('p:'));
   const eg = all.filter(d => d.tags.includes('pawnEndgame') || d.tags.includes('rookEndgame'));
-  assert.equal(eg.length, 406);   // 203 + 202 + the skewer/rookEndgame puzzle (file says module 1)
+  assert.equal(eg.length, 1218);   // 609 pawnEndgame + 609 rookEndgame (one is the skewer/rookEndgame puzzle the file marks module 1)
   assert.ok(eg.every(d => d.moduleId === 'm3'));
   assert.ok(all.filter(d => d.moduleId === 'm3').every(d => d.tags.includes('pawnEndgame') || d.tags.includes('rookEndgame')));
   const odd = content.puzzles.puzzles.filter(p => (p.sel.includes('rookEndgame') && p.module !== 3));
@@ -364,7 +364,7 @@ test('every intent question converts to a drill with a legal position; grading b
 test('drill ids are unique and modules reference exactly the drills assigned to them', () => {
   const ids = drills.map(d => d.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 3030 + 30 + 27 + 40 + 28);
+  assert.equal(ids.length, 9033 + 30 + 27 + 40 + 28);
   const all = buildModules(content, drills);
   // the fifth module holds the user's own drills (none in content): standalone, outside the unlock chain
   assert.deepEqual(all.map(m => m.id), ['m1', 'm2', 'm3', 'm4', 'own']);
@@ -374,7 +374,7 @@ test('drill ids are unique and modules reference exactly the drills assigned to 
   assert.ok(mods.every(m => m.level === 'adult' && m.lessonCard && m.lessonCard.module === Number(m.id[1])));
   assert.equal(mods.reduce((s, m) => s + m.drillIds.length, 0), ids.length);
   for (const m of mods) for (const id of m.drillIds) assert.equal(byId[id].moduleId, m.id);
-  assert.equal(mods[0].drillIds.length, 1623);  // 1,624 puzzles tagged module 1 in the file, minus the skewer+rookEndgame puzzle that moves to m3
+  assert.equal(mods[0].drillIds.length, 4871);  // puzzles tagged module 1 in the file, minus the skewer+rookEndgame puzzle that moves to m3
 });
 
 test('eligible(): puzzles only inside the band, everything else always', () => {
