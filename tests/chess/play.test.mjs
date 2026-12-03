@@ -6,6 +6,7 @@ import {
   strength, pickMove, rateGame, gameOver, userScore, buildPgn, resultLine, fmtClock, scoreFor, START_RATING,
 } from '../../src/chess/cpu.js';
 import { parsePgn } from '../../src/chess/logic.js';
+import { undoPlan, replyStale } from '../../src/chess/play.js';
 
 // ---- board help ----
 
@@ -131,4 +132,30 @@ test('fmtClock', () => {
   assert.equal(fmtClock(9540), '9.5');
   assert.equal(fmtClock(-5), '0.0');
   assert.equal(fmtClock(3725000), '1:02:05');
+});
+
+// ---- undo against the computer ----
+
+test('undoPlan: the computer is thinking takes back only the user move', () => {
+  assert.equal(undoPlan(1, 'w', 'b', true), 1);   // 1.e4, computer thinking
+  assert.equal(undoPlan(2, 'b', 'w', true), 1);   // computer opened, user replied, computer thinking
+  assert.equal(undoPlan(0, 'w', 'w', true), 0);   // nothing played
+  assert.equal(undoPlan(1, 'b', 'w', true), 0);   // the computer opened; the user has not moved
+});
+
+test('undoPlan: the user to move takes back the computer reply and their own move', () => {
+  assert.equal(undoPlan(2, 'w', 'w', false), 2);
+  assert.equal(undoPlan(6, 'w', 'w', false), 2);
+  assert.equal(undoPlan(3, 'b', 'b', false), 2);
+  assert.equal(undoPlan(1, 'b', 'b', false), 0);  // only the computer's opening move
+  assert.equal(undoPlan(0, 'w', 'w', false), 0);
+});
+
+test('replyStale: a reply that arrives after an undo is ignored', () => {
+  const fen = 'x';
+  assert.equal(replyStale({ dead: false, over: null, my: 3, token: 3, fen, nowFen: fen }), false);
+  assert.equal(replyStale({ dead: false, over: null, my: 3, token: 4, fen, nowFen: fen }), true);   // token bumped by undo
+  assert.equal(replyStale({ dead: false, over: null, my: 3, token: 3, fen, nowFen: 'y' }), true);   // position changed
+  assert.equal(replyStale({ dead: true, over: null, my: 3, token: 3, fen, nowFen: fen }), true);
+  assert.equal(replyStale({ dead: false, over: { result: '1-0' }, my: 3, token: 3, fen, nowFen: fen }), true);
 });
