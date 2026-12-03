@@ -23,6 +23,7 @@ import { triesFor, hintFor, checkerFacts, engineReason } from './explain.js';
 import { getEngine } from './engine.js';
 import { gradeOwnGame, ownFeedback } from './owndrills.js';
 import { figurine, figurineLine } from './figurine.js';
+import { repertoireStat } from './openstats.js';
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const clip = (s, n = 24) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
@@ -595,7 +596,11 @@ class RepertoireRun extends Run {
     if (ok) { const first = this.p.moves[this.machine.userColor === 'w' ? 0 : 1]; this.sheet = { your: first || null, book: first || null }; }
     const slipsOnly = !ok && !this.finalWrongs;       // every miss was put right on the second try
     if (slipsOnly && !this.sheet && this.firstSlips) { const s = this.firstSlips[0]; this.sheet = { your: s.san, book: this.sanAt(s.fenBefore, s.expected) }; }
-    this.finish(ok, this.withLater(m.detail(), this.later), {
+    const detail = m.detail();
+    const g = this.game.groupOfLine && this.game.groupOfLine(this.drill.id);
+    const stat = g ? repertoireStat(g.id, this.p.moves.length, detail.failedAt, this.p.side) : null;
+    if (stat) detail.stat = stat;
+    this.finish(ok, this.withLater(detail, this.later), {
       title: ok ? 'Line played cleanly' : slipsOnly ? (n === 1 ? 'Solved on the second try' : n + ' moves needed a second try') : (n === 1 ? '1 wrong move in the line' : n + ' wrong moves in the line'),
       body: [this.p.against ? 'Against: ' + this.p.against : '', ...(this.missFacts || []), this.p.note, 'The line: ' + figurineLine(formatSanMoves(this.p.moves))],
     });

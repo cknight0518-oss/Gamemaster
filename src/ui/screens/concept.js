@@ -31,18 +31,6 @@ export function conceptScreen(app, params, host) {
   else text.append(h('p', { class: 'muted' }, "Lesson text for this concept hasn't been added yet."));
   wrap.append(text);
 
-  if (c.kind === 'opening') {
-    const group = (game.openingGroups || []).find(g => 'op:' + g.id === c.id);
-    const lines = h('ul', { class: 'spotlist' });
-    for (const id of (c.drills && c.drills.repertoire) || []) {
-      const d = app.drill(game, id); const p = d && d.payload;
-      if (p) lines.append(h('li', null, (p.note ? p.note + ': ' : '') + (p.moves || []).join(' ')));
-    }
-    wrap.append(h('div', { class: 'card' },
-      h('div', { class: 'eyebrow' }, group ? (group.side === 'white' ? 'As White' : 'As Black') : 'Opening'),
-      h('h3', { style: { marginBottom: '8px' } }, 'Lines to learn'), lines));
-  }
-
   // worked examples
   const ready = !app.needsLibs(game) || app.libs.status === 'ok';
   for (const ex of c.examples || []) {

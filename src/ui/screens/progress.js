@@ -3,6 +3,7 @@
 import { h, humanize, pct01, dateLabel, plural } from '../util.js';
 import { icon } from '../icons.js';
 import { modStatusText, ownModRow } from './home.js';
+import { meter } from './opening.js';
 
 /** The module map: each module's status and bar; tapping one opens its lesson card. */
 function moduleMap(app, game, gs, now) {
@@ -17,6 +18,39 @@ function moduleMap(app, game, gs, now) {
       best ? h('small', { class: 'best' }, `Best streak ${best}`) : null));
   }
   return map;
+}
+
+/** Openings: per opening three meters (stays on book, depth against line length, drill accuracy), lines inside <details>. */
+function openingsCard(app, game, attempts) {
+  const stats = game.openstats.openingStats(attempts, game.openingGroups, id => app.drill(game, id));
+  const card = h('div', { class: 'card openstats' }, h('h3', { style: { marginBottom: '6px' } }, 'Openings'),
+    h('p', { class: 'muted', style: { fontSize: '13px' } }, 'Over the last 50 tries of each line: practice games and line drills.'));
+  const meters = s => {
+    const stay = s.book.n ? Math.round(100 * s.book.stayed / s.book.n) : null;
+    const dep = s.depth.n && s.depth.len ? Math.round(100 * s.depth.avg / s.depth.len) : null;
+    const acc = s.drills.n ? Math.round(100 * s.drills.correct / s.drills.n) : null;
+    return [
+      meter('Stays on book', stay, s.book.n ? `${stay}% (${s.book.stayed} of ${s.book.n})` : 'no games yet'),
+      meter('Depth vs length', dep, s.depth.n ? `${dep}% (${s.depth.avg.toFixed(1)} of ${s.depth.len.toFixed(1)} plies)` : 'no games yet'),
+      meter('Drill accuracy', acc, s.drills.n ? `${acc}% (${s.drills.correct} of ${s.drills.n})` : 'no drills yet')];
+  };
+  for (const side of ['white', 'black']) {
+    const groups = game.openingGroups.filter(g => g.side === side && g.lineIds.length);
+    if (!groups.length) continue;
+    card.append(h('div', { class: 'eyebrow patgroup' }, side === 'white' ? 'As White' : 'As Black'));
+    for (const g of groups) {
+      const s = stats[g.id];
+      const det = h('details', { class: 'openrow' }, h('summary', null, h('span', { class: 'mt' }, g.name)), h('div', { class: 'meters' }, meters(s)));
+      const lines = h('div', { class: 'linestats' });
+      for (const id of g.lineIds) {
+        const d = app.drill(game, id); const p = d && d.payload;
+        lines.append(h('div', { class: 'linestat' }, h('div', { class: 'mt' }, p && p.against ? 'Against ' + p.against : 'Line ' + id), h('div', { class: 'meters' }, meters(s.lines[id]))));
+      }
+      det.append(lines);
+      card.append(det);
+    }
+  }
+  return card;
 }
 
 export function progressScreen(app, params, host) {
@@ -48,6 +82,8 @@ export function progressScreen(app, params, host) {
   const missCard = h('div', { class: 'card' }, h('h3', { style: { marginBottom: '6px' } }, 'Most missed'), h('p', { class: 'muted', style: { fontSize: '13px' } }, 'Over the last 200 attempts.'),
     missed.length ? h('ul', { class: 'list' }, missed.map(m => h('li', null, h('span', null, humanize(m.tag)), h('span', { class: 'muted' }, `${m.misses} missed · ${pct01(m.acc)}%`)))) : h('p', { class: 'muted' }, 'No misses logged.'));
   wrap.append(h('div', { class: 'two-col' }, tagCard, missCard));
+
+  if (game.openstats && game.openingGroups && game.openingGroups.some(g => g.lineIds.length)) wrap.append(openingsCard(app, game, attempts));
 
   const rec = (prof.sessions || []).filter(s => s.game === game.id).sort((a, b) => b.at - a.at).slice(0, 10);
   wrap.append(h('div', { class: 'card' }, h('h3', { style: { marginBottom: '6px' } }, 'Recent sessions'),

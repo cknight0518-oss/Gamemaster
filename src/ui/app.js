@@ -17,11 +17,12 @@ import { conceptScreen } from './screens/concept.js';
 import { ownScreen } from './screens/own.js';
 import { playScreen } from './screens/play.js';
 import { practiceScreen } from './screens/practice.js';
+import { openingScreen, openingsScreen } from './screens/opening.js';
 import * as tutorial from './tutorial.js';
 
 const SCREENS = {
   home: homeScreen, train: trainScreen, placement: placementIntroScreen, session: sessionScreen,
-  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen, concept: conceptScreen, play: playScreen, practice: practiceScreen,
+  summary: summaryScreen, progress: progressScreen, settings: settingsScreen, lesson: lessonScreen, review: reviewScreen, motif: motifScreen, own: ownScreen, concept: conceptScreen, play: playScreen, practice: practiceScreen, opening: openingScreen, openings: openingsScreen,
 };
 const NAV = [['home', 'Home'], ['train', 'Train'], ['rush', 'Rush'], ['review', 'Review a game'], ['progress', 'Progress'], ['settings', 'Settings']];
 const LIVE_SCREENS = new Set(['home', 'progress', 'train', 'own']); // safe to redraw on account merge
@@ -137,6 +138,7 @@ export function createApp({ root, store, hooks = {} }) {
     const game = app.game(); const c = game && game.conceptById ? game.conceptById(conceptId) : null;
     if (!c) return;
     if (c.kind === 'motif' && app.motifById(game, c.motifId || c.id)) app.go('motif', { moduleId: c.moduleId, motifId: c.motifId || c.id, ...opts });
+    else if (c.kind === 'opening') app.go('opening', { moduleId: c.moduleId, conceptId, groupId: c.id.replace(/^op:/, ''), ...opts });
     else app.go('concept', { moduleId: c.moduleId, conceptId, ...opts });
   };
   /** Mark the concept taught, then drill it: {kind ('quick' or 'learning'), moduleId, length}. */
@@ -205,7 +207,7 @@ export function createApp({ root, store, hooks = {} }) {
     clear(nav);
     nav.append(h('span', { class: 'wordmark' }, 'Gamemaster'));
     for (const [id, label] of NAV) {
-      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'concept' || app.screen === 'play' || app.screen === 'practice')) ||
+      const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'concept' || app.screen === 'play' || app.screen === 'practice' || app.screen === 'opening' || app.screen === 'openings')) ||
         (id === 'rush' && app.screen === 'session' && app.params.kind === 'rush');
       nav.append(h('button', { 'aria-current': cur ? 'page' : null, onClick: () => app.nav(id) }, label));
     }
