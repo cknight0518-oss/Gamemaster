@@ -10,7 +10,7 @@ You need about 200 MB of disk space and an internet connection. Nothing else has
 offers to install Node.js if it's missing.
 
 **1. Get the code.** Either
-- with Git: `git clone https://github.com/OWNER/Gamemaster.git`, or
+- with Git: `git clone https://github.com/cknight0518-oss/Gamemaster.git`, or
 - without Git: on the GitHub page, click **Code → Download ZIP**, then right-click the ZIP and choose **Extract All**.
 
 Put the folder wherever you like (your Documents, say), but not inside a OneDrive folder: OneDrive syncing can lock
