@@ -1779,6 +1779,23 @@ def run_openings(browser, vp):
     page.wait_for_function("[...document.querySelectorAll('.gm-optest g.pieces g[data-piece]')].some(g=>g.getAttribute('data-square')==='c5')", timeout=5000)
     check(P + 'the opponent\'s reply plays itself', True)
     shot(page, f'openings-test-{vp}')
+    # the last move's note stays readable when a line ends (one-move line, rendered directly)
+    page.evaluate("""()=>{const a=window.__gm.app,g=a.game();document.querySelector('.op-test').innerHTML='';
+      window.__ot=g.renderOpeningTest(document.querySelector('.op-test'),{...a.ctx('lesson'),side:'white',lines:[{id:'t',heading:'T',moves:['e4']}],
+        hintAt:()=>null,noteAt:()=>'LASTNOTE',onDone:()=>{}});}""")
+    page.wait_for_function("document.querySelector('.gm-optest-say').textContent.includes('first move')", timeout=5000)
+    page.wait_for_timeout(600)
+    tap(page, mobile, 'e2'); page.wait_for_timeout(150); tap(page, mobile, 'e4')
+    page.wait_for_selector('.gm-optest-end:not([hidden])', timeout=5000); page.wait_for_timeout(300)
+    check(P + 'the last move\'s note is still shown when the test ends', 'LASTNOTE' in page.locator('.gm-optest-say').inner_text(), page.locator('.gm-optest-say').inner_text())
+    check(P + 'the Test page offers the opening\'s drills', page.get_by_role('button', name='Start drills on this opening').count() == 1)
+    # from the curriculum (teach with then): the Overview offers the drills, which start a session
+    page.evaluate("window.__gm.app.teach('op:w-e4-e5',{from:'train',then:{kind:'learning',moduleId:'m4'}})"); page.wait_for_selector('.opening .op-overview')
+    db = page.get_by_role('button', name='Start drills on this opening')
+    check(P + 'opened from the curriculum, the Overview offers Start drills on this opening', db.count() == 1)
+    if db.count():
+        db.click(); page.wait_for_selector('.sess', timeout=8000)
+        check(P + 'Start drills marks the opening taught and starts a session', page.evaluate("!!(window.__gm.store.gameState('chess').concepts||{})['op:w-e4-e5'] && window.__gm.app.screen==='session'"))
     # Progress card
     page.evaluate("window.__gm.app.go('progress')"); page.wait_for_selector('.openstats')
     check(P + 'Progress has an Openings card with three meters per opening', page.locator('.openstats .openrow').count() >= 8 and page.locator('.openstats .openrow > .meters .meter').count() == 3 * page.locator('.openstats .openrow').count())

@@ -102,11 +102,11 @@ export function openingScreen(app, params, host) {
     wrap.classList.toggle('op-wide', page.kind === 'line');
     const nextOf = () => (i + 1 < pages.length ? { onNext: () => show(i + 1, true), nextLabel: 'Next: ' + label(pages[i + 1]) } : {});
     let claude = false;
-    if (page.kind === 'overview') { cleanup = overviewPage(app, game, group, lesson, pageHost, k => show(k, true)); claude = lesson.overview.by === 'claude' && !!(lesson.overview.about || lesson.overview.plan); }
+    if (page.kind === 'overview') { cleanup = overviewPage(app, game, group, lesson, pageHost, k => show(k, true), params); claude = lesson.overview.by === 'claude' && !!(lesson.overview.about || lesson.overview.plan); }
     else if (page.kind === 'line') {
       cleanup = renderLinePage(app, game, group, lesson, page.lineId, pageHost, { n: page.n, count: group.lineIds.length, ...nextOf() });
       claude = (lesson.lines[page.lineId] || {}).by === 'claude';
-    } else { cleanup = testPage(app, game, group, lesson, pageHost); claude = group.lineIds.some(id => (lesson.lines[id] || {}).by === 'claude'); }
+    } else { cleanup = testPage(app, game, group, lesson, pageHost, params); claude = group.lineIds.some(id => (lesson.lines[id] || {}).by === 'claude'); }
     foot.hidden = !claude;
     if (scroll && wrap.scrollIntoView) wrap.scrollIntoView({ block: 'start' });
   };
@@ -114,7 +114,7 @@ export function openingScreen(app, params, host) {
   return () => { if (cleanup) try { cleanup(); } catch (e) { /* */ } };
 }
 
-function overviewPage(app, game, group, lesson, host, goTo) {
+function overviewPage(app, game, group, lesson, host, goTo, params) {
   const handles = [];
   const ov = lesson.overview;
   const table = game.openingsTable || [];
@@ -160,13 +160,21 @@ function overviewPage(app, game, group, lesson, host, goTo) {
   if (hasLines) {
     actions.append(
       h('button', { class: 'btn primary big block', onClick: () => goTo(1) }, 'Start with line 1'),
+      // opened from the curriculum (teach then drill): the drills are one tap away, as before the pages existed
+      ...(params && params.then ? [drillsButton(app, group, params)] : []),
       h('button', { class: 'btn big block', onClick: () => { if (app.requireLibs(game)) app.go('practice', { side: group.side, groupId: group.id }); } }, 'Practice against the computer'));
   } else actions.append(h('p', { class: 'muted' }, 'No lines yet'));
   host.append(actions);
   return () => handles.forEach(x => { try { x.destroy && x.destroy(); } catch (e) { /* */ } });
 }
 
-function testPage(app, game, group, lesson, host) {
+/** "Start drills on this opening": marks it taught and starts a session (the curriculum's kind when it sent us here). */
+function drillsButton(app, group, params) {
+  const then = (params && params.then) || {};
+  return h('button', { class: 'btn big block', onClick: () => app.startConcept('op:' + group.id, { kind: then.kind || 'quick', moduleId: then.moduleId || 'm4', length: then.length || 10 }) }, 'Start drills on this opening');
+}
+
+function testPage(app, game, group, lesson, host, params) {
   app.markTaught('op:' + group.id);   // starting the Test puts the opening's drills in the normal queue
   const card = h('div', { class: 'card op-test' },
     h('p', { class: 'muted' }, 'Play your moves on the board. The other side plays itself. Two tries a move; nothing is recorded.'));
@@ -189,7 +197,8 @@ function testPage(app, game, group, lesson, host) {
       });
     } catch (e) { console.error(e); card.append(h('p', { class: 'muted' }, 'This board could not be drawn.')); }
   }
-  host.append(h('div', { class: 'actions' },
+  // opening the Test marked the opening taught, so its drills are ready
+  host.append(h('div', { class: 'actions' }, drillsButton(app, group, params),
     h('button', { class: 'btn big block', onClick: () => { if (app.requireLibs(game)) app.go('practice', { side: group.side, groupId: group.id }); } }, 'Practice against the computer')));
   return () => { if (handle) try { handle.destroy(); } catch (e) { /* */ } };
 }

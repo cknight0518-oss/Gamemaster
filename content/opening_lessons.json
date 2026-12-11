@@ -152,7 +152,7 @@
               "title": "The setup",
               "fromPly": 1,
               "toPly": 4,
-              "remember": "2.c3 prepares d4, and 2...Nc6 does nothing to stop it."
+              "remember": "2.c3 prepares d4, and 2...Nc6 cannot stop it."
             },
             {
               "title": "The full center",
@@ -171,12 +171,12 @@
             "1": "Your usual first move: a pawn in the center that opens lines for your queen and bishop.",
             "2": "The Sicilian. Black fights for d4 from the side and steers away from a symmetrical game.",
             "3": "The Alapin. You prepare d4, so you can take back on d4 with a pawn.",
-            "4": "Club players' most common answer to 2.c3, though masters rarely play it. It develops but does nothing against d4.",
+            "4": "Club players' most common answer to 2.c3, though masters rarely play it. The knight eyes d4 but cannot stop 3.d4: your c-pawn backs it up.",
             "5": "Play the move c3 prepared. The pawn on d4 is defended by the c-pawn.",
             "6": "Black swaps the c-pawn for your d-pawn.",
             "7": "Take back with the c-pawn: now you have the two center pawns on d4 and e4 that the Alapin is about.",
             "8": "Black hits your e-pawn at once, the best way to challenge your center.",
-            "9": "Take, opening lines while you are ahead in development.",
+            "9": "Take. Nf3 and Nc3 will then develop with gains of time against Black's queen.",
             "10": "The queen takes back and eyes your d4 pawn.",
             "11": "Develop and defend d4; Nc3 will chase the queen next. Line 1 reaches the same position when Black takes on d4 early."
           },
