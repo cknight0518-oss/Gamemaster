@@ -1,9 +1,10 @@
 // Openings: the index (White and Black tabs, grouped by first move) and the opening page, which is the teaching step
 // for an opening concept ("op:<groupId>"). Content fields are shown as written; an empty slot reads "Not written yet".
 import { h, paragraphs } from '../util.js';
-import { groupsByFirst } from './practice.js';
-import { pgnToSan } from '../../chess/drills.js';
-import { recognitionRows } from '../../chess/openings.js';
+import { byFirst } from './practice.js';
+import { recognitionRows, indexLists } from '../../chess/openings.js';
+import { lessonFor, pagesFor, pageIndex, pageKey, openingTitle, lineHeading } from '../../chess/openingpages.js';
+import { renderLinePage } from './openingline.js';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -30,30 +31,32 @@ export function openingsScreen(app, params, host) {
   const draw = () => {
     params.side = side;
     seg.replaceChildren(...[['white', 'White'], ['black', 'Black']].map(([id, l]) => h('button', { 'aria-pressed': String(id === side), onClick: () => { side = id; draw(); } }, l)));
-    lead.textContent = side === 'white' ? 'The defenses Black plays against you. Open one to read it, then drill it.' : 'The openings White plays against you. Open one to read it, then drill it.';
-    lists.replaceChildren(...groupsByFirst(game, side).map(({ first, groups }) => {
-      const card = h('div', { class: 'card motiflist' }, h('div', { class: 'eyebrow patgroup' }, `1.${game.formatMove(first)}`));
-      for (const g of groups) {
-        const n = g.lineIds.length;
-        const info = n ? (n === 1 ? '1 line' : `${n} lines`) : 'No lines yet';
-        const learned = n && app.conceptTaught('op:' + g.id);
-        card.append(h('button', { class: 'motifrow', 'aria-label': `${g.name}. ${info}${learned ? '. Learned' : ''}`, onClick: () => app.go('opening', { groupId: g.id, from: 'openings' }) },
-          h('span', { class: 'mt' }, g.name), h('span', { class: 'ma' }, info + (learned ? ' · Learned' : ''))));
-      }
-      return card;
-    }));
+    lead.textContent = side === 'white' ? 'The defenses Black plays against you, and other first moves you could try.' : 'The openings White plays against you, and defenses you could play.';
+    lists.replaceChildren(...indexLists(game.openingGroups, side).map(list => h('section', { class: 'stack-gap oplist' },
+      h('h3', { class: 'oplist-title' }, list.title),
+      ...byFirst(list.groups).map(({ first, groups }) => {
+        const card = h('div', { class: 'card motiflist' }, h('div', { class: 'eyebrow patgroup' }, `1.${game.formatMove(first)}`));
+        for (const g of groups) {
+          const n = g.lineIds.length;
+          const info = n ? (n === 1 ? '1 line' : `${n} lines`) : 'No lines yet';
+          const learned = n && app.conceptTaught('op:' + g.id);
+          card.append(h('button', { class: 'motifrow', 'aria-label': `${g.name}. ${info}${learned ? '. Learned' : ''}`, onClick: () => app.go('opening', { groupId: g.id, from: 'openings' }) },
+            h('span', { class: 'mt' }, g.name), h('span', { class: 'ma' }, info + (learned ? ' · Learned' : ''))));
+        }
+        return card;
+      }))));
   };
   draw();
   wrap.append(h('div', { class: 'card' }, h('div', { class: 'setrow' }, h('label', null, 'You play'), seg), lead), lists);
 }
 
-// ---------------------------------------------------------------- one opening
+// ---------------------------------------------------------------- one opening: Overview / Line 1..n / Test
 
 const NOT_WRITTEN = () => h('p', { class: 'muted notwritten' }, 'Not written yet');
+const STAR = ' *';
 
-/** A content slot: its paragraphs as written (bullet lines keep their line breaks), or the muted "Not written yet".
- *  When the text came from Wikibooks, `src` ({page,url,title}) adds the attribution line under it. */
-function slot(text, src) {
+/** Wikibooks text: its paragraphs as written (bullet lines keep their breaks) and the attribution line. */
+function wikiText(text, src) {
   const ps = typeof text === 'string' ? paragraphs(text) : [];
   if (!ps.length) return NOT_WRITTEN();
   return h('div', { class: 'slot' }, ps.map(p => h('p', p.includes('\n') ? { style: { whiteSpace: 'pre-line' } } : null, p)),
@@ -61,104 +64,109 @@ function slot(text, src) {
       h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.page), ', CC BY-SA') : null);
 }
 
+/** Claude-written (or other) text: paragraphs, with " *" after the last when by === 'claude'; or "Not written yet". */
+function written(text, by) {
+  const ps = typeof text === 'string' ? paragraphs(text) : [];
+  if (!ps.length) return NOT_WRITTEN();
+  return h('div', { class: 'slot' }, ps.map((p, i) => h('p', null, p, by === 'claude' && i === ps.length - 1 ? STAR : '')));
+}
+
 export function openingScreen(app, params, host) {
   const game = app.game();
   const wrap = h('div', { class: 'lesson concept opening stack-gap' });
   host.appendChild(wrap);
   const group = game && game.openingGroups && game.openingGroups.find(g => g.id === params.groupId);
+  const lesson = lessonFor(game && game.openingLessons, group ? group.id : '');
   const back = () => (params.from === 'home' || params.from === 'train' ? app.go(params.from) : app.go('openings', { side: group ? group.side : 'white' }));
   wrap.append(h('div', { class: 'homebar', style: { justifyContent: 'flex-start', gap: '10px' } },
     h('button', { class: 'iconbtn', 'aria-label': 'Back', onClick: back }, '←'),
-    h('h2', null, group ? group.name : 'Opening')));
+    h('h2', null, group ? openingTitle(lesson, group) : 'Opening')));
   if (!group) { wrap.append(h('p', null, 'Opening not found.')); return; }
 
-  const handles = [];
-  let dead = false;
-  const lessons = (game.openingLessons && game.openingLessons.openings && game.openingLessons.openings[group.id]) || {};
-  const table = game.openingsTable || [];
-  const srcOf = key => (lessons.sources || []).find(x => (x.slots || []).includes(key));
-  const ready = !app.needsLibs(game) || app.libs.status === 'ok';
-  const hasLines = group.lineIds.length > 0;
-  const board = (parent, sans, caption) => {
-    if (!sans.length) return;
-    const bh = h('div', { class: 'lessonboard' });
-    parent.append(bh);
-    if (!ready) { bh.append(app.libs.status === 'error' ? app.libError() : h('p', { class: 'muted' }, 'Loading chess libraries…')); return; }
-    try {
-      const hd = game.renderLesson({ example: { fen: START_FEN, solution: sans, notation: 'san', caption: caption || '', orientation: group.side } }, bh, { ...app.ctx('lesson'), noBody: true });
-      if (hd) handles.push(hd);
-    } catch (e) { console.error(e); bh.append(h('p', { class: 'muted' }, 'This board could not be drawn.')); }
-  };
-  const fmt = sans => game.formatLine(sans.map((s, i) => (i % 2 === 0 ? (i / 2 + 1) + '. ' + s : s)).join(' '));
+  const pages = pagesFor(group);
+  const tabs = h('nav', { class: 'op-tabs', 'aria-label': 'Pages of this opening' });
+  const pageHost = h('div', { class: 'op-page' });
+  const foot = h('p', { class: 'op-foot muted', hidden: true }, '* Written by Claude.');
+  wrap.append(tabs, pageHost, foot);
+  let cleanup = null;
+  let cur = -1;
 
-  // 1. Recognition
-  const rec = h('div', { class: 'card sec-recognition' },
+  const label = p => (p.kind === 'overview' ? 'Overview' : p.kind === 'test' ? 'Test' : 'Line ' + p.n);
+  const show = (i, scroll) => {
+    if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+    cur = i;
+    const page = pages[i];
+    params.page = pageKey(page);
+    tabs.replaceChildren(...pages.map((p, k) => h('button', { type: 'button', class: 'op-tab', 'aria-current': k === i ? 'page' : false, onClick: () => { if (k !== cur) show(k, true); } }, label(p))));
+    pageHost.replaceChildren();
+    wrap.classList.toggle('op-wide', page.kind === 'line');
+    const nextOf = () => (i + 1 < pages.length ? { onNext: () => show(i + 1, true), nextLabel: 'Next: ' + label(pages[i + 1]) } : {});
+    let claude = false;
+    if (page.kind === 'overview') { cleanup = overviewPage(app, game, group, lesson, pageHost, k => show(k, true)); claude = lesson.overview.by === 'claude' && !!(lesson.overview.about || lesson.overview.plan); }
+    else if (page.kind === 'line') {
+      cleanup = renderLinePage(app, game, group, lesson, page.lineId, pageHost, { n: page.n, count: group.lineIds.length, ...nextOf() });
+      claude = (lesson.lines[page.lineId] || {}).by === 'claude';
+    } else { cleanup = testPage(app, game, group, lesson, pageHost); claude = group.lineIds.some(id => (lesson.lines[id] || {}).by === 'claude' && (lesson.lines[id].chapters || []).length); }
+    foot.hidden = !claude;
+    if (scroll && wrap.scrollIntoView) wrap.scrollIntoView({ block: 'start' });
+  };
+  show(pageIndex(pages, params.page), false);
+  return () => { if (cleanup) try { cleanup(); } catch (e) { /* */ } };
+}
+
+function overviewPage(app, game, group, lesson, host, goTo) {
+  const handles = [];
+  const ov = lesson.overview;
+  const table = game.openingsTable || [];
+  const hasLines = group.lineIds.length > 0;
+  const fmt = sans => game.formatLine(sans.map((s, i) => (i % 2 === 0 ? (i / 2 + 1) + '. ' + s : s)).join(' '));
+  const card = h('div', { class: 'card op-overview' },
     h('div', { class: 'eyebrow' }, group.side === 'white' ? 'As White' : 'As Black'),
-    h('h1', { style: { marginBottom: '10px' } }, group.name),
-    h('h3', { style: { marginBottom: '8px' } }, '1. Recognition'));
-  if (group.prefix && group.prefix.length) rec.append(h('p', { class: 'moves' }, fmt(group.prefix)));
-  board(rec, group.prefix || []);
+    h('h1', { style: { marginBottom: '6px' } }, group.name));
+  if (group.prefix && group.prefix.length) {
+    card.append(h('p', { class: 'moves' }, fmt(group.prefix)));
+    const bh = h('div', { class: 'lessonboard' });
+    card.append(bh);
+    const ready = !app.needsLibs(game) || app.libs.status === 'ok';
+    if (!ready) bh.append(app.libs.status === 'error' ? app.libError() : h('p', { class: 'muted' }, 'Loading chess libraries…'));
+    else {
+      try {
+        const hd = game.renderLesson({ example: { fen: START_FEN, solution: group.prefix, notation: 'san', caption: '', orientation: group.side } }, bh, { ...app.ctx('lesson'), noBody: true });
+        if (hd) handles.push(hd);
+      } catch (e) { console.error(e); bh.append(h('p', { class: 'muted' }, 'This board could not be drawn.')); }
+    }
+  }
+  card.append(h('h3', null, 'What it is and how to spot it'), written(ov.about, ov.by), h('h3', null, 'Your plan'), written(ov.plan, ov.by));
   const rows = recognitionRows(group, table);
   if (rows.length) {
-    rec.append(h('ul', { class: 'spotlist rowlist' }, rows.map(r => h('li', null,
+    card.append(h('ul', { class: 'spotlist rowlist op-rows' }, rows.map(r => h('li', null,
       h('b', null, r.family), ' ', h('span', { class: 'muted' }, game.formatLine(r.pgn)),
-      r.playerType ? h('div', null, 'Player type: ' + r.playerType) : null,
-      r.aim ? h('div', null, 'Aim: ' + r.aim) : null))));
+      r.aim ? h('div', { class: 'muted' }, 'Aim: ' + r.aim) : null))));
   }
-  rec.append(slot(lessons.recognition, srcOf('recognition')));
-  wrap.append(rec);
+  if (lesson.wikibooks) card.append(h('details', { class: 'op-wiki' }, h('summary', null, 'Read more from Wikibooks'), wikiText(lesson.wikibooks.text, lesson.wikibooks.source)));
+  host.append(card);
 
-  // 2. The opponent's main lines and aims
-  const main = h('div', { class: 'card sec-lines' }, h('h3', { style: { marginBottom: '8px' } }, "2. The opponent's main lines and aims"));
-  if (!hasLines) main.append(h('p', { class: 'muted' }, 'No lines yet'));
-  const lineInfo = id => {
-    const d = game.getDrill(id); const p = d && d.payload;
-    return p ? { id, moves: p.moves || [], against: p.against, note: p.note, raw: game.repertoireLine(id) } : null;
-  };
-  const infos = group.lineIds.map(lineInfo).filter(Boolean);
-  for (const L of infos) {
-    const aimRow = bestRow(table, L.moves);
-    const box = h('div', { class: 'linebox' });
-    box.append(h('h4', null, L.against ? 'Against ' + L.against : 'Line ' + L.id), h('p', { class: 'moves' }, fmt(L.moves)));
-    board(box, L.moves);
-    if (L.raw && L.raw.deepestNamedPosition) box.append(h('p', null, h('b', null, 'Deepest named position: '), L.raw.deepestNamedPosition));
-    if (aimRow && aimRow.aim) box.append(h('p', null, h('b', null, 'Aim: '), aimRow.aim));
-    box.append(slot(mainLinesOf(lessons)[L.id], srcOf('mainLines.' + L.id)));
-    main.append(box);
-  }
-  wrap.append(main);
+  const lines = h('div', { class: 'card motiflist op-linelist' }, h('h3', null, 'The lines'));
+  if (!hasLines) lines.append(h('p', { class: 'muted' }, 'No lines yet'));
+  group.lineIds.forEach((id, i) => {
+    const rep = game.repertoireLine(id) || { id };
+    lines.append(h('button', { class: 'motifrow', onClick: () => goTo(i + 1) },
+      h('span', { class: 'mt' }, `Line ${i + 1}: ${lineHeading(lesson.lines[id], rep)}`),
+      h('span', { class: 'ms' }, fmt(rep.moves || []))));
+  });
+  host.append(lines);
 
-  // 3. Your objectives and counters
-  const obj = h('div', { class: 'card sec-objectives' }, h('h3', { style: { marginBottom: '8px' } }, '3. Your objectives and counters'),
-    h('h4', null, 'Your objectives'), slot(lessons.objectives));
-  for (const L of infos) {
-    obj.append(h('div', { class: 'linebox' }, h('h4', null, L.against ? 'Against ' + L.against : 'Line ' + L.id),
-      L.note ? h('p', null, L.note) : h('p', { class: 'muted notwritten' }, 'Not written yet'),
-      h('h5', null, 'Counters'), slot(countersOf(lessons)[L.id])));
-  }
-  wrap.append(obj);
-
-  // actions
   const actions = h('div', { class: 'actions' });
   if (hasLines) {
     actions.append(
-      h('button', { class: 'btn primary big block', onClick: () => app.startConcept('op:' + group.id, { kind: (params.then && params.then.kind) || 'quick', moduleId: 'm4', length: 10 }) }, 'Start drills on this opening'),
+      h('button', { class: 'btn primary big block', onClick: () => goTo(1) }, 'Start with line 1'),
       h('button', { class: 'btn big block', onClick: () => { if (app.requireLibs(game)) app.go('practice', { side: group.side, groupId: group.id }); } }, 'Practice against the computer'));
   } else actions.append(h('p', { class: 'muted' }, 'No lines yet'));
-  wrap.append(actions);
-
-  return () => { dead = true; handles.forEach(x => { try { x.destroy && x.destroy(); } catch (e) { /* */ } }); };
+  host.append(actions);
+  return () => handles.forEach(x => { try { x.destroy && x.destroy(); } catch (e) { /* */ } });
 }
 
-const mainLinesOf = l => (l && l.mainLines && typeof l.mainLines === 'object' ? l.mainLines : {});
-const countersOf = l => (l && l.counters && typeof l.counters === 'object' ? l.counters : {});
-
-/** The longest openings-table row whose moves are the start of this line, or null. */
-function bestRow(table, moves) {
-  let best = null, bestLen = 0;
-  for (const r of table) {
-    const m = pgnToSan(r.pgn);
-    if (m.length > bestLen && m.length <= moves.length && m.every((s, i) => moves[i] === s)) { best = r; bestLen = m.length; }
-  }
-  return best;
+function testPage(app, game, group, lesson, host) {
+  host.append(h('div', { class: 'card op-test' }, h('p', { class: 'muted' }, 'The test is not built yet.')));
+  return () => {};
 }

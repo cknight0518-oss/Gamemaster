@@ -141,12 +141,17 @@ export function createApp({ root, store, hooks = {} }) {
     else if (c.kind === 'opening') app.go('opening', { moduleId: c.moduleId, conceptId, groupId: c.id.replace(/^op:/, ''), ...opts });
     else app.go('concept', { moduleId: c.moduleId, conceptId, ...opts });
   };
+  /** Mark a concept taught and save, with no navigation (its drills enter the normal queue). */
+  app.markTaught = conceptId => {
+    const game = app.game(); if (!game) return;
+    store.update(() => { core.markTaught(store.gameState(game.id), conceptId, Date.now()); });
+    store.saveNow();
+  };
   /** Mark the concept taught, then drill it: {kind ('quick' or 'learning'), moduleId, length}. */
   app.startConcept = (conceptId, opts = {}) => {
     const game = app.game(); if (!game || !app.requireLibs(game)) return;
     const c = game.conceptById ? game.conceptById(conceptId) : null;
-    store.update(() => { core.markTaught(store.gameState(game.id), conceptId, Date.now()); });
-    store.saveNow();
+    app.markTaught(conceptId);
     const kind = opts.kind || 'quick';
     const params = { kind, moduleId: opts.moduleId || (c && c.moduleId) || null, concept: conceptId, length: opts.length || 10 };
     if (kind === 'quick') tutorial.withTutorial(app, 'quick', () => app.go('session', params));
@@ -154,9 +159,7 @@ export function createApp({ root, store, hooks = {} }) {
   };
   /** Mark a concept with no drills as learned and go back to its module. */
   app.markLearned = (conceptId, moduleId) => {
-    const game = app.game();
-    store.update(() => { core.markTaught(store.gameState(game.id), conceptId, Date.now()); });
-    store.saveNow();
+    app.markTaught(conceptId);
     app.go('lesson', { moduleId });
   };
 
