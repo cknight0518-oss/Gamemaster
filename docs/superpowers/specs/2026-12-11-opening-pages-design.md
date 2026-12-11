@@ -22,14 +22,14 @@ move and the plan always in view, then takes the test by playing their own moves
 3. Opponent deviations ("counters") live inside the line, at the move where they happen.
 4. The Test page has you play your moves on the board, two tries, hints from the move notes (mockup C, but on the board).
 5. A content format for all of this, with every text marked as written by Claude or taken from a source.
-6. The Alapin (group `w-e4-c5`, lines `w06` and `w07`) fully written as the first real example.
+6. The Alapin (group `w-e4-c5`, lines `w06`, `w07` and a new `w14`) fully written as the first real example.
 7. The openings index stops mixing "openings you meet" with openings you could play yourself.
 
 ## Non-goals (this round)
 
 - Writing the other 36 openings. That is the next round, in the new format, repertoire openings first (the 13 with one
   line before the 19 with none).
-- New repertoire lines (more lines per opening), changes to Practice against the computer, to mastery stats or Progress.
+- New repertoire lines beyond `w14` (more lines per opening), changes to Practice against the computer, to mastery stats or Progress.
 - The Lichess club database: optional in the line check; it turns on when Chris saves a token in `~/.lichess_token`.
 
 ## Anti-goals
@@ -167,9 +167,16 @@ Grouping by first move stays within each list.
 
 ## The first written opening
 
-The Alapin, both lines: `w06` (2...d5) and `w07` (2...Nf6). Overview, chapters, a note for every move, and deviations
-where they earn their place, all marked as Claude-written and all passing the line check. This is the example the
-next round copies.
+The Alapin, three lines: `w06` (2...d5), `w07` (2...Nf6) and a new `w14` (2...Nc6). Overview, chapters, a note for every
+move, and deviations where they earn their place, all marked as Claude-written and all passing the line check. This is
+the example the next round copies.
+
+`w14` was added on 2026-12-11 (Chris approved it) because 2...Nc6 is club players' most common answer to 2.c3 (29% in the
+Lichess club database, 1600-2000) though masters almost never play it (0.2%). Moves: 1.e4 c5 2.c3 Nc6 3.d4 cxd4 4.cxd4 d5
+5.exd5 Qxd5 6.Nf3 (the Wikibooks main line; line check: no FAIL, flagged only for 2...Nc6 being rare among masters).
+4...e6 is as common as 4...d5 among club players (32% to 31%) and gets a deviation. It goes into `content/repertoire.json`
+with the same fields as `w07` (`against: "Sicilian (1...c5), 2...Nc6"`, a `note`, `verification` naming the line check),
+so drills, practice and mastery pick it up with no code change.
 
 ## Calls made after the builder check (Claude's, for Chris to check)
 
