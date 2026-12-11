@@ -15,6 +15,7 @@ import { ensureHosts, setBoardHelp, boardHelpOn } from './board.js';
 import { isOwnDrill, OWN_MODULE } from './owndrills.js';
 import { figurine, figurineLine } from './figurine.js';
 import { renderPlay } from './play.js';
+import { renderLineStepper } from './linestep.js';
 import * as cpuLogic from './cpu.js';
 import * as bookLogic from './book.js';
 import { buildConcepts, attachConcepts } from './concepts.js';
@@ -127,6 +128,8 @@ export function createChessGame(content) {
 
     render(drill, container, onResult, ctx) { return renderDrill(game, drill, container, onResult, ctx); },
     renderLesson(card, container, ctx) { return renderLesson(game, card, container, ctx); },
+    /** A non-interactive board stepping through a line: {show(moves, ply), destroy()} (src/chess/linestep.js). */
+    renderLineStepper(container, opts) { return renderLineStepper(game, container, opts); },
     /** What the session header calls one item ("Puzzle 3 of 10"). */
     itemNoun: 'Puzzle',
     /** 'White' or 'Black': the side the user plays in this drill (puzzles: the side after the opponent's set-up move). */
