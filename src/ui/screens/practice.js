@@ -39,7 +39,11 @@ function drawList(app, game, wrap, params) {
 
 /** The side's openings grouped by first move, 1.e4 first; groups with lines come before those without. [{first, groups}] */
 export function groupsByFirst(game, side) {
-  const groups = game.openingGroups.filter(g => g.side === side);
+  return byFirst(game.openingGroups.filter(g => g.side === side));
+}
+
+/** Groups by first move (1.e4, 1.d4, 1.c4, 1.Nf3, then any other), groups with lines first within each. */
+export function byFirst(groups) {
   const firsts = [...FIRSTS.filter(f => groups.some(g => g.first === f)), ...[...new Set(groups.map(g => g.first))].filter(f => !FIRSTS.includes(f))];
   return firsts.map(first => {
     const inFirst = groups.filter(g => g.first === first);

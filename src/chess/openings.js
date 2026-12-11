@@ -96,3 +96,17 @@ export function recognitionRows(group, openingsTable) {
     return head.every((s, i) => m[i] === s);
   });
 }
+
+/**
+ * The openings index, per side: what you meet apart from what you could play yourself. Empty lists are left out; groups
+ * keep their order (the screen groups each list by first move).
+ *   white: 'Defenses you meet' (w-* groups: Black's replies to your 1.e4), 'Other first moves' (other White groups)
+ *   black: 'Openings you meet' (White's systems), 'Defenses you could play' (defense groups)
+ */
+export function indexLists(groups, side) {
+  const mine = groups.filter(g => g.side === side);
+  const lists = side === 'black'
+    ? [{ title: 'Openings you meet', groups: mine.filter(g => !g.defense) }, { title: 'Defenses you could play', groups: mine.filter(g => g.defense) }]
+    : [{ title: 'Defenses you meet', groups: mine.filter(g => g.id.startsWith('w-')) }, { title: 'Other first moves', groups: mine.filter(g => !g.id.startsWith('w-')) }];
+  return lists.filter(l => l.groups.length);
+}
