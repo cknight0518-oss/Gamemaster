@@ -19,8 +19,7 @@ offers to install Node.js if it's missing.
 Put the folder wherever you like (your Documents, say), but not inside a OneDrive folder: OneDrive syncing can lock
 the files the setup installs.
 
-The repository is private, so you need a GitHub account that has been invited to it. Accept the invitation (it comes
-by email, or is shown at https://github.com/notifications) before you clone or download.
+The repository is public at https://github.com/cknight0518-oss/Gamemaster, so no GitHub account is needed to copy it.
 
 **2. Run the setup.** Open the folder and double-click **`Setup.cmd`**. It takes 1-3 minutes and shows each step:
 
