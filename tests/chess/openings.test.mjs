@@ -15,7 +15,7 @@ test('white groups: by Black reply', () => {
   const w = groups.filter(g => g.side === 'white' && g.lineIds.length);
   assert.equal(w.length, 8);
   assert.equal(byId['w-e4-e5'].lineIds.length, 5);
-  assert.equal(byId['w-e4-c5'].lineIds.length, 2);
+  assert.equal(byId['w-e4-c5'].lineIds.length, 3);
   assert.equal(byId['w-e4-c5'].name, 'Sicilian Defense');
   assert.equal(byId['w-e4-e5'].name, '1...e5');
   assert.equal(byId['w-e4-d5'].name, 'Scandinavian Defense');

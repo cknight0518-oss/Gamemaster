@@ -15,7 +15,12 @@
       "lines": {}
     },
     "w-e4-c5": {
-      "overview": {},
+      "overview": {
+        "title": "Sicilian: the Alapin",
+        "about": "The Sicilian (1...c5) is the most popular answer to 1.e4. Black fights for d4 from the side and aims for an unbalanced game. In the Alapin you answer 2.c3, a quiet move you can spot by the pawn on c3 where a knight usually goes.",
+        "plan": "Get pawns on d4 and e4, and when Black swaps on d4, take back with the c-pawn so both stay. Black usually hits back in the center at once, with ...d5 or ...Nf6 against e4: swap on d5 or push e5, then develop and castle. Your queen's knight waits until the c-pawn has moved.",
+        "by": "claude"
+      },
       "wikibooks": {
         "text": "This is one of the main \"anti-Sicilians\", a way for White to avoid the theory-dense open lines following 2. Nf3.\n\n2. c3 supports pushing the pawn to d4. If 2...Nc6!?, which is a common amateur try, 3. d4 cxd4 4. cxd4 and White has achieved a two-pawn centre. When they played 1...c5, Black had hoped for an edge by taking central pawn with a less-important flanking c-pawn, but this disappeared when White was able to recapture with their own flank pawn. The line continues 4...d5 5. exd5 (5. e5?! allows Black to play ...Bf5 and ...e6, for an improved French defence structure) Qxd5 6. Nf3 e5 7. Nc3 Bb4 8. Bd2 Bxc3 9. Bxc3 e4 10. Ne5 Nxe5 11. dxe5 Ne7\n\nHowever, 2. c3 has the drawback of taking away the c3 square which White would otherwise like to place their knight. Black's two main moves, 2...d5 and 2...Nf6, seek to take advantage of this.\n\n2...d5 threatens 3...dxe4, and after 3. exd5 Qxd5, the Barmen defence, White can still play 4. d4, but they no longer get two pawns in the centre and Black has a development lead. White is unable to play Nc3 with tempo on the queen because they have already occupied that square with a pawn, and Black is in no hurry to play ...cxd4 cxd4 and free the c3 square for White. 2...d5 is the old main line.\n\n2...Nf6 has gained popularity and is now main response. 2...Nf6 attacks the pawn on e4, and White cannot defend with Nc3. The main line is 3. e5 Nd5 (3...Ne4? 4. d3! traps the knight) 4. d4 (threatening 5. c4 & 6. d5) cxd4, transposing into a Smith-Morra gambit declined. 5. cxd4 (or 5. Nf3 Nc6 6. cxd4) is usually met with ...d6, preparing to chip away at the pawn chain, or ...e6. Although not as aggressive for Black, it allows for a more solid structure going into the middle game.\n\n2...d6?! is occasionally played, where Black just allows White to take the full centre, as is 2...e6!? with the idea of 3...d5 and potentially transposing into a French defence, advance variation.",
         "source": {
@@ -25,7 +30,181 @@
           "title": "2. c3 · Alapin variation"
         }
       },
-      "lines": {}
+      "lines": {
+        "w06": {
+          "title": "Against 2...d5",
+          "chapters": [
+            {
+              "title": "The setup",
+              "fromPly": 1,
+              "toPly": 3,
+              "remember": "2.c3 prepares d4, so you can build a full pawn center."
+            },
+            {
+              "title": "Black hits back",
+              "fromPly": 4,
+              "toPly": 6,
+              "remember": "Swap on d5. Black's queen comes out early, but c3 keeps your knight from chasing it for now."
+            },
+            {
+              "title": "Take the center",
+              "fromPly": 7,
+              "toPly": 9,
+              "remember": "Play d4, then develop: Nf3, Be2, castle."
+            }
+          ],
+          "notes": {
+            "1": "Your usual first move: a pawn in the center that opens lines for your queen and bishop.",
+            "2": "The Sicilian. Black fights for d4 from the side and steers away from a symmetrical game.",
+            "3": "The Alapin. You prepare d4, so that if Black takes on d4 you can take back with the c-pawn and keep two center pawns.",
+            "4": "Black strikes at your e-pawn at once, before you get d4 in.",
+            "5": "Take. It opens the d-file and draws Black's queen out early.",
+            "6": "Black takes back with the queen. An early queen is usually a target, but here your c3 pawn stops Nc3, the usual way to chase it.",
+            "7": "Now d4 claims the center. If Black takes on d4, take back with the c-pawn.",
+            "8": "The most common master move: Black develops and watches d5 and e4.",
+            "9": "Develop the king's knight. Next come Be2, castling and Be3; if Black pins with ...Bg4, Be2 breaks the pin."
+          },
+          "deviations": [
+            {
+              "atPly": 8,
+              "moves": [
+                "cxd4",
+                "cxd4",
+                "Nc6",
+                "Nf3"
+              ],
+              "note": "Club players' most common move here. Take back with the c-pawn; after 5...Nc6 6.Nf3 you reach the same position as Line 3."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "Nc6",
+                "Nf3",
+                "Bg4",
+                "Be2"
+              ],
+              "note": "4...Nc6 develops and adds pressure on d4. 5.Nf3 defends it, and after 5...Bg4, 6.Be2 breaks the pin."
+            }
+          ],
+          "by": "claude"
+        },
+        "w07": {
+          "title": "Against 2...Nf6",
+          "chapters": [
+            {
+              "title": "The setup",
+              "fromPly": 1,
+              "toPly": 3,
+              "remember": "c3 first, then d4."
+            },
+            {
+              "title": "The knight chase",
+              "fromPly": 4,
+              "toPly": 6,
+              "remember": "When the knight hits e4, push e5 and chase it."
+            },
+            {
+              "title": "Grab the center",
+              "fromPly": 7,
+              "toPly": 9,
+              "remember": "d4 backs up e5. Take back on d4 with the c-pawn when the time comes."
+            }
+          ],
+          "notes": {
+            "1": "Your usual first move: a pawn in the center that opens lines for your queen and bishop.",
+            "2": "The Sicilian. Black fights for d4 from the side and steers away from a symmetrical game.",
+            "3": "The Alapin: you prepare d4. The price is that your queen's knight cannot use c3 for now.",
+            "4": "The most common master answer to 2.c3. The knight attacks e4, which your knight on c3 would normally defend.",
+            "5": "Push e5 and chase the knight. The pawn gains space and takes d6 and f6 away from Black's pieces.",
+            "6": "The knight's best square, in the center. Black will try to attack your e5 pawn later.",
+            "7": "Now d4 supports e5 and claims the center. Your c3 pawn is ready to take back on d4.",
+            "8": "Black swaps on d4, as in almost every master game.",
+            "9": "Develop the knight, which also guards e5. You usually take back on d4 with the c-pawn next, ending with pawns on d4 and e5."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "Ne4",
+                "d3",
+                "Nxf2",
+                "Kxf2"
+              ],
+              "note": "3...Ne4 is a mistake: after 4.d3 the knight has no safe square. Most club players then give it up with 4...Nxf2 5.Kxf2, and a pawn is not enough for a piece."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "e6",
+                "Nf3",
+                "cxd4",
+                "cxd4"
+              ],
+              "note": "4...e6 leads to a French-style position. Develop with 5.Nf3; after 5...cxd4 6.cxd4 you have a full center with pawns on d4 and e5."
+            }
+          ],
+          "by": "claude"
+        },
+        "w14": {
+          "title": "Against 2...Nc6",
+          "chapters": [
+            {
+              "title": "The setup",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "2.c3 prepares d4, and 2...Nc6 does nothing to stop it."
+            },
+            {
+              "title": "The full center",
+              "fromPly": 5,
+              "toPly": 7,
+              "remember": "Push d4; if Black swaps, take back with the c-pawn for two center pawns."
+            },
+            {
+              "title": "Black hits back",
+              "fromPly": 8,
+              "toPly": 11,
+              "remember": "After ...d5, swap on d5 and play Nf3; Nc3 then chases the queen."
+            }
+          ],
+          "notes": {
+            "1": "Your usual first move: a pawn in the center that opens lines for your queen and bishop.",
+            "2": "The Sicilian. Black fights for d4 from the side and steers away from a symmetrical game.",
+            "3": "The Alapin. You prepare d4, so you can take back on d4 with a pawn.",
+            "4": "Club players' most common answer to 2.c3, though masters rarely play it. It develops but does nothing against d4.",
+            "5": "Play the move c3 prepared. The pawn on d4 is defended by the c-pawn.",
+            "6": "Black swaps the c-pawn for your d-pawn.",
+            "7": "Take back with the c-pawn: now you have the two center pawns on d4 and e4 that the Alapin is about.",
+            "8": "Black hits your e-pawn at once, the best way to challenge your center.",
+            "9": "Take, opening lines while you are ahead in development.",
+            "10": "The queen takes back and eyes your d4 pawn.",
+            "11": "Develop and defend d4; Nc3 will chase the queen next. Line 1 reaches the same position when Black takes on d4 early."
+          },
+          "deviations": [
+            {
+              "atPly": 8,
+              "moves": [
+                "e6",
+                "Nf3",
+                "d5",
+                "e5"
+              ],
+              "note": "4...e6 is as common as 4...d5 among club players. Develop with 5.Nf3; if 5...d5, push 6.e5 for a French-style position with extra space."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "d6",
+                "d5",
+                "Ne5",
+                "f4"
+              ],
+              "note": "4...d6 is too slow. Kick the knight with 5.d5; after 5...Ne5 6.f4 it must move again while your pawns take the center."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "w-e4-e6": {
       "overview": {},

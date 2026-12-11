@@ -83,10 +83,13 @@ test('fenKey drops the move counters', () => {
   assert.equal(fenKey('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'), 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -');
 });
 
-test('deviationLines: each lesson deviation becomes a line to check, named lineId/dev@ply', () => {
+test('deviationLines: each lesson deviation becomes a line to check, named lineId/dev@ply-move', () => {
   const rep = [{ id: 'w07', side: 'white', moves: ['e4', 'c5', 'c3', 'Nf6', 'e5', 'Nd5'] }];
   const lessons = { openings: { g: { lines: { w07: { deviations: [{ atPly: 6, moves: ['Ne4', 'd3'], note: 'n' }] } } } } };
-  assert.deepEqual(deviationLines(rep, lessons), [{ id: 'w07/dev@6', side: 'white', moves: ['e4', 'c5', 'c3', 'Nf6', 'e5', 'Ne4', 'd3'], title: 'deviation 3...Ne4' }]);
+  assert.deepEqual(deviationLines(rep, lessons), [{ id: 'w07/dev@6-Ne4', side: 'white', moves: ['e4', 'c5', 'c3', 'Nf6', 'e5', 'Ne4', 'd3'], title: 'deviation 3...Ne4' }]);
+  const two = { openings: { g: { lines: { w07: { deviations: [{ atPly: 6, moves: ['Ne4', 'd3'] }, { atPly: 6, moves: ['Ng8', 'd4'] }] } } } } };
+  const ids = deviationLines(rep, two).map(l => l.id);
+  assert.deepEqual(ids, ['w07/dev@6-Ne4', 'w07/dev@6-Ng8']);
   assert.deepEqual(deviationLines(rep, { openings: { g: { lines: { w07: {} } } } }), []);
   assert.deepEqual(deviationLines(rep, null), []);
 });

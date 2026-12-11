@@ -7,13 +7,13 @@ Made by `node tools/gap_report.mjs` from the content files. It lists gaps only; 
 | What | Count |
 |---|---|
 | Concepts missing text or a worked example | 3 of 20 |
-| Opening overviews written | 0 of 37 (+0 thin) |
-| Opening move notes written | 0 of 302 plies, 0 of 28 lines with chapters |
+| Opening overviews written | 1 of 37 (+0 thin) |
+| Opening move notes written | 29 of 313 plies, 3 of 29 lines with chapters |
 | Opening groups with no lines | 19 of 37 |
 | Opening groups with one line | 13 of 37 |
-| Drills with a written hint | 7816 of 9091 that have a hint step |
-| Drills with a written explanation | 7941 of 9158 |
-| Content drills with no concept | 0 of 9158 |
+| Drills with a written hint | 7816 of 9092 that have a hint step |
+| Drills with a written explanation | 7942 of 9159 |
+| Content drills with no concept | 0 of 9159 |
 
 ## 1. Concepts
 
@@ -40,7 +40,7 @@ Sources:
 | Group | Overview | Wikibooks | Notes | Chapters | Deviations |
 |---|---|---|---|---|---|
 | 1...e5 (e4) | - | yes | 0/58 | 0/5 | 0 |
-| Sicilian Defense (e4) | - | yes | 0/18 | 0/2 | 0 |
+| Sicilian Defense (e4) | ok | yes | 29/29 | 3/3 | 6 |
 | French Defense (e4) | - | yes | 0/11 | 0/1 | 0 |
 | Caro-Kann Defense (e4) | - | yes | 0/9 | 0/1 | 0 |
 | Scandinavian Defense (e4) | - | yes | 0/9 | 0/1 | 0 |
@@ -95,7 +95,7 @@ Hint = first wrong move. Explanation = after the second wrong move. "Written" me
 | tactic | 6089 | 4872 (80%) | 4872 (80%) |
 | mate | 2944 | 2944 (100%) | 2944 (100%) |
 | endgame | 30 | 0 (0%) | 30 (100%) |
-| repertoire | 28 | 0 (0%) | 28 (100%) |
+| repertoire | 29 | 0 (0%) | 29 (100%) |
 | openingRecognition | 27 | n/a (multiple choice) | 27 (100%) |
 | openingIntent | 40 | n/a (multiple choice) | 40 (100%) |
 
@@ -171,6 +171,6 @@ Groups with 0 or 1 lines. Practice varies between lines only where a group has m
 | English Opening (c4) | none |
 | Zukertort Opening (Nf3) | none |
 
-Groups with more than one line (these vary): 1...e5 (5), Sicilian Defense (2), Italian Game (3), Ruy Lopez (2), Queen's Gambit Declined (3).
+Groups with more than one line (these vary): 1...e5 (5), Sicilian Defense (3), Italian Game (3), Ruy Lopez (2), Queen's Gambit Declined (3).
 
 Source for more lines: Lichess opening explorer (terms unverified; pull at build time) and Wikibooks theory tables, after Chris picks the defense. Defenses with no Wikibooks page in the sources doc: Pirc Defense, Modern Defense, Alekhine Defense, Benko Gambit, King's Indian Attack, Dutch Defense, King's Indian Defense, Grünfeld Defense, Nimzo-Indian Defense, English Opening, Zukertort Opening, Réti Opening.

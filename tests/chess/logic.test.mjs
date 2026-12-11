@@ -219,7 +219,7 @@ test('endgame grading, non-strict item: accepted, plausible, other', () => {
 
 test('every repertoire line converts and is legal; sides alternate correctly', () => {
   const rep = byType('repertoire');
-  assert.equal(rep.length, 28);
+  assert.equal(rep.length, 29);
   for (const d of rep) {
     const g = new Chess();
     for (const s of d.payload.moves) assert.ok(g.move(s), d.id);
@@ -364,7 +364,7 @@ test('every intent question converts to a drill with a legal position; grading b
 test('drill ids are unique and modules reference exactly the drills assigned to them', () => {
   const ids = drills.map(d => d.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 9033 + 30 + 27 + 40 + 28);
+  assert.equal(ids.length, 9033 + 30 + 27 + 40 + 29);
   const all = buildModules(content, drills);
   // the fifth module holds the user's own drills (none in content): standalone, outside the unlock chain
   assert.deepEqual(all.map(m => m.id), ['m1', 'm2', 'm3', 'm4', 'own']);

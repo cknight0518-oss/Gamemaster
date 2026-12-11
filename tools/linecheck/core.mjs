@@ -117,7 +117,7 @@ export function renderReport(results, { depth, clubOn } = {}) {
 
 /**
  * Every deviation in the opening lessons (version 2) as a line to check: the main line up to the move before atPly, then
- * the deviation's moves. id = lineId + '/dev@' + atPly.
+ * the deviation's moves. id = lineId + '/dev@' + atPly + '-' + its first move (two can share a ply).
  */
 export function deviationLines(repLines, lessons) {
   const byId = new Map(repLines.map(l => [l.id, l]));
@@ -128,7 +128,7 @@ export function deviationLines(repLines, lessons) {
       if (!rl) continue;
       for (const d of ll.deviations || []) {
         const num = Math.ceil(d.atPly / 2) + (d.atPly % 2 ? '.' : '...');
-        out.push({ id: lineId + '/dev@' + d.atPly, side: rl.side, moves: rl.moves.slice(0, d.atPly - 1).concat(d.moves), title: 'deviation ' + num + d.moves[0] });
+        out.push({ id: lineId + '/dev@' + d.atPly + '-' + d.moves[0], side: rl.side, moves: rl.moves.slice(0, d.atPly - 1).concat(d.moves), title: 'deviation ' + num + d.moves[0] });
       }
     }
   }

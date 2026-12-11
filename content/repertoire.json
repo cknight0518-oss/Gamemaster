@@ -397,6 +397,37 @@
    "movesUnconfirmed": 0
   },
   {
+   "id": "w14",
+   "module": 4,
+   "type": "repertoire",
+   "side": "white",
+   "against": "Sicilian (1...c5), 2...Nc6",
+   "moves": [
+    "e4",
+    "c5",
+    "c3",
+    "Nc6",
+    "d4",
+    "cxd4",
+    "cxd4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nf3"
+   ],
+   "note": "Take back on d4 with the c-pawn for two center pawns, then develop.",
+   "tsvAnchor": {
+    "name": "Sicilian Defense: Alapin Variation",
+    "pgn": "1. e4 c5 2. c3",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 8,
+   "verification": "legal (move checker); checked by tools/check_lines.mjs 2026-12-11 (Stockfish 19 lite, Lichess masters and club explorer); the final position is the lichess-org/chess-openings row Sicilian Defense: Alapin Variation, Barmen Defense, Central Exchange before 6...Bg4 (a transposition)",
+   "confirmedPly": 3,
+   "deepestNamedPosition": "Sicilian Defense: Alapin Variation",
+   "movesUnconfirmed": 8
+  },
+  {
    "id": "b01",
    "module": 4,
    "type": "repertoire",
