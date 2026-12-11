@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { openingGroups, recognitionRows } from '../../src/chess/openings.js';
+import { openingGroups, recognitionRows, indexLists } from '../../src/chess/openings.js';
 
 const read = f => JSON.parse(fs.readFileSync(new URL('../../content/' + f, import.meta.url), 'utf8'));
 const repertoire = read('repertoire.json');
@@ -70,13 +70,29 @@ test('recognition rows start with the first two plies', () => {
   assert.ok(recognitionRows(byId['n-english-opening'], table).every(r => r.pgn.startsWith('1. c4')));
 });
 
-test('opening_lessons skeleton has a key for every group and line', () => {
-  assert.equal(lessons.version, 1);
+test('opening_lessons (version 2) has an entry for every group, and line entries only for its own lines', () => {
+  assert.equal(lessons.version, 2);
   for (const g of groups) {
     const o = lessons.openings[g.id];
     assert.ok(o, g.id);
-    assert.equal(typeof o.recognition, 'string');
-    assert.equal(typeof o.objectives, 'string');
-    for (const id of g.lineIds) { assert.equal(typeof o.mainLines[id], 'string', id); assert.equal(typeof o.counters[id], 'string', id); }
+    assert.equal(typeof o.overview, 'object', g.id);
+    assert.ok(o.wikibooks === null || typeof o.wikibooks.text === 'string', g.id);
+    for (const id of Object.keys(o.lines)) assert.ok(g.lineIds.includes(id), g.id + ' has a lesson for ' + id);
+  }
+});
+
+test('indexLists: what you meet apart from what you could play, every group once per side', () => {
+  const w = indexLists(groups, 'white'), b = indexLists(groups, 'black');
+  assert.deepEqual(w.map(l => l.title), ['Defenses you meet', 'Other first moves']);
+  assert.deepEqual(b.map(l => l.title), ['Openings you meet', 'Defenses you could play']);
+  assert.ok(w.every(l => l.groups.every(g => !g.defense && g.side === 'white')));
+  assert.ok(w[0].groups.every(g => g.id.startsWith('w-')) && w[1].groups.every(g => !g.id.startsWith('w-')));
+  const where = (lists, id) => lists.filter(l => l.groups.some(g => g.id === id)).map(l => l.title);
+  assert.deepEqual(where(b, 'n-french-defense'), ['Defenses you could play']);
+  assert.deepEqual(where(w, 'n-french-defense'), []);
+  assert.deepEqual(where(b, 'b-c4-english-opening'), ['Openings you meet']);
+  for (const [side, lists] of [['white', w], ['black', b]]) {
+    const ids = lists.flatMap(l => l.groups.map(g => g.id)).sort();
+    assert.deepEqual(ids, groups.filter(g => g.side === side).map(g => g.id).sort(), side);
   }
 });

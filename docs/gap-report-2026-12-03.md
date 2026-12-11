@@ -7,7 +7,8 @@ Made by `node tools/gap_report.mjs` from the content files. It lists gaps only; 
 | What | Count |
 |---|---|
 | Concepts missing text or a worked example | 3 of 20 |
-| Opening lesson slots empty | 79 of 130 (+1 thin) |
+| Opening overviews written | 0 of 37 (+0 thin) |
+| Opening move notes written | 0 of 302 plies, 0 of 28 lines with chapters |
 | Opening groups with no lines | 19 of 37 |
 | Opening groups with one line | 13 of 37 |
 | Drills with a written hint | 7816 of 9091 that have a hint step |
@@ -32,126 +33,56 @@ Sources:
 
 ## 2. Opening lessons
 
-37 groups. Slots: recognition (R), objectives (O), main lines (L, per line) and counters (C, per line). "ok" is filled, "thin" is under 100 characters, "-" is empty. L and C show filled/total.
+37 groups, lesson format version 2. Overview: "ok" when both "What it is" and "Your plan" are written (each 100+ characters), "thin" when shorter, "-" when missing. Wikibooks: the recognition text shown under "Read more from Wikibooks". Notes: moves with a note / plies, over the group's lines. Chapters: lines cut into chapters / lines. Deviations: count over the lines.
 
-### White: defenses you meet
+### You play White
 
-| Group | R | O | L | C |
-|---|---|---|---|---|
-| 1...e5 (e4) | ok | - | 5/5 | 0/5 |
-| Sicilian Defense (e4) | ok | - | 2/2 | 0/2 |
-| French Defense (e4) | ok | - | 1/1 | 0/1 |
-| Caro-Kann Defense (e4) | ok | - | 1/1 | 0/1 |
-| Scandinavian Defense (e4) | ok | - | 1/1 | 0/1 |
-| Pirc Defense (e4) | ok | - | 1/1 | 0/1 |
-| Modern Defense (e4) | ok | - | 1/1 | 0/1 |
-| Alekhine Defense (e4) | ok | - | 1/1 | 0/1 |
-| King's Indian Attack (Nf3) | - | - | no lines | no lines |
-| English Opening (c4) | - | - | no lines | no lines |
-| Zukertort Opening (Nf3) | - | - | no lines | no lines |
-| Réti Opening (Nf3) | - | - | no lines | no lines |
+| Group | Overview | Wikibooks | Notes | Chapters | Deviations |
+|---|---|---|---|---|---|
+| 1...e5 (e4) | - | yes | 0/58 | 0/5 | 0 |
+| Sicilian Defense (e4) | - | yes | 0/18 | 0/2 | 0 |
+| French Defense (e4) | - | yes | 0/11 | 0/1 | 0 |
+| Caro-Kann Defense (e4) | - | yes | 0/9 | 0/1 | 0 |
+| Scandinavian Defense (e4) | - | yes | 0/9 | 0/1 | 0 |
+| Pirc Defense (e4) | - | yes | 0/11 | 0/1 | 0 |
+| Modern Defense (e4) | - | yes | 0/7 | 0/1 | 0 |
+| Alekhine Defense (e4) | - | yes | 0/7 | 0/1 | 0 |
+| King's Indian Attack (Nf3) | - | - | no lines | no lines | - |
+| English Opening (c4) | - | - | no lines | no lines | - |
+| Zukertort Opening (Nf3) | - | - | no lines | no lines | - |
+| Réti Opening (Nf3) | - | - | no lines | no lines | - |
 
-### Black: openings you meet
+### You play Black
 
-| Group | R | O | L | C |
-|---|---|---|---|---|
-| Italian Game (e4) | ok | - | 3/3 | 0/3 |
-| Ruy Lopez (e4) | ok | - | 2/2 | 0/2 |
-| Scotch Game (e4) | ok | - | 0/1 | 0/1 |
-| Four Knights Game (e4) | ok | - | 1/1 | 0/1 |
-| King's Gambit (e4) | ok | - | 1/1 | 0/1 |
-| Vienna Game (e4) | ok | - | 0/1 | 0/1 |
-| Queen's Gambit Declined (d4) | ok | - | 3/3 | 0/3 |
-| Catalan Opening (d4) | - | - | 0/1 | 0/1 |
-| London System (d4) | ok | - | 1/1 | 0/1 |
-| Colle System (d4) | ok | - | 1/1 | 0/1 |
-| Benko Gambit (d4) | - | - | no lines | no lines |
-| Dutch Defense (d4) | - | - | no lines | no lines |
-| Queen's Gambit Accepted (d4) | ok | - | no lines | no lines |
-| French Defense (e4) | ok | - | no lines | no lines |
-| Caro-Kann Defense (e4) | ok | - | no lines | no lines |
-| Scandinavian Defense (e4) | ok | - | no lines | no lines |
-| Sicilian Defense (e4) | ok | - | no lines | no lines |
-| King's Indian Defense (d4) | - | - | no lines | no lines |
-| Grünfeld Defense (d4) | - | - | no lines | no lines |
-| Nimzo-Indian Defense (d4) | - | - | no lines | no lines |
-| Pirc Defense (e4) | ok | - | no lines | no lines |
-| Modern Defense (e4) | ok | - | no lines | no lines |
-| Alekhine Defense (e4) | ok | - | no lines | no lines |
-| English Opening (c4) | - | - | no lines | no lines |
-| Zukertort Opening (Nf3) | - | - | no lines | no lines |
+| Group | Overview | Wikibooks | Notes | Chapters | Deviations |
+|---|---|---|---|---|---|
+| Italian Game (e4) | - | yes | 0/34 | 0/3 | 0 |
+| Ruy Lopez (e4) | - | yes | 0/26 | 0/2 | 0 |
+| Scotch Game (e4) | - | yes | 0/14 | 0/1 | 0 |
+| Four Knights Game (e4) | - | yes | 0/10 | 0/1 | 0 |
+| King's Gambit (e4) | - | yes | 0/8 | 0/1 | 0 |
+| Vienna Game (e4) | - | yes | 0/8 | 0/1 | 0 |
+| Queen's Gambit Declined (d4) | - | yes | 0/36 | 0/3 | 0 |
+| Catalan Opening (d4) | - | - | 0/12 | 0/1 | 0 |
+| London System (d4) | - | yes | 0/12 | 0/1 | 0 |
+| Colle System (d4) | - | yes | 0/12 | 0/1 | 0 |
+| Benko Gambit (d4) | - | - | no lines | no lines | - |
+| Dutch Defense (d4) | - | - | no lines | no lines | - |
+| Queen's Gambit Accepted (d4) | - | yes | no lines | no lines | - |
+| French Defense (e4) | - | yes | no lines | no lines | - |
+| Caro-Kann Defense (e4) | - | yes | no lines | no lines | - |
+| Scandinavian Defense (e4) | - | yes | no lines | no lines | - |
+| Sicilian Defense (e4) | - | yes | no lines | no lines | - |
+| King's Indian Defense (d4) | - | - | no lines | no lines | - |
+| Grünfeld Defense (d4) | - | - | no lines | no lines | - |
+| Nimzo-Indian Defense (d4) | - | - | no lines | no lines | - |
+| Pirc Defense (e4) | - | yes | no lines | no lines | - |
+| Modern Defense (e4) | - | yes | no lines | no lines | - |
+| Alekhine Defense (e4) | - | yes | no lines | no lines | - |
+| English Opening (c4) | - | - | no lines | no lines | - |
+| Zukertort Opening (Nf3) | - | - | no lines | no lines | - |
 
-### Empty or thin slots, by group
-
-Objectives and counters are empty everywhere, so they are listed once at the end.
-
-**Scotch Game** (black). main lines b06.
-Source: Wikibooks Scotch page (named in the sources doc as not yet found: URL not opened).
-
-**Vienna Game** (black). main lines b09 (thin).
-Source: Wikibooks Vienna (2.Nc3 Nf6) page.
-
-**Catalan Opening** (black). recognition empty; main lines d04.
-Source: none, left unsourced on purpose.
-
-**Benko Gambit** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**King's Indian Attack** (white). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Dutch Defense** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Queen's Gambit Accepted** (black). no lines, so no main-line or counter slots; NEEDS A CHECKED SOURCE: recognition is the generic Queen's Gambit (2.c4) page text, not a QGA page.
-Source: Wikibooks Queen's Gambit page (a QGA page is not listed in the sources doc).
-
-**French Defense** (black). no lines, so no main-line or counter slots.
-Source: Wikibooks French page (covers both sides); Blue Book (Staunton).
-
-**Caro-Kann Defense** (black). no lines, so no main-line or counter slots.
-Source: Wikibooks Caro-Kann page (covers both sides).
-
-**Scandinavian Defense** (black). no lines, so no main-line or counter slots.
-Source: Wikibooks Scandinavian page (covers both sides); Blue Book (Staunton), Centre Counter.
-
-**Sicilian Defense** (black). no lines, so no main-line or counter slots.
-Source: Wikibooks Sicilian page (covers both sides); Blue Book (Staunton).
-
-**King's Indian Defense** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Grünfeld Defense** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Nimzo-Indian Defense** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Pirc Defense** (black). no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Modern Defense** (black). no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Alekhine Defense** (black). no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**English Opening** (white). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**English Opening** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Zukertort Opening** (white). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Zukertort Opening** (black). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Réti Opening** (white). recognition empty; no lines, so no main-line or counter slots.
-Source: no candidate in the sources doc.
-
-**Objectives:** empty in 37 of 37 groups. **Counters:** empty for 28 of 28 lines. Objectives and counters are Chris's; the sources doc has nothing for them (Wikibooks plan text for the same page may help, unchecked).
+Source for the overview, chapters, notes and deviations: written by Claude (marked "* Written by Claude." on screen), every line and deviation checked by `tools/check_lines.mjs` first.
 
 **Needs a checked source:** Queen's Gambit Accepted (recognition is the generic Queen's Gambit (2.c4) page text, not a QGA page).
 

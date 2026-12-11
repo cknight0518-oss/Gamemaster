@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { wikiToPlain, parseWikibooks, pageMoves, deepestPage } from '../../tools/wikibooks_to_lessons.mjs';
+import { wikiToPlain, parseWikibooks, pageMoves, deepestPage, fillLessons } from '../../tools/wikibooks_to_lessons.mjs';
 import { openingGroups } from '../../src/chess/openings.js';
 
 const read = f => fs.readFileSync(new URL('../../content/' + f, import.meta.url), 'utf8');
@@ -38,35 +38,34 @@ test('every page in the file parses with at least one section', () => {
   assert.ok(pages.length >= 20);
   for (const p of pages) assert.ok(p.sections.length >= 1, p.page);
 });
-test('every group with a matching page has at least one source; the Catalan has none', () => {
+test('every group with a matching page has Wikibooks text; the Catalan has none', () => {
   for (const g of groups) {
     const e = lessons.openings[g.id];
     assert.ok(e, g.id);
     const page = g.id === 'b-d4-catalan' ? null : deepestPage(pages, g.prefix);
-    if (page) assert.ok(e.sources && e.sources.length >= 1, g.id + ' has no source');
-    else assert.equal(e.sources, undefined, g.id);
+    if (page) assert.ok(e.wikibooks && e.wikibooks.text, g.id + ' has no Wikibooks text');
+    else assert.equal(e.wikibooks, null, g.id);
   }
-  const cat = lessons.openings['b-d4-catalan'];
-  assert.equal(cat.sources, undefined);
-  assert.equal(cat.recognition, '');
-  assert.ok(Object.values(cat.mainLines).every(v => v === ''));
+  assert.equal(lessons.openings['b-d4-catalan'].wikibooks, null);
 });
-test('sources carry page, url, revision and the slots they filled; those slots are not empty', () => {
-  for (const e of Object.values(lessons.openings)) for (const s of e.sources || []) {
-    assert.ok(s.page && /^https:\/\/en\.wikibooks\.org\//.test(s.url) && s.revision && s.title && s.slots.length, s.page);
-    for (const k of s.slots) assert.ok(k === 'recognition' ? e.recognition : e.mainLines[k.replace('mainLines.', '')], k);
+test('Wikibooks text carries its page, url, revision and title', () => {
+  for (const e of Object.values(lessons.openings)) if (e.wikibooks) {
+    const s = e.wikibooks.source;
+    assert.ok(s && s.page && /^https:\/\/en\.wikibooks\.org\//.test(s.url) && s.revision && s.title, JSON.stringify(s));
+    assert.equal(s.slots, undefined);
   }
 });
-test('no slot text contains wiki markup', () => {
+test('no Wikibooks text contains wiki markup', () => {
   const bad = /\[\[|\]\]|\{\{|\}\}|'''|<\/?[a-z]/i;
-  for (const [id, e] of Object.entries(lessons.openings)) {
-    const texts = [e.recognition, e.objectives, ...Object.values(e.mainLines), ...Object.values(e.counters)];
-    for (const t of texts) assert.ok(!bad.test(t), id + ': ' + (t.match(bad) || [])[0]);
-  }
+  for (const [id, e] of Object.entries(lessons.openings)) if (e.wikibooks) assert.ok(!bad.test(e.wikibooks.text), id + ': ' + (e.wikibooks.text.match(bad) || [])[0]);
 });
-test('objectives and counters are left for the user', () => {
-  for (const e of Object.values(lessons.openings)) {
-    assert.equal(e.objectives, '');
-    assert.ok(Object.values(e.counters).every(v => v === ''));
-  }
+test('fillLessons writes only the wikibooks block and keeps overview and lines', () => {
+  const g = groups.find(x => x.id === 'w-e4-e5');
+  const doc = { version: 2, openings: { [g.id]: { overview: { about: 'mine', by: 'claude' }, wikibooks: null, lines: { w01: { notes: { 1: 'n' } } } } } };
+  fillLessons(doc, [g], JSON.parse(read('repertoire.json')), pages);
+  const e = doc.openings[g.id];
+  assert.deepEqual(e.overview, { about: 'mine', by: 'claude' });
+  assert.deepEqual(e.lines, { w01: { notes: { 1: 'n' } } });
+  assert.ok(e.wikibooks.text.length > 0);
+  assert.equal(e.wikibooks.source.page, deepestPage(pages, g.prefix).page);
 });

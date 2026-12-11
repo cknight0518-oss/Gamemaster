@@ -35,28 +35,38 @@ export function conceptGaps(concepts, motifs, moduleCards) {
   return out;
 }
 
-/** Per opening group: which lesson slots are empty. groups = openingGroups; lessons = content/opening_lessons.json. */
-export function slotGaps(groups, lessons) {
+/**
+ * Per opening group (lessons = content/opening_lessons.json, version 2; lineMoves = {lineId: [san]}): the overview's state
+ * ('empty' unless both about and plan are written, 'thin' when either is under THIN characters), whether Wikibooks text is
+ * shown, and per line the notes written against the line's plies, whether it has chapters, and its deviations.
+ */
+export function slotGaps(groups, lessons, lineMoves = {}) {
   const all = (lessons && lessons.openings) || {};
   return groups.map(g => {
     const L = all[g.id] || {};
-    const state = text => (!filled(text) ? 'empty' : text.trim().length < THIN ? 'thin' : 'ok');
-    const per = key => g.lineIds.map(id => ({ id, state: state((L[key] || {})[id]) }));
-    const main = per('mainLines'), ctr = per('counters');
-    return {
-      id: g.id, name: g.name, side: g.side, first: g.first, lines: g.lineIds.length,
-      recognition: state(L.recognition), objectives: state(L.objectives), mainLines: main, counters: ctr,
-      hasSources: Array.isArray(L.sources) && L.sources.length > 0,
-    };
+    const ov = L.overview || {};
+    const overview = !(filled(ov.about) && filled(ov.plan)) ? 'empty'
+      : (ov.about.trim().length < THIN || ov.plan.trim().length < THIN) ? 'thin' : 'ok';
+    const perLine = g.lineIds.map(id => {
+      const l = (L.lines || {})[id] || {};
+      return {
+        id, notes: Object.values(l.notes || {}).filter(filled).length, plies: (lineMoves[id] || []).length,
+        chapters: Array.isArray(l.chapters) && l.chapters.length > 0, deviations: (l.deviations || []).length,
+      };
+    });
+    return { id: g.id, name: g.name, side: g.side, first: g.first, lines: g.lineIds.length, overview, wikibooks: !!(L.wikibooks && filled(L.wikibooks.text)), perLine };
   });
 }
 
-/** Totals over slotGaps rows: {slots, empty, thin} counting recognition, objectives and each line's two slots. */
+/** Totals over slotGaps rows. */
 export function slotTotals(rows) {
-  let slots = 0, empty = 0, thin = 0;
-  const add = s => { slots++; if (s === 'empty') empty++; else if (s === 'thin') thin++; };
-  for (const r of rows) { add(r.recognition); add(r.objectives); r.mainLines.forEach(x => add(x.state)); r.counters.forEach(x => add(x.state)); }
-  return { slots, empty, thin };
+  const t = { groups: rows.length, overviewOk: 0, overviewThin: 0, wikibooks: 0, notes: 0, plies: 0, lines: 0, chaptered: 0, deviations: 0 };
+  for (const r of rows) {
+    if (r.overview === 'ok') t.overviewOk++; else if (r.overview === 'thin') t.overviewThin++;
+    if (r.wikibooks) t.wikibooks++;
+    for (const l of r.perLine) { t.lines++; t.notes += l.notes; t.plies += l.plies; if (l.chapters) t.chaptered++; t.deviations += l.deviations; }
+  }
+  return t;
 }
 
 const THEMED = new Set(['tactic', 'mate']);
@@ -149,7 +159,6 @@ const LINE_SOURCE_NOTE = 'Lichess opening explorer (terms unverified; pull at bu
 export const NEEDS_CHECK = {
   'n-queens-gambit-accepted': "recognition is the generic Queen's Gambit (2.c4) page text, not a QGA page",
 };
-const OBJ_SOURCE = 'Objectives and counters are Chris\'s; the sources doc has nothing for them (Wikibooks plan text for the same page may help, unchecked)';
 
 export function sourceFor(id) { return Object.prototype.hasOwnProperty.call(GROUP_SOURCES, id) ? GROUP_SOURCES[id] : NONE; }
 
@@ -179,7 +188,8 @@ export function buildReport(content) {
   const cards = new Map(((Array.isArray(content.lessonCards) ? content.lessonCards : (content.lessonCards && content.lessonCards.cards) || []))
     .map(c => ['m' + c.module, c]));
   const cg = conceptGaps(game.concepts, game.motifLessons, cards);
-  const sg = slotGaps(game.openingGroups, content.openingLessons);
+  const repLines = Array.isArray(content.repertoire) ? content.repertoire : content.repertoire.lines;
+  const sg = slotGaps(game.openingGroups, content.openingLessons, Object.fromEntries(repLines.map(l => [l.id, l.moves])));
   const st = slotTotals(sg);
   const hc = hintCoverage(game.drills, game.motifLessons);
   const ct = categoryTotals(hc);
@@ -187,7 +197,7 @@ export function buildReport(content) {
   const stats = {
     concepts: game.concepts.filter(c => c.kind !== 'opening').length, conceptGaps: cg.length,
     noText: cg.filter(c => c.noText).length, noExample: cg.filter(c => c.noExample).length,
-    groups: sg.length, slots: st.slots, slotsEmpty: st.empty, slotsThin: st.thin,
+    groups: sg.length, overviewsWritten: st.overviewOk, notes: st.notes, plies: st.plies,
     groupsNoLines: tg.filter(g => !g.lines).length, groupsOneLine: tg.filter(g => g.lines === 1).length,
     drills: game.drills.length, drillsNoConcept: untaggedDrills(game.drills),
   };
@@ -203,7 +213,8 @@ export function buildReport(content) {
   p('| What | Count |');
   p('|---|---|');
   p(`| Concepts missing text or a worked example | ${stats.conceptGaps} of ${stats.concepts} |`);
-  p(`| Opening lesson slots empty | ${stats.slotsEmpty} of ${stats.slots} (+${stats.slotsThin} thin) |`);
+  p(`| Opening overviews written | ${st.overviewOk} of ${st.groups} (+${st.overviewThin} thin) |`);
+  p(`| Opening move notes written | ${st.notes} of ${st.plies} plies, ${st.chaptered} of ${st.lines} lines with chapters |`);
   p(`| Opening groups with no lines | ${stats.groupsNoLines} of ${stats.groups} |`);
   p(`| Opening groups with one line | ${stats.groupsOneLine} of ${stats.groups} |`);
   const hintable = Object.values(ct).filter(t => t.hintApplies);
@@ -232,37 +243,21 @@ export function buildReport(content) {
 
   p('## 2. Opening lessons');
   p('');
-  p(`${sg.length} groups. Slots: recognition (R), objectives (O), main lines (L, per line) and counters (C, per line). "ok" is filled, "thin" is under ${THIN} characters, "-" is empty. L and C show filled/total.`);
+  p(`${sg.length} groups, lesson format version 2. Overview: "ok" when both "What it is" and "Your plan" are written (each ${THIN}+ characters), "thin" when shorter, "-" when missing. Wikibooks: the recognition text shown under "Read more from Wikibooks". Notes: moves with a note / plies, over the group's lines. Chapters: lines cut into chapters / lines. Deviations: count over the lines.`);
   p('');
-  const fillOf = arr => `${arr.filter(x => x.state === 'ok').length}/${arr.length}`;
+  const sum = (r, k) => r.perLine.reduce((a, l) => a + (typeof l[k] === 'boolean' ? (l[k] ? 1 : 0) : l[k]), 0);
   for (const side of ['white', 'black']) {
-    p(`### ${side === 'white' ? 'White: defenses you meet' : 'Black: openings you meet'}`);
+    p(`### ${side === 'white' ? 'You play White' : 'You play Black'}`);
     p('');
-    p('| Group | R | O | L | C |');
-    p('|---|---|---|---|---|');
-    for (const r of sg.filter(x => x.side === side)) p(`| ${esc(r.name)} (${r.first}) | ${yn(r.recognition)} | ${yn(r.objectives)} | ${r.lines ? fillOf(r.mainLines) : 'no lines'} | ${r.lines ? fillOf(r.counters) : 'no lines'} |`);
-    p('');
-  }
-  p('### Empty or thin slots, by group');
-  p('');
-  p('Objectives and counters are empty everywhere, so they are listed once at the end.');
-  p('');
-  for (const r of sg) {
-    const bits = [];
-    if (r.recognition !== 'ok') bits.push('recognition ' + (r.recognition === 'thin' ? 'thin' : 'empty'));
-    const miss = r.mainLines.filter(x => x.state !== 'ok');
-    if (miss.length) bits.push('main lines ' + miss.map(x => x.id + (x.state === 'thin' ? ' (thin)' : '')).join(', '));
-    if (!r.lines) bits.push('no lines, so no main-line or counter slots');
-    if (NEEDS_CHECK[r.id]) bits.push('NEEDS A CHECKED SOURCE: ' + NEEDS_CHECK[r.id]);
-    if (!bits.length) continue;
-    p(`**${r.name}** (${r.side}). ${bits.join('; ')}.`);
-    p(`Source: ${sourceFor(r.id)}.`);
+    p('| Group | Overview | Wikibooks | Notes | Chapters | Deviations |');
+    p('|---|---|---|---|---|---|');
+    for (const r of sg.filter(x => x.side === side)) {
+      const lines = r.lines ? [`${sum(r, 'notes')}/${sum(r, 'plies')}`, `${sum(r, 'chapters')}/${r.lines}`, String(sum(r, 'deviations'))] : ['no lines', 'no lines', '-'];
+      p(`| ${esc(r.name)} (${r.first}) | ${yn(r.overview)} | ${r.wikibooks ? 'yes' : '-'} | ${lines.join(' | ')} |`);
+    }
     p('');
   }
-  const objEmpty = sg.filter(r => r.objectives === 'empty').length;
-  const ctrEmpty = sg.reduce((a, r) => a + r.counters.filter(x => x.state === 'empty').length, 0);
-  const ctrTotal = sg.reduce((a, r) => a + r.counters.length, 0);
-  p(`**Objectives:** empty in ${objEmpty} of ${sg.length} groups. **Counters:** empty for ${ctrEmpty} of ${ctrTotal} lines. ${OBJ_SOURCE}.`);
+  p('Source for the overview, chapters, notes and deviations: written by Claude (marked "* Written by Claude." on screen), every line and deviation checked by `tools/check_lines.mjs` first.');
   p('');
   const needs = sg.filter(r => NEEDS_CHECK[r.id]);
   if (needs.length) {

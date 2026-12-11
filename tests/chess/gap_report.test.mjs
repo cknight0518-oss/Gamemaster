@@ -18,19 +18,26 @@ test('conceptGaps: motif text and examples come from the motif lesson; cards fro
   assert.deepEqual(g.map(x => [x.id, x.noText, x.noExample]), [['pin', true, true], ['c2', true, true]]);
 });
 
-test('slotGaps and slotTotals: empty, thin and filled slots per group', () => {
-  const long = 'x'.repeat(THIN);
-  const groups = [{ id: 'a', name: 'A', side: 'white', first: 'e4', lineIds: ['l1', 'l2'] }, { id: 'b', name: 'B', side: 'black', first: 'd4', lineIds: [] }];
-  const lessons = { openings: { a: { recognition: long, objectives: '', mainLines: { l1: long, l2: 'Theory table\n\n.' }, counters: { l1: '', l2: '' }, sources: [{}] } } };
-  const rows = slotGaps(groups, lessons);
-  assert.equal(rows[0].recognition, 'ok');
-  assert.equal(rows[0].objectives, 'empty');
-  assert.deepEqual(rows[0].mainLines.map(x => x.state), ['ok', 'thin']);
-  assert.equal(rows[0].hasSources, true);
-  assert.equal(rows[1].recognition, 'empty'); // a group with no lesson entry at all
-  assert.equal(rows[1].mainLines.length, 0);
-  // a: recognition, objectives, 2 main lines, 2 counters = 6 slots (3 empty, 1 thin); b: recognition, objectives = 2 (both empty)
-  assert.deepEqual(slotTotals(rows), { slots: 8, empty: 5, thin: 1 });
+test('slotGaps and slotTotals: overview, wikibooks, and per line notes, chapters and deviations', () => {
+  const long = 'x'.repeat(120);
+  const groups = [{ id: 'a', name: 'A', side: 'white', first: 'e4', lineIds: ['w07'] }, { id: 'b', name: 'B', side: 'black', first: 'd4', lineIds: [] },
+    { id: 'c', name: 'C', side: 'white', first: 'e4', lineIds: ['w01'] }];
+  const lineMoves = { w07: ['e4', 'c5', 'c3', 'Nf6', 'e5', 'Nd5', 'd4', 'cxd4', 'Nf3'], w01: ['e4', 'e5'] };
+  const lessons = { version: 2, openings: {
+    a: { overview: { about: long, plan: long, by: 'claude' }, wikibooks: { text: 'w', source: {} }, lines: {
+      w07: { notes: { 1: 'a', 2: 'b', 3: 'c', 4: 'd', 5: 'e', 6: 'f' }, chapters: [{ title: 't', fromPly: 1, toPly: 9, remember: 'r' }],
+        deviations: [{ atPly: 6, moves: ['Ne4'], note: 'n' }], by: 'claude' } } },
+    c: { overview: { about: 'short', plan: long }, wikibooks: null, lines: {} } } };
+  const rows = slotGaps(groups, lessons, lineMoves);
+  assert.equal(rows[0].overview, 'ok');
+  assert.equal(rows[0].wikibooks, true);
+  assert.deepEqual(rows[0].perLine, [{ id: 'w07', notes: 6, plies: 9, chapters: true, deviations: 1 }]);
+  assert.equal(rows[1].overview, 'empty'); // a group with no lesson entry at all
+  assert.equal(rows[1].wikibooks, false);
+  assert.deepEqual(rows[1].perLine, []);
+  assert.equal(rows[2].overview, 'thin');
+  assert.deepEqual(rows[2].perLine, [{ id: 'w01', notes: 0, plies: 2, chapters: false, deviations: 0 }]);
+  assert.deepEqual(slotTotals(rows), { groups: 3, overviewOk: 1, overviewThin: 1, wikibooks: 1, notes: 6, plies: 11, lines: 2, chaptered: 1, deviations: 1 });
 });
 
 test('hintCoverage: puzzles by motif tip, notes and explanations by category, multiple choice has no hint step', () => {

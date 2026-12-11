@@ -6,6 +6,7 @@ import {
   lineHeading, openingTitle, isYourPly, validateLessonLine,
   testStart, testAutoplay, testAnswer, testSummary,
 } from '../../src/chess/openingpages.js';
+import { migrateLessons } from '../../tools/migrate_opening_lessons.mjs';
 
 const g = { id: 'w-e4-c5', side: 'white', lineIds: ['w06', 'w07'] };
 test('pagesFor: overview, one page per line, test; no lines means overview only', () => {
@@ -70,4 +71,13 @@ test('test run as Black: White moves first by itself; castling compares as SAN',
   assert.equal(testAnswer(s, 'O-O').outcome, 'right');
   s = testAutoplay(testAnswer(s, 'O-O').state).state; // line ends on White's c3: done
   assert.equal(s.done, true);
+});
+test('migrateLessons: recognition becomes wikibooks text with its source; the rest of v1 is dropped', () => {
+  const src = { page: 'P', url: 'u', revision: 'r', title: 'T', slots: ['recognition', 'mainLines.w06'] };
+  const v2 = migrateLessons({ version: 1, openings: {
+    a: { recognition: 'Rec', objectives: '', mainLines: { w06: 'History' }, counters: { w06: '' }, sources: [src] },
+    b: { recognition: '', objectives: '', mainLines: {}, counters: {}, sources: [] } } });
+  assert.equal(v2.version, 2);
+  assert.deepEqual(v2.openings.a, { overview: {}, wikibooks: { text: 'Rec', source: { page: 'P', url: 'u', revision: 'r', title: 'T' } }, lines: {} });
+  assert.deepEqual(v2.openings.b, { overview: {}, wikibooks: null, lines: {} });
 });

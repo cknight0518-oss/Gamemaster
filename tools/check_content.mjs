@@ -1,6 +1,7 @@
 // Validates every bundled position/line with chess.js (puzzles, endgames, intent, openings, repertoire, lesson examples)
 import { Chess } from 'chess.js';
 import fs from 'fs';
+import { validateLessonLine } from '../src/chess/openingpages.js';
 const C = p => JSON.parse(fs.readFileSync(new URL('../content/'+p, import.meta.url)));
 const uciMove = (g,u)=>g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
 let bad=[], n=0, altMate=0, mateThemes=0;
@@ -17,4 +18,13 @@ for (const q of C('intent_questions.json')){ try{ const g=new Chess(); q.moves.f
 for (const o of C('openings_table.json')){ try{ const g=new Chess(); g.loadPgn(o.pgn); }catch(x){ bad.push(['opening',o.family,x.message]); } }
 for (const l of C('repertoire.json').lines){ try{ const g=new Chess(); l.moves.forEach(s=>g.move(s)); }catch(x){ bad.push(['rep',l.id,x.message]); } }
 for (const c of C('lesson_cards.json')){ try{ const g=new Chess(c.example.fen); c.example.solution.forEach(m=> c.example.notation==='uci'?uciMove(g,m):g.move(m)); }catch(x){ bad.push(['card',c.module,x.message]); } }
+// opening lessons (version 2): every lesson line exists in the repertoire and its notes, chapters and deviations fit it
+const repById = new Map(C('repertoire.json').lines.map(l => [l.id, l]));
+const lessons = C('opening_lessons.json');
+if (lessons.version !== 2) bad.push(['lesson', 'version', 'opening_lessons.json is not version 2']);
+for (const [gid, o] of Object.entries(lessons.openings || {})) for (const [lid, ll] of Object.entries(o.lines || {})) {
+  const rl = repById.get(lid);
+  if (!rl) { bad.push(['lesson', gid + '/' + lid, 'no such repertoire line']); continue; }
+  for (const m of validateLessonLine(Chess, rl.moves, ll, rl.side)) bad.push(['lesson', gid + '/' + lid, m]);
+}
 console.log('problems',bad.length, JSON.stringify(bad.slice(0,20)));
