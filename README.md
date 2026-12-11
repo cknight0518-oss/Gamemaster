@@ -4,6 +4,9 @@ A chess trainer that teaches one idea at a time and then drills it: tactics moti
 lessons and practice against the computer, timed Rush runs, and game review with the Stockfish engine. It runs in your
 web browser on your own Windows computer, and your progress stays in that browser.
 
+It also has an AI coach you can ask about any position, which needs Claude to run: see
+[The coach (needs Claude)](#the-coach-needs-claude) below.
+
 ## Setup (Windows 10 or 11)
 
 You need about 200 MB of disk space and an internet connection. Nothing else has to be installed first: the setup
@@ -57,9 +60,25 @@ To use another port, set `GM_APP_PORT` before starting (progress is kept per add
   If another program uses that port, set `GM_APP_PORT` to a free one.
 - **The page says "Gamemaster did not start":** reload it. If it keeps happening, check the internet connection.
 
-### What works differently from the Claude version
-Gamemaster was first made as a Claude artifact. Run from this folder, everything works except the parts that need
-Claude: the **Ask the coach** chat (with read-aloud and dictation) is hidden, and progress isn't synced to an account.
+### The coach (needs Claude)
+Gamemaster has an **Ask the coach** chat, and it's one of the most useful parts of the app. It's on every motif
+lesson and on the **Review a game** screen. Ask it why a move was a mistake, what the idea behind a position is, or
+what to look for next time, by typing or, where your device allows it, by voice; it can read its answers aloud. The
+coach checks its chess facts with the board and the Stockfish engine rather than answering from memory.
+
+The coach is powered by Claude, Anthropic's AI, and only works when Gamemaster is opened inside Claude (the Claude
+app or claude.ai), where it was first built as a Claude artifact. Run from this folder, the panel is still there but
+says **"Coach unavailable here"**; everything else works the same.
+
+To use the coach:
+- **Open the Claude version.** Ask the owner of this repository to share the Gamemaster artifact with you, and open
+  it while signed in to Claude. Progress there is kept in your Claude account, separately from the copy on your
+  computer.
+- **Or connect another AI yourself.** The coach talks to the AI in one place, `src/ui/coach.js` (the `sample`
+  capability it asks for). A developer, or an AI coding assistant, could change that file to call another model or
+  service instead, with your own account and key for it. That's not built in, and the app won't ask for a key.
+
+Progress in the copy on your computer isn't synced to an account either; it stays in the browser.
 
 ---
 
