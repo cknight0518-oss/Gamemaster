@@ -122,5 +122,16 @@ Where the styling lives:
   Mastery (stay on book, depth against line length, drill accuracy) is `src/chess/openstats.js` (`repertoireStat`, `openingStats`),
   shown on the Progress mastery card as a meter per opening that expands to its lines.
 - Rush: the end-of-run review of every miss, with the full line, is in `summary.js`.
+- Line check (built 2026-12-11): `npm run check:lines` (= `node tools/check_lines.mjs`) checks every opening line before it goes in. Each move is
+  replayed with chess.js, scored by Stockfish 19 lite from node_modules at depth 18 (loss = eval before + eval after, for
+  the mover), and looked up in the Lichess masters explorer (no token needed). With `LICHESS_TOKEN` set it also asks the
+  Lichess club database (1600-2000, rapid and classical); the user makes that token, never Claude. A line FAILS on an
+  illegal move or one of the learner's own moves losing 1.5 pawns; it is flagged ("check") for any move losing 0.7, or a
+  move under 5% (or never played) in a position with 50+ master games. Opponent mistakes only warn: the notes must say how
+  to punish them. Pure logic in `tools/linecheck/core.mjs` (tested in `tests/chess/linecheck.test.mjs`); engine and
+  explorer in `tools/linecheck/sources.mjs`, cached in `tools/cache/*.json` (committed, so `--offline` reruns need no
+  network). Default writes `docs/line-check.md`; `--line "e4 c5 c3" --side white` checks one line in the terminal while
+  writing; `--ids`, `--file`, `--depth`, `--offline`, `--no-report`. Exit code 1 when a line fails. Lichess etiquette: one
+  request at a time, 60 s pause on 429. Every line Claude writes must pass this before it goes into content.
 - Gap report: `tools/gap_report.mjs` (counting functions tested in `tests/chess/gap_report.test.mjs`) writes
   `docs/gap-report-2026-12-03.md`: what content still has to be supplied, with candidate sources.
