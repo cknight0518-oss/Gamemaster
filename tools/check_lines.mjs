@@ -1,8 +1,9 @@
 // Check opening lines: legal (chess.js), sound (Stockfish 19 lite) and really played (Lichess masters, and the Lichess
 // club database when a Lichess token is set: LICHESS_TOKEN or the file ~/.lichess_token). See tools/linecheck/ and the "Line check" section of CLAUDE.md.
 //
-//   node tools/check_lines.mjs                      every line in content/repertoire.json -> docs/line-check.md
-//   node tools/check_lines.mjs --ids w06,w07        only these lines
+//   node tools/check_lines.mjs                      every line in content/repertoire.json, and every deviation in
+//                                                   content/opening_lessons.json (id w07/dev@6) -> docs/line-check.md
+//   node tools/check_lines.mjs --ids w06,w07        only these lines (and their deviations)
 //   node tools/check_lines.mjs --file lines.json    lines from another file ({lines:[{id,side,moves}]} or a bare array)
 //   node tools/check_lines.mjs --line "e4 c5 c3 Nf6" --side white   one line, table to the terminal, no report file
 //   --depth N (default 18)   --offline (caches only)   --no-report
@@ -11,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { replay, moveLosses, explorerFor, judgeMove, bookDepth, lineLevel, renderReport, fenKey } from './linecheck/core.mjs';
+import { replay, moveLosses, explorerFor, judgeMove, bookDepth, lineLevel, renderReport, fenKey, deviationLines } from './linecheck/core.mjs';
 import { startEngine, explorer, cache, lichessToken } from './linecheck/sources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,9 +28,14 @@ function loadLines() {
   const file = opt('--file') ? path.resolve(opt('--file')) : path.join(ROOT, 'content', 'repertoire.json');
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
   let lines = Array.isArray(j) ? j : j.lines;
+  if (!opt('--file')) {
+    // the default run also checks every deviation written in the opening lessons (ids like w07/dev@6)
+    const lessons = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'opening_lessons.json'), 'utf8'));
+    lines = lines.concat(deviationLines(lines, lessons));
+  }
   const ids = opt('--ids');
-  if (ids) { const want = new Set(ids.split(',')); lines = lines.filter(l => want.has(l.id)); }
-  return lines.map(l => ({ id: l.id, side: l.side, moves: l.moves, title: l.against ? 'against ' + l.against : l.title }));
+  if (ids) { const want = new Set(ids.split(',')); lines = lines.filter(l => want.has(l.id) || want.has(l.id.split('/')[0])); }
+  return lines.map(l => ({ id: l.id, side: l.side, moves: l.moves, title: l.title || (l.against ? 'against ' + l.against : undefined) }));
 }
 
 async function main() {

@@ -1,7 +1,7 @@
 // tools/linecheck/core.mjs: replay, losses from evaluations, explorer counts, verdicts and the report.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { replay, scoreToCp, moveLosses, explorerFor, judgeMove, bookDepth, lineLevel, renderReport, fenKey, MATE } from '../../tools/linecheck/core.mjs';
+import { replay, scoreToCp, moveLosses, explorerFor, judgeMove, bookDepth, lineLevel, renderReport, fenKey, MATE, deviationLines } from '../../tools/linecheck/core.mjs';
 
 test('replay: legal line gives one ply per move with UCI and mover', () => {
   const r = replay(['e4', 'c5', 'c3']);
@@ -81,4 +81,12 @@ test('lineLevel and renderReport', () => {
 
 test('fenKey drops the move counters', () => {
   assert.equal(fenKey('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'), 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -');
+});
+
+test('deviationLines: each lesson deviation becomes a line to check, named lineId/dev@ply', () => {
+  const rep = [{ id: 'w07', side: 'white', moves: ['e4', 'c5', 'c3', 'Nf6', 'e5', 'Nd5'] }];
+  const lessons = { openings: { g: { lines: { w07: { deviations: [{ atPly: 6, moves: ['Ne4', 'd3'], note: 'n' }] } } } } };
+  assert.deepEqual(deviationLines(rep, lessons), [{ id: 'w07/dev@6', side: 'white', moves: ['e4', 'c5', 'c3', 'Nf6', 'e5', 'Ne4', 'd3'], title: 'deviation 3...Ne4' }]);
+  assert.deepEqual(deviationLines(rep, { openings: { g: { lines: { w07: {} } } } }), []);
+  assert.deepEqual(deviationLines(rep, null), []);
 });

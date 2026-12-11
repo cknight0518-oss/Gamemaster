@@ -114,3 +114,23 @@ export function renderReport(results, { depth, clubOn } = {}) {
   }
   return out.join('\n') + '\n';
 }
+
+/**
+ * Every deviation in the opening lessons (version 2) as a line to check: the main line up to the move before atPly, then
+ * the deviation's moves. id = lineId + '/dev@' + atPly.
+ */
+export function deviationLines(repLines, lessons) {
+  const byId = new Map(repLines.map(l => [l.id, l]));
+  const out = [];
+  for (const o of Object.values((lessons && lessons.openings) || {})) {
+    for (const [lineId, ll] of Object.entries(o.lines || {})) {
+      const rl = byId.get(lineId);
+      if (!rl) continue;
+      for (const d of ll.deviations || []) {
+        const num = Math.ceil(d.atPly / 2) + (d.atPly % 2 ? '.' : '...');
+        out.push({ id: lineId + '/dev@' + d.atPly, side: rl.side, moves: rl.moves.slice(0, d.atPly - 1).concat(d.moves), title: 'deviation ' + num + d.moves[0] });
+      }
+    }
+  }
+  return out;
+}
