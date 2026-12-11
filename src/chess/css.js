@@ -141,6 +141,13 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-lesson p{margin:0 0 .85em;font-size:16px;line-height:1.6}
 .gm-lesson .gm-caption{margin:10px 2px 0;font-size:14px;line-height:1.5;color:${t.muted}}
 .gm-lesson .gm-step{align-self:center;font-size:13px;color:${t.muted};margin-left:4px}
+.gm-optest-line{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;font-size:17px}
+.gm-optest-line .eyebrow{font-size:12px;font-weight:600;color:${t.muted}}
+.gm-optest-board{max-width:520px;margin:0 auto;touch-action:none}
+.gm-optest-say{margin:12px 2px 0;min-height:44px;font-size:15px;line-height:1.5}
+.gm-optest-end{margin-top:12px;padding-top:10px;border-top:1px solid ${t.line}}
+.gm-optest-end h3{margin:0 0 6px;font:800 18px/1.2 ${FONT}}
+.gm-optest-end ul{margin:0;padding-left:20px}
 .gm-review textarea{display:block;width:100%;min-height:150px;padding:12px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:12px;resize:vertical}
 .gm-review input[type=text]{display:block;width:100%;min-height:44px;padding:8px 12px;font:15px ${FONT};color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:12px}

@@ -3,7 +3,7 @@
 import { h, paragraphs } from '../util.js';
 import { byFirst } from './practice.js';
 import { recognitionRows, indexLists } from '../../chess/openings.js';
-import { lessonFor, pagesFor, pageIndex, pageKey, openingTitle, lineHeading } from '../../chess/openingpages.js';
+import { lessonFor, pagesFor, pageIndex, pageKey, openingTitle, lineHeading, chapterAt, noteAt } from '../../chess/openingpages.js';
 import { renderLinePage } from './openingline.js';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -167,6 +167,28 @@ function overviewPage(app, game, group, lesson, host, goTo) {
 }
 
 function testPage(app, game, group, lesson, host) {
-  host.append(h('div', { class: 'card op-test' }, h('p', { class: 'muted' }, 'The test is not built yet.')));
-  return () => {};
+  app.markTaught('op:' + group.id);   // starting the Test puts the opening's drills in the normal queue
+  const card = h('div', { class: 'card op-test' },
+    h('p', { class: 'muted' }, 'Play your moves on the board. The other side plays itself. Two tries a move; nothing is recorded.'));
+  host.append(card);
+  let handle = null;
+  const ready = !app.needsLibs(game) || app.libs.status === 'ok';
+  if (!ready) card.append(app.libs.status === 'error' ? app.libError() : h('p', { class: 'muted' }, 'Loading chess libraries…'));
+  else {
+    const lines = group.lineIds.map(id => {
+      const rep = game.repertoireLine(id) || {};
+      return { id, heading: lineHeading(lesson.lines[id], { id, ...rep }), moves: rep.moves || [] };
+    }).filter(l => l.moves.length);
+    try {
+      handle = game.renderOpeningTest(card, {
+        lines, side: group.side, ...app.ctx('lesson'),
+        hintAt: (id, ply) => { const c = chapterAt((lesson.lines[id] || {}).chapters, ply); return c ? c.chapter.remember : null; },
+        noteAt: (id, ply) => noteAt(lesson.lines[id], ply),
+        onDone: () => {},
+      });
+    } catch (e) { console.error(e); card.append(h('p', { class: 'muted' }, 'This board could not be drawn.')); }
+  }
+  host.append(h('div', { class: 'actions' },
+    h('button', { class: 'btn big block', onClick: () => { if (app.requireLibs(game)) app.go('practice', { side: group.side, groupId: group.id }); } }, 'Practice against the computer')));
+  return () => { if (handle) try { handle.destroy(); } catch (e) { /* */ } };
 }
