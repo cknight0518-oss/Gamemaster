@@ -1,5 +1,5 @@
 // Check opening lines: legal (chess.js), sound (Stockfish 19 lite) and really played (Lichess masters, and the Lichess
-// club database when LICHESS_TOKEN is set). See tools/linecheck/ and the "Line check" section of CLAUDE.md.
+// club database when a Lichess token is set: LICHESS_TOKEN or the file ~/.lichess_token). See tools/linecheck/ and the "Line check" section of CLAUDE.md.
 //
 //   node tools/check_lines.mjs                      every line in content/repertoire.json -> docs/line-check.md
 //   node tools/check_lines.mjs --ids w06,w07        only these lines
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { replay, moveLosses, explorerFor, judgeMove, bookDepth, lineLevel, renderReport, fenKey } from './linecheck/core.mjs';
-import { startEngine, explorer, cache } from './linecheck/sources.mjs';
+import { startEngine, explorer, cache, lichessToken } from './linecheck/sources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -20,7 +20,7 @@ const opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : unde
 const flag = n => args.includes(n);
 const depth = Number(opt('--depth') || 18);
 const offline = flag('--offline');
-const clubOn = !!process.env.LICHESS_TOKEN;
+const clubOn = !!lichessToken();
 
 function loadLines() {
   if (opt('--line')) return [{ id: 'line', side: opt('--side') || 'white', moves: opt('--line').trim().split(/\s+/).filter(s => !/^\d+\.+$/.test(s)).map(s => s.replace(/^\d+\.+/, '')) }];
@@ -84,7 +84,7 @@ async function main() {
   if (opt('--line') || flag('--no-report')) process.stdout.write(md);
   else { fs.writeFileSync(path.join(ROOT, 'docs', 'line-check.md'), md); console.log('wrote docs/line-check.md'); }
   const n = k => results.filter(r => r.level === k).length;
-  console.log(`lines ${results.length}: ok ${n('ok')}, check ${n('warn')}, FAIL ${n('fail')}${clubOn ? '' : ' (club database off: set LICHESS_TOKEN to add it)'}`);
+  console.log(`lines ${results.length}: ok ${n('ok')}, check ${n('warn')}, FAIL ${n('fail')}${clubOn ? '' : ' (club database off: no Lichess token)'}`);
   process.exitCode = n('fail') ? 1 : 0;
 }
 

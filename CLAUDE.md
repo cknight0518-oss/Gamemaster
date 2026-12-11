@@ -45,7 +45,10 @@ the last build, in case it changed elsewhere. Build, test and commit before ever
 - `src/chess/`: the chess game module and board renderer.
 - `src/ui/`: screens, styles, app wiring. `src/main.js` is the entry.
 - `content/`: chess content JSON. Do not rewrite chess content by hand; anything that looks wrong
-  gets reported to the user first. `tools/gamemaster_filter.py` builds `gamemaster_puzzles.json`
+  gets reported to the user first.
+  Exception decided 2026-12-11: opening lesson text (overviews, chapters, move notes, deviations) is written by Claude,
+  marked `by: "claude"` and shown with an asterisk and the footer "* Written by Claude."; every line and deviation must
+  pass `tools/check_lines.mjs` first. Design: `docs/superpowers/specs/2026-12-11-opening-pages-design.md`. `tools/gamemaster_filter.py` builds `gamemaster_puzzles.json`
   from the Lichess puzzle CSV; `tools/add_puzzles.mjs` tops it up from the .zst (existing puzzles kept) and
   `tools/check_puzzles.py` replays every puzzle with `checker/mini_chess.py`.
 - chess.js and cm-chessboard load from jsDelivr at runtime (pinned versions in `src/main.js`).
@@ -124,7 +127,7 @@ Where the styling lives:
 - Rush: the end-of-run review of every miss, with the full line, is in `summary.js`.
 - Line check (built 2026-12-11): `npm run check:lines` (= `node tools/check_lines.mjs`) checks every opening line before it goes in. Each move is
   replayed with chess.js, scored by Stockfish 19 lite from node_modules at depth 18 (loss = eval before + eval after, for
-  the mover), and looked up in the Lichess masters explorer (no token needed). With `LICHESS_TOKEN` set it also asks the
+  the mover), and looked up in the Lichess masters explorer (no token needed). With a Lichess token (`LICHESS_TOKEN`, else the file `~/.lichess_token`, outside the repo) it also asks the
   Lichess club database (1600-2000, rapid and classical); the user makes that token, never Claude. A line FAILS on an
   illegal move or one of the learner's own moves losing 1.5 pawns; it is flagged ("check") for any move losing 0.7, or a
   move under 5% (or never played) in a position with 50+ master games. Opponent mistakes only warn: the notes must say how

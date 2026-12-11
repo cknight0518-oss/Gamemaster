@@ -2,6 +2,7 @@
 // both behind JSON caches in tools/cache/ so reruns are fast and --offline works from the cache alone.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fenKey, scoreToCp } from './core.mjs';
@@ -67,6 +68,13 @@ export function startEngine() {
   };
 }
 
+/** The Lichess token: LICHESS_TOKEN, else the file ~/.lichess_token (outside the project, so it is never committed).
+ *  Only sent to explorer.lichess.org. Returns '' when there is none. */
+export function lichessToken() {
+  if (process.env.LICHESS_TOKEN) return process.env.LICHESS_TOKEN.trim();
+  try { return fs.readFileSync(path.join(os.homedir(), '.lichess_token'), 'utf8').replace(/^\uFEFF/, '').trim(); } catch (e) { return ''; }
+}
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /** One explorer lookup with Lichess's etiquette: one request at a time, wait a minute on 429. Returns trimmed data. */
@@ -74,7 +82,7 @@ async function explorerGet(url, token) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetch(url, { headers: { 'User-Agent': UA, ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
     if (res.status === 429) { console.error('Lichess asked us to slow down; waiting 60 s'); await sleep(60000); continue; }
-    if (res.status === 401) throw new Error('the Lichess explorer refused the request (401): this database needs a LICHESS_TOKEN');
+    if (res.status === 401) throw new Error('the Lichess explorer refused the request (401): this database needs a Lichess token (LICHESS_TOKEN or ~/.lichess_token), or the token was refused');
     if (!res.ok) throw new Error(`the Lichess explorer answered ${res.status}`);
     const j = await res.json();
     return { white: j.white, draws: j.draws, black: j.black, moves: (j.moves || []).map(m => ({ uci: m.uci, san: m.san, white: m.white, draws: m.draws, black: m.black })) };
@@ -82,8 +90,8 @@ async function explorerGet(url, token) {
   throw new Error('the Lichess explorer kept answering 429');
 }
 
-/** Explorer lookups by position. kind 'masters' (no token needed) or 'club' (Lichess games, needs LICHESS_TOKEN). */
-export function explorer(kind, { offline = false, token = process.env.LICHESS_TOKEN } = {}) {
+/** Explorer lookups by position. kind 'masters' (no token needed) or 'club' (Lichess games, needs a token). */
+export function explorer(kind, { offline = false, token = lichessToken() } = {}) {
   const c = cache(kind === 'masters' ? 'explorer-masters' : 'explorer-club');
   const base = kind === 'masters'
     ? 'https://explorer.lichess.org/masters?moves=20&fen='
