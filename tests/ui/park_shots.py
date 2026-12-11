@@ -26,6 +26,8 @@ def main():
                 smoke.route_cdn(ctx); ctx.add_init_script("try{localStorage.setItem('gamemaster.ui.noTutorials','1')}catch(e){}")
                 page = ctx.new_page(); page.goto(smoke.URL); page.wait_for_selector('.home'); smoke.wait_libs(page)
                 page.evaluate("window.__gm.store.update(()=>{const gs=window.__gm.store.gameState('chess');gs.placement={done:true,band:{min:1000,max:1600}};gs.settings.puzzleBand={min:1000,max:1600}})")
+                # every concept taught (as smoke.new_ctx does), so sessions go straight to drills instead of a teaching step
+                page.evaluate("window.__gm.store.update(()=>{const gs=window.__gm.store.gameState('chess');const now=Date.now();gs.concepts=gs.concepts||{};window.__gm.app.game().concepts.forEach(c=>{gs.concepts[c.id]=gs.concepts[c.id]||{taughtAt:now,updatedAt:now}})})")
                 def go(screen, params='{}'):
                     page.evaluate(f"window.__gm.app.go('{screen}',{params})"); page.wait_for_timeout(400)
                 go('home'); shot(page, f'home-{tag}')
@@ -43,6 +45,16 @@ def main():
                     page.locator('.sess-actions .btn.primary').click(); page.wait_for_timeout(120)
                 page.wait_for_selector('.summary'); shot(page, f'summary-{tag}')
                 page.evaluate(smoke.RESTORE)
+                # the opening pages (2026-12-11): the Alapin's Overview, Line 2 at 3.e5 and the Test
+                go('openings', "{side:'white'}"); shot(page, f'openings-{tag}')
+                go('opening', "{groupId:'w-e4-c5',page:'overview'}"); page.wait_for_selector('.op-overview'); page.wait_for_timeout(400); shot(page, f'opening-overview-{tag}')
+                go('opening', "{groupId:'w-e4-c5',page:'w07'}"); page.wait_for_selector('.op-line')
+                for _ in range(5):
+                    page.get_by_role('button', name='Next move').click(); page.wait_for_timeout(150)
+                page.wait_for_timeout(500); shot(page, f'opening-line-{tag}')
+                page.locator('.op-chips button[aria-label="3...Nd5"]').click(); page.wait_for_timeout(200)
+                page.locator('.op-dev').first.click(); page.wait_for_timeout(500); shot(page, f'opening-deviation-{tag}')
+                go('opening', "{groupId:'w-e4-c5',page:'test'}"); page.wait_for_selector('.gm-optest svg.cm-chessboard'); page.wait_for_timeout(1200); shot(page, f'opening-test-{tag}')
                 for name, scr, params in (('train', 'train', '{}'), ('lesson', 'lesson', "{moduleId:'m1',from:'home'}"), ('progress', 'progress', '{}'),
                                           ('settings', 'settings', '{}'), ('placement', 'placement', '{}'), ('own', 'own', '{}'), ('review', 'review', '{}')):
                     go(scr, params); shot(page, f'{name}-{tag}')

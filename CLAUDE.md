@@ -118,17 +118,35 @@ Where the styling lives:
   (opening concepts).
 - Two tries: `src/chess/explain.js` (`triesFor`: two in session and lesson, one in Rush and Placement; `hintFor`, `checkerFacts`,
   `engineReason`). Hints and explanations come only from content, the checker or the engine; what is missing goes in the gap report.
-- Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`; Black also gets a no-lines entry for 1.c4 and 1.Nf3, `b-c4-*` / `b-nf3-*`; `tools/make_opening_skeleton.mjs --add-missing` adds empty lesson slots for new groups). `content/opening_lessons.json` holds the slots recognition,
-  mainLines{lineId}, objectives, counters{lineId} and sources[] per group. `tools/wikibooks_to_lessons.mjs` filled it from
-  `content/gamemaster_wikibooks_openings.txt`; the opening page (`opening.js`, also the Openings index) shows a "From Wikibooks"
-  attribution line (CC BY-SA) under sourced text, and an empty slot reads "Not written yet". Every opening is open (no unlock chain).
-  Mastery (stay on book, depth against line length, drill accuracy) is `src/chess/openstats.js` (`repertoireStat`, `openingStats`),
-  shown on the Progress mastery card as a meter per opening that expands to its lines.
+- Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`; Black also gets a no-lines entry for 1.c4 and 1.Nf3,
+  `b-c4-*` / `b-nf3-*`; `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). Every
+  opening is open (no unlock chain). Mastery (stay on book, depth against line length, drill accuracy) is
+  `src/chess/openstats.js` (`repertoireStat`, `openingStats`), shown on the Progress mastery card as a meter per opening that
+  expands to its lines.
+- Opening pages (built 2026-12-11, design `docs/superpowers/specs/2026-12-11-opening-pages-design.md`):
+  - Content: `content/opening_lessons.json` version 2, per group `{overview: {title?, about, plan, by}, wikibooks: {text,
+    source} | null, lines: {lineId: {title?, chapters: [{title, fromPly, toPly, remember}], notes: {ply: text},
+    deviations: [{atPly, moves, note}], by}}}`. Plies count from 1. `by: "claude"` marks Claude-written text: the screen
+    adds " *" and the footer "* Written by Claude.". `tools/check_content.mjs` validates it (`validateLessonLine`);
+    `tools/wikibooks_to_lessons.mjs` writes only `wikibooks`; `tools/migrate_opening_lessons.mjs` did the v1 to v2 move.
+    Written so far: the Alapin (`w-e4-c5`: w06, w07, w14). The rest read "Not written yet".
+  - Index (`openingsScreen` in `src/ui/screens/opening.js`, `indexLists` in `openings.js`): White "Defenses you meet" and
+    "Other first moves"; Black "Openings you meet" and "Defenses you could play" (`defense` groups).
+  - One opening (`openingScreen`): tabs `.op-tabs` Overview · Line 1..n · Test, the page kept in `params.page` (a stale key
+    opens the Overview). Pure logic in `src/chess/openingpages.js` (pages, chapters, notes, deviations, headings, the
+    Test's state machine). Overview: what it is, your plan, the table rows, Wikibooks text collapsed in `.op-wiki` with its
+    CC BY-SA line, the line list. Line page `src/ui/screens/openingline.js`: board (`game.renderLineStepper`,
+    `src/chess/linestep.js`), ◀ ▶ and arrow keys, move chips `.op-chips`, chapter bar `.op-chapter` / `.op-remember`, note
+    `.op-note`, deviations `.op-dev` and `.op-backline`. Test (`game.renderOpeningTest`, `src/chess/opentest.js`,
+    `.gm-optest*`): every line once, two tries, the chapter's remember as the hint; records nothing. Opening the Test marks
+    the opening taught (`app.markTaught`), which puts its drills in the queue. Smoke group: `run_openings`.
 - Rush: the end-of-run review of every miss, with the full line, is in `summary.js`.
 - Line check (built 2026-12-11): `npm run check:lines` (= `node tools/check_lines.mjs`) checks every opening line before it goes in. Each move is
   replayed with chess.js, scored by Stockfish 19 lite from node_modules at depth 18 (loss = eval before + eval after, for
   the mover), and looked up in the Lichess masters explorer (no token needed). With a Lichess token (`LICHESS_TOKEN`, else the file `~/.lichess_token`, outside the repo) it also asks the
-  Lichess club database (1600-2000, rapid and classical); the user makes that token, never Claude. A line FAILS on an
+  Lichess club database (1600-2000, rapid and classical); the user makes that token, never Claude. The default run also
+  checks every deviation in `content/opening_lessons.json` (ids like `w07/dev@6-Ne4`: the line up to the move before, then
+  the deviation's moves). A line FAILS on an
   illegal move or one of the learner's own moves losing 1.5 pawns; it is flagged ("check") for any move losing 0.7, or a
   move under 5% (or never played) in a position with 50+ master games. Opponent mistakes only warn: the notes must say how
   to punish them. Pure logic in `tools/linecheck/core.mjs` (tested in `tests/chess/linecheck.test.mjs`); engine and

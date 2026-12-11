@@ -106,7 +106,7 @@ export function openingScreen(app, params, host) {
     else if (page.kind === 'line') {
       cleanup = renderLinePage(app, game, group, lesson, page.lineId, pageHost, { n: page.n, count: group.lineIds.length, ...nextOf() });
       claude = (lesson.lines[page.lineId] || {}).by === 'claude';
-    } else { cleanup = testPage(app, game, group, lesson, pageHost); claude = group.lineIds.some(id => (lesson.lines[id] || {}).by === 'claude' && (lesson.lines[id].chapters || []).length); }
+    } else { cleanup = testPage(app, game, group, lesson, pageHost); claude = group.lineIds.some(id => (lesson.lines[id] || {}).by === 'claude'); }
     foot.hidden = !claude;
     if (scroll && wrap.scrollIntoView) wrap.scrollIntoView({ block: 'start' });
   };
@@ -182,8 +182,9 @@ function testPage(app, game, group, lesson, host) {
     try {
       handle = game.renderOpeningTest(card, {
         lines, side: group.side, ...app.ctx('lesson'),
-        hintAt: (id, ply) => { const c = chapterAt((lesson.lines[id] || {}).chapters, ply); return c ? c.chapter.remember : null; },
-        noteAt: (id, ply) => noteAt(lesson.lines[id], ply),
+        // Claude-written text keeps its asterisk here too
+        hintAt: (id, ply) => { const l = lesson.lines[id] || {}; const c = chapterAt(l.chapters, ply); return c ? c.chapter.remember + (l.by === 'claude' ? STAR : '') : null; },
+        noteAt: (id, ply) => { const l = lesson.lines[id] || {}; const n = noteAt(l, ply); return n ? n + (l.by === 'claude' ? STAR : '') : null; },
         onDone: () => {},
       });
     } catch (e) { console.error(e); card.append(h('p', { class: 'muted' }, 'This board could not be drawn.')); }

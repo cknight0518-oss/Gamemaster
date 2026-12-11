@@ -94,7 +94,7 @@ export function renderLinePage(app, game, group, lesson, lineId, host, opts = {}
     const devs = dev ? [] : deviationsAt(ll, ply);
     note.replaceChildren(top, body, ...(devs.length ? [h('div', { class: 'op-devs' }, ...devs.map(d => h('button', {
       type: 'button', class: 'btn op-dev', onClick: () => { dev = d; ply = d.atPly; draw(); },
-    }, 'If ', moveNumber(d.atPly), h('span', { class: 'fig' }, game.formatMove(d.moves[0])), ' instead')))] : []));
+    }, h('span', null, 'If ', moveNumber(d.atPly), h('span', { class: 'fig' }, game.formatMove(d.moves[0])), ' instead'))))] : []));
   }
 
   function drawChips() {
