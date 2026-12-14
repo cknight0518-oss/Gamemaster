@@ -101,7 +101,8 @@ export function sessionScreen(app, params, host) {
   const bar = h('div', { class: 'sess-bar' }, h('div', { class: 'bar' }, barFill));
   const status = h('h1', null, '');
   const prompt = h('p', null, '');
-  const title = h('div', { class: 'sess-title' }, status, prompt);
+  const diagNo = h('div', { class: 'diagno' }); // "Diagram 4": the position's number in this session, never its theme
+  const title = h('div', { class: 'sess-title' }, diagNo, status, prompt);
   const boardHost = h('div', { class: 'boardwrap' });
   const board = h('div', { class: 'sess-board' }, boardHost);
   const fbIcon = h('div', { class: 'ic', 'aria-hidden': 'true' }), fbTitle = h('div', { class: 'ft' }), fbText = h('div', { class: 'fx' });
@@ -186,6 +187,7 @@ export function sessionScreen(app, params, host) {
     barFill.style.width = (kind === 'rush' ? 0 : Math.min(100, (session.index / Math.max(1, total())) * 100)) + '%';
     streakNum.textContent = String(session.streak || 0); pill.classList.toggle('zero', !session.streak);
     prompt.textContent = PROMPTS[drill.type] || '';
+    diagNo.textContent = kind === 'rush' ? '' : `Diagram ${(meta.openEnded ? (meta.carried || 0) : 0) + session.index + 1}`;
     drawWhy(drill, false);
   }
 

@@ -32,7 +32,7 @@ aliases, as they did for Park.
 
 | Token          | Light                    | Dark                     | Use                                         |
 |----------------|--------------------------|--------------------------|---------------------------------------------|
-| `--paper`      | `#EEF0EC`                | `#1B1F24`                | page                                        |
+| `--page`       | `#EEF0EC`                | `#1B1F24`                | page (`--paper` stays the scoresheet sheet)  |
 | `--leaf`       | `#FFFFFF`                | `#22272D`                | raised surfaces: cards, dialogs, board frame |
 | `--ink`        | `#1A1A1A`                | `#E4E6E3`                | text, rules, diagram lines                  |
 | `--ink2`       | `#3A3F44`                | `#C4C9CE`                | secondary text                              |

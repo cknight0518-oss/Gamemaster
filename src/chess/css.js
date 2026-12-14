@@ -1,38 +1,31 @@
-// All CSS the chess module needs: the flat park board in its floating frame, the two cm-chessboard extensions we use
+// All CSS the chess module needs: the Study book board (hatched dark squares, a printed frame), the two cm-chessboard extensions we use
 // (Markers, PromotionDialog), and the components rendered inside a drill (answer buttons, feedback card, lesson, game
-// review). Tokens are the Park table values from the implementation brief; keep them in sync with src/ui/styles.css.
+// review).
 // The shell's own chessboard.css may also be present; nothing here depends on it.
 
-const FONT = '"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const FIG = '"Archivo","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif';
+const FONT = '"PT Serif",Georgia,"Times New Roman",serif';
+const FIG = '"PT Serif","Noto Sans Symbols 2","Segoe UI Symbol",serif';
 
-export const TOKENS = {
-  light: {
-    bg: '#DDDAD3', surface: '#FBFAF7', line: '#E5E2DA', ink: '#1C1F1E', ink2: '#3E4441', muted: '#4E5552',
-    accent: '#1F6B3B', accentInk: '#1F6B3B', pillBg: '#ECEAE3', track: '#E2DFD7', good: '#1F6B3B', goodInk: '#FFFFFF',
-    goodLine: '#B9D3C1', bad: '#D23A2A', badLine: '#EBBDB5', btnBg: '#1F6B3B', btnInk: '#FFFFFF', chalk: '#F4D23E', warn: '#D9861C',
-    frame: '#FAF9F6', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#1F6B3B', badFlash: '#D23A2A',
-    sqLight: '#FFFFFF', sqDark: '#FFFFFF', hatch: '#1A1A1A', halo: '#FFFFFF', pieceEdge: 'none', boardEdge: '#1A1A1A', coordOnLight: '#5E646A', coordOnDark: '#5E646A',
-    shadowBoard: '0 1px 2px rgba(20,30,20,.12),0 12px 24px rgba(20,30,20,.14),0 34px 60px -14px rgba(20,30,20,.32)',
-    shadowMini: '0 1px 2px rgba(20,30,20,.12),0 4px 10px rgba(20,30,20,.14)',
-    shadowSoft: '0 1px 2px rgba(20,30,20,.12),0 8px 18px rgba(20,30,20,.14)',
-    shadowCard: '0 1px 2px rgba(20,30,20,.10),0 10px 22px rgba(20,30,20,.12),0 26px 44px -16px rgba(20,30,20,.24)',
-  },
-  dark: {
-    bg: '#172120', surface: '#222D2A', line: '#34413D', ink: '#ECEFEA', ink2: '#C3CBC6', muted: '#9AA59F',
-    accent: '#4CAF73', accentInk: '#6FCB92', pillBg: '#2B3734', track: '#34413D', good: '#4CAF73', goodInk: '#0B1A10',
-    goodLine: '#2F5A40', bad: '#FF6B57', badLine: '#5A3530', btnBg: '#4CAF73', btnInk: '#0B1A10', chalk: '#F4D23E', warn: '#F0A04B',
-    frame: '#2A3532', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#4CAF73', badFlash: '#FF6B57',
-    sqLight: '#2A3037', sqDark: '#22272D', hatch: '#7E868E', halo: '#22272D', pieceEdge: '#9AA1A8', boardEdge: '#7E868E', coordOnLight: '#9AA1A8', coordOnDark: '#9AA1A8',
-    shadowBoard: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 14px 26px rgba(0,0,0,.35),0 36px 64px -14px rgba(0,0,0,.6)',
-    shadowMini: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)',
-    shadowSoft: 'inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.35)',
-    shadowCard: 'inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.3),0 12px 24px rgba(0,0,0,.30),0 28px 48px -16px rgba(0,0,0,.5)',
-  },
+// Every colour is a reference to the shell's CSS variables (src/ui/styles.css), so a theme change needs no CSS rebuild
+// and a second game reads the same tokens. The fallbacks are the light Study book values, for pages without the shell
+// CSS (the chess browser harness). tests/chess/css_tokens.test.mjs checks every variable here is defined in styles.css.
+const v = (name, fallback) => `var(--${name},${fallback})`;
+export const VARS = {
+  bg: v('page', '#EEF0EC'), surface: v('leaf', '#FFFFFF'), frame: v('leaf', '#FFFFFF'), line: v('rule', '#C9CDD1'),
+  ink: v('ink', '#1A1A1A'), ink2: v('ink2', '#3A3F44'), muted: v('muted', '#5E646A'),
+  accent: v('ink', '#1A1A1A'), accentInk: v('ink', '#1A1A1A'), pillBg: v('page', '#EEF0EC'), track: v('rule', '#C9CDD1'),
+  good: v('good', '#1F6B3B'), goodInk: v('leaf', '#FFFFFF'), goodLine: v('rule', '#C9CDD1'),
+  bad: v('answer', '#C8102E'), badLine: v('answer', '#C8102E'), btnBg: v('answer', '#C8102E'), btnInk: v('answerInk', '#FFFFFF'),
+  chalk: v('ink', '#1A1A1A'), warn: v('muted', '#5E646A'), hint: v('answer', '#C8102E'), lastMove: v('mark', '#1A1A1A'),
+  goodFlash: v('good', '#1F6B3B'), badFlash: v('answer', '#C8102E'),
+  sqLight: v('sqLight', '#FFFFFF'), sqDark: v('sqDark', '#FFFFFF'), hatch: v('hatch', '#1A1A1A'), halo: v('halo', '#FFFFFF'),
+  pieceEdge: v('pieceEdge', 'transparent'), boardEdge: v('boardEdge', '#1A1A1A'), coordOnLight: v('coord', '#5E646A'), coordOnDark: v('coord', '#5E646A'),
+  shadowBoard: 'none', shadowMini: 'none', shadowSoft: 'none', shadowCard: 'none',
 };
 
-export function boardCss(theme) {
-  const t = TOKENS[theme === 'dark' ? 'dark' : 'light'];
+/** The chess CSS. `theme` is accepted for old callers and ignored: the colours follow the page's CSS variables. */
+export function boardCss(theme) { // eslint-disable-line no-unused-vars
+  const t = VARS;
   return `
 /* ===== Gamemaster chess: board ===== */
 .gm-chess{box-sizing:border-box;width:100%;color:${t.ink};font-family:${FONT};-webkit-tap-highlight-color:transparent}
@@ -59,8 +52,8 @@ export function boardCss(theme) {
 /* white pieces get a faint dark edge so they read on the pale squares (brief: white pieces easy to see) */
 /* printed-diagram cut-away: a halo in the dark square's ground colour, so hatching never runs into a piece */
 .cm-chessboard.gm .pieces g[data-piece]{filter:drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}
-${t.pieceEdge === 'none' ? '' : `/* dark board: black pieces get a crisp 1px light-grey outline (four unblurred shadows), then the same cut-away */
-.cm-chessboard.gm .pieces g[data-piece^="b"],.cm-chessboard-draggable-piece[data-piece^="b"]{filter:drop-shadow(1px 0 0 ${t.pieceEdge}) drop-shadow(-1px 0 0 ${t.pieceEdge}) drop-shadow(0 1px 0 ${t.pieceEdge}) drop-shadow(0 -1px 0 ${t.pieceEdge}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}`}
+/* dark board: black pieces get a crisp 1px light-grey outline (four unblurred shadows), then the same cut-away */
+:root[data-theme=dark] .cm-chessboard.gm .pieces g[data-piece^="b"],:root[data-theme=dark] .cm-chessboard-draggable-piece[data-piece^="b"]{filter:drop-shadow(1px 0 0 ${t.pieceEdge}) drop-shadow(-1px 0 0 ${t.pieceEdge}) drop-shadow(0 1px 0 ${t.pieceEdge}) drop-shadow(0 -1px 0 ${t.pieceEdge}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}
 .cm-chessboard-draggable-piece{z-index:30;touch-action:none}
 .cm-chessboard-accessibility.visually-hidden{width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
@@ -69,7 +62,7 @@ ${t.pieceEdge === 'none' ? '' : `/* dark board: black pieces get a crisp 1px lig
 .cm-chessboard .markers .marker.marker-frame{stroke:${t.hint};stroke-width:2.6px;opacity:.95}
 .cm-chessboard .markers .marker.marker-dot{fill:#141814;opacity:.32}
 .cm-chessboard .markers .marker.marker-bevel{fill:#141814;opacity:.34}
-.cm-chessboard .markers .marker.gm-m-last{fill:${t.lastMove};opacity:.42}
+.cm-chessboard .markers .marker.gm-m-last{fill:${t.lastMove};opacity:.14}
 .cm-chessboard .markers .marker.gm-m-good{fill:${t.goodFlash};opacity:.0;animation:gm-flash .95s ease-out forwards}
 .cm-chessboard .markers .marker.gm-m-bad{fill:${t.badFlash};opacity:.0;animation:gm-flash .95s ease-out forwards}
 .cm-chessboard .markers .marker.gm-m-answer{fill:${t.goodFlash};opacity:.5}
@@ -183,24 +176,16 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 }
 
 let styleEl = null;
-let styleTheme = null;
 
-/** Insert/refresh the single <style id="gm-chess-css"> for the given theme. Safe to call on every render. */
-export function installCss(theme) {
-  const th = theme === 'dark' ? 'dark' : 'light';
+/** Insert the single <style id="gm-chess-css"> once. Safe to call on every render; `theme` is ignored (CSS variables). */
+export function installCss(theme) { // eslint-disable-line no-unused-vars
   if (typeof document === 'undefined') return;
-  if (!styleEl || !styleEl.isConnected) {
-    styleEl = document.getElementById('gm-chess-css');
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'gm-chess-css';
-      document.head.appendChild(styleEl);
-    }
-    styleTheme = styleEl.getAttribute('data-theme');
+  if (styleEl && styleEl.isConnected) return;
+  styleEl = document.getElementById('gm-chess-css');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'gm-chess-css';
+    document.head.appendChild(styleEl);
   }
-  if (styleTheme !== th) {
-    styleEl.textContent = boardCss(th);
-    styleEl.setAttribute('data-theme', th);
-    styleTheme = th;
-  }
+  styleEl.textContent = boardCss();
 }

@@ -41,7 +41,7 @@ const html = `<!DOCTYPE html>
 <meta name="theme-color" content="#E6E4DE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
 <style>${css}
 #gm-loading{margin:40vh auto 0;text-align:center;font-family:var(--display);font-weight:800;font-stretch:125%;font-size:24px;color:var(--muted)}
 #gm-loading.err{font-family:system-ui,sans-serif;font-size:16px;color:var(--bad);padding:0 24px}

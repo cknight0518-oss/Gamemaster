@@ -1,4 +1,4 @@
-// Theme resolution. Park table (light) and park at night (dark); the colours live in styles.css and src/chess/css.js.
+// Theme resolution. Study book, light and dark; every colour lives in src/ui/styles.css.
 export function resolveTheme(pref) {
   if (pref === 'light' || pref === 'dark') return pref;
   try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
@@ -9,6 +9,6 @@ export function applyTheme(prefs) {
   r.dataset.theme = t;
   r.dataset.calm = prefs.calm ? '1' : '0';
   const m = document.querySelector('meta[name=theme-color]');
-  if (m) m.setAttribute('content', t === 'dark' ? '#1C2724' : '#E6E4DE');
+  if (m) m.setAttribute('content', t === 'dark' ? '#1B1F24' : '#EEF0EC');
   return t;
 }
