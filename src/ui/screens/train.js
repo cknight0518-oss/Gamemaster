@@ -59,7 +59,7 @@ export function trainScreen(app, params, host) {
   card.append(h('div', { class: 'setrow' }, h('label', null, 'Length', h('small', null, 'Open-ended runs until you finish it')), seg));
   card.append(h('button', { class: 'btn primary block', style: { marginTop: '12px' }, onClick: () => {
     if (!app.requireLibs(game)) return;
-    if (game.id === 'chess' && !app.placementDone(game)) return app.go('placement');
+    if (app.needsPlacement(game)) return app.go('placement');
     const then = { kind: 'learning', moduleId: moduleId || null, length: openEnded ? 100 : length, openEnded };
     const mod = moduleId && app.module(game, moduleId);
     // a concept not yet taught comes first: its teaching step, then drills on it

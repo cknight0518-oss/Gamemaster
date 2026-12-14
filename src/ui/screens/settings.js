@@ -42,7 +42,7 @@ export function settingsScreen(app, params, host) {
       row('Fast mode', sw(P.fastMode, v => { app.setPref('fastMode', v); redraw(); }, 'Fast mode'), 'Skip the demonstration after a correct answer'),
       row('Break nudge', sw(P.breakNudge, v => { app.setPref('breakNudge', v); redraw(); }, 'Break nudge'), 'A reminder every 25 minutes'),
       row('Tour', h('button', { class: 'btn small', onClick: () => { app.tutorial.setEnabled(true); app.toast('The tour will show again.'); } }, 'Show the tour again'), 'The short explainers for Home, Rush, Placement, a quick session and Review a game, each the next time it opens')));
-    if (game.id === 'chess' || (gs.settings && gs.settings.puzzleBand)) {
+    if (game.placement && game.placement.band) { // every game's settings carry a default band, so only the game's own declaration counts
       wrap.append(h('div', { class: 'card', style: { marginTop: '12px' } },
         row('Puzzle band', h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, bandIn('min'), '–', bandIn('max')), (gs.placement && gs.placement.done && gs.placement.estimate ? `Placement estimate ${gs.placement.estimate}. ` : '') + 'Puzzle ratings used in sessions and Rush'),
         row('Placement', h('button', { class: 'btn small', onClick: () => { if (!app.requireLibs(game)) return; app.go('placement'); } }, 'Redo placement'))));

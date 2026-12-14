@@ -110,6 +110,7 @@ export function reviewTool(game) {
   return {
     id: 'review',
     title: 'Review a game',
+    fact: 'Paste a PGN', // the Home row's right-hand text
     render(container, ctx = {}) {
       const deps = game.deps;
       if (!deps) throw new Error('chess: init(deps) has not been called');

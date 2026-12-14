@@ -333,6 +333,16 @@ def run_functional(browser, vp):
     page.get_by_role('switch', name='Show test game').click()
     page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     page.get_by_role('button', name='Coin flip').click(); page.wait_for_selector('.home')
+    # multi-game fixes (Study book, 2026-12-14): placement, the Review row and the Puzzle band come from the game
+    cf = page.evaluate("""()=>({rows:[...document.querySelectorAll('.home .rows .row')].map(r=>r.textContent),
+      start:(document.querySelector('.home .primary-pill')||{}).textContent||'',
+      nav:[...document.querySelectorAll('.topnav button')].map(b=>b.textContent)})""")
+    check(P + 'coin flip: no Review row, no placement, no Review in the top bar',
+          not any('Review' in r or 'PGN' in r for r in cf['rows']) and 'Placement' not in cf['start'] and 'Review a game' not in cf['nav'], str(cf))
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    check(P + 'coin flip: Settings has no Puzzle band or Redo placement',
+          page.get_by_text('Puzzle band').count() == 0 and page.get_by_role('button', name='Redo placement').count() == 0)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     page.get_by_role('button', name='Start session').first.click()
     page.wait_for_selector('.sess button:has-text("Heads")', timeout=5000)
     page.get_by_role('button', name='Heads').click()
