@@ -12,7 +12,7 @@ export const TOKENS = {
     accent: '#1F6B3B', accentInk: '#1F6B3B', pillBg: '#ECEAE3', track: '#E2DFD7', good: '#1F6B3B', goodInk: '#FFFFFF',
     goodLine: '#B9D3C1', bad: '#D23A2A', badLine: '#EBBDB5', btnBg: '#1F6B3B', btnInk: '#FFFFFF', chalk: '#F4D23E', warn: '#D9861C',
     frame: '#FAF9F6', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#1F6B3B', badFlash: '#D23A2A',
-    sqLight: '#EEEBE4', sqDark: '#56645C', coordOnLight: '#56645C', coordOnDark: '#E2E7E3',
+    sqLight: '#FFFFFF', sqDark: '#FFFFFF', hatch: '#1A1A1A', halo: '#FFFFFF', pieceEdge: 'none', boardEdge: '#1A1A1A', coordOnLight: '#5E646A', coordOnDark: '#5E646A',
     shadowBoard: '0 1px 2px rgba(20,30,20,.12),0 12px 24px rgba(20,30,20,.14),0 34px 60px -14px rgba(20,30,20,.32)',
     shadowMini: '0 1px 2px rgba(20,30,20,.12),0 4px 10px rgba(20,30,20,.14)',
     shadowSoft: '0 1px 2px rgba(20,30,20,.12),0 8px 18px rgba(20,30,20,.14)',
@@ -23,7 +23,7 @@ export const TOKENS = {
     accent: '#4CAF73', accentInk: '#6FCB92', pillBg: '#2B3734', track: '#34413D', good: '#4CAF73', goodInk: '#0B1A10',
     goodLine: '#2F5A40', bad: '#FF6B57', badLine: '#5A3530', btnBg: '#4CAF73', btnInk: '#0B1A10', chalk: '#F4D23E', warn: '#F0A04B',
     frame: '#2A3532', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#4CAF73', badFlash: '#FF6B57',
-    sqLight: '#CBD0C8', sqDark: '#46544D', coordOnLight: '#46544D', coordOnDark: '#D5DCD7',
+    sqLight: '#2A3037', sqDark: '#22272D', hatch: '#7E868E', halo: '#22272D', pieceEdge: '#AEB5BC', boardEdge: '#7E868E', coordOnLight: '#9AA1A8', coordOnDark: '#9AA1A8',
     shadowBoard: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 14px 26px rgba(0,0,0,.35),0 36px 64px -14px rgba(0,0,0,.6)',
     shadowMini: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)',
     shadowSoft: 'inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.35)',
@@ -38,24 +38,28 @@ export function boardCss(theme) {
 .gm-chess{box-sizing:border-box;width:100%;color:${t.ink};font-family:${FONT};-webkit-tap-highlight-color:transparent}
 .gm-chess *,.gm-chess *::before,.gm-chess *::after{box-sizing:border-box}
 .gm-board-wrap,.gm-board{box-sizing:border-box}
-.gm-board-wrap{position:relative;width:100%;max-width:640px;margin:0 auto;padding:8px;border-radius:14px;background:${t.frame};
-  box-shadow:${t.shadowBoard};
+.gm-board-wrap{position:relative;width:100%;max-width:640px;margin:0 auto;padding:0;border-radius:0;background:${t.sqLight};
+  border:2px solid ${t.boardEdge};box-shadow:none;
   touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.gm-board-wrap.gm-mini{padding:3px;border-radius:8px;box-shadow:${t.shadowMini}}
+.gm-board-wrap.gm-mini{padding:0;border-radius:0;border-width:1.5px;box-shadow:none}
 .gm-board{width:100%;line-height:0;touch-action:none}
-.gm-board svg.cm-chessboard{display:block;touch-action:none;border-radius:6px;overflow:hidden}
-.gm-mini .gm-board svg.cm-chessboard{border-radius:5px}
+.gm-board svg.cm-chessboard{display:block;touch-action:none;border-radius:0;overflow:hidden}
+.gm-mini .gm-board svg.cm-chessboard{border-radius:0}
 .cm-chessboard.gm .board .square.white{fill:${t.sqLight}}
-.cm-chessboard.gm .board .square.black{fill:${t.sqDark}}
+.cm-chessboard.gm .board .square.black{fill:url(#gm-hatch)}
+#gm-hatch .gm-hatch-bg{fill:${t.sqDark}}
+#gm-hatch .gm-hatch-ln{fill:${t.hatch}}
 .cm-chessboard.gm .board .border,.cm-chessboard.gm .board .border-inner{fill:rgba(0,0,0,0);stroke:none}
 .cm-chessboard .board.input-enabled .square{cursor:pointer}
 .cm-chessboard .coordinates,.cm-chessboard .markers-layer,.cm-chessboard .pieces-layer,.cm-chessboard .markers-top-layer{pointer-events:none}
 .cm-chessboard.gm .coordinates{pointer-events:none;-webkit-user-select:none;user-select:none}
-.cm-chessboard.gm .coordinates .coordinate{font-family:${FONT};font-weight:600;font-stretch:75%;cursor:default}
+.cm-chessboard.gm .coordinates .coordinate{font-family:${FONT};font-style:italic;font-weight:400;cursor:default}
 .cm-chessboard.gm .coordinates .coordinate.black{fill:${t.coordOnDark}}
 .cm-chessboard.gm .coordinates .coordinate.white{fill:${t.coordOnLight}}
 /* white pieces get a faint dark edge so they read on the pale squares (brief: white pieces easy to see) */
-.cm-chessboard.gm .pieces g[data-piece^="w"],.cm-chessboard-draggable-piece[data-piece^="w"]{filter:drop-shadow(0 0 .6px #161616)}
+/* printed-diagram cut-away: a halo in the dark square's ground colour, so hatching never runs into a piece */
+.cm-chessboard.gm .pieces g[data-piece]{filter:drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}
+${t.pieceEdge === 'none' ? '' : `.cm-chessboard.gm .pieces g[data-piece^="b"]{filter:drop-shadow(0 0 .7px ${t.pieceEdge}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}`}
 .cm-chessboard-draggable-piece{z-index:30;touch-action:none}
 .cm-chessboard-accessibility.visually-hidden{width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
