@@ -1753,7 +1753,8 @@ def run_openings(browser, vp):
     # a stale page key falls back to the Overview
     page.evaluate("window.__gm.app.go('opening',{groupId:'w-e4-c5',page:'w99'})"); page.wait_for_selector('.opening .op-tabs')
     check(P + 'a stale page key opens the Overview', page.locator('.op-tabs [aria-current=page]').inner_text() == 'Overview')
-    # an unwritten opening (the French, as White)
+    # an unwritten opening: every opening is written since 2026-12-14, so the French (as White) is blanked in the page
+    page.evaluate("window.__gm.app.game().openingLessons.openings['w-e4-e6']={overview:{},wikibooks:null,lines:{}}")
     page.evaluate("window.__gm.app.go('opening',{groupId:'w-e4-e6',from:'openings'})"); page.wait_for_selector('.opening .op-tabs')
     check(P + 'an unwritten overview reads Not written yet, with no footer', page.locator('.op-overview .notwritten').count() == 2 and not page.locator('.opening .op-foot').is_visible())
     page.locator('.op-tabs button', has_text='Line 1').click(); page.wait_for_selector('.op-line .op-chips')

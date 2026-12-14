@@ -129,7 +129,8 @@ Where the styling lives:
     deviations: [{atPly, moves, note}], by}}}`. Plies count from 1. `by: "claude"` marks Claude-written text: the screen
     adds " *" and the footer "* Written by Claude.". `tools/check_content.mjs` validates it (`validateLessonLine`);
     `tools/wikibooks_to_lessons.mjs` writes only `wikibooks`; `tools/migrate_opening_lessons.mjs` did the v1 to v2 move.
-    Written so far: the Alapin (`w-e4-c5`: w06, w07, w14). The rest read "Not written yet".
+    Written (2026-12-14): an overview for all 39 groups, and chapters, notes and deviations for all 39 lines (w01-w17,
+    b01-b16, d01-d06). Lines w15-w17 and b10-b16 were added then; `b-e4-bishops` and `b-e4-center` are new Black groups.
   - Index (`openingsScreen` in `src/ui/screens/opening.js`, `indexLists` in `openings.js`): White "Defenses you meet" and
     "Other first moves"; Black "Openings you meet" and "Defenses you could play" (`defense` groups).
   - One opening (`openingScreen`): tabs `.op-tabs` Overview · Line 1..n · Test, the page kept in `params.page` (a stale key
