@@ -23,7 +23,7 @@ export const TOKENS = {
     accent: '#4CAF73', accentInk: '#6FCB92', pillBg: '#2B3734', track: '#34413D', good: '#4CAF73', goodInk: '#0B1A10',
     goodLine: '#2F5A40', bad: '#FF6B57', badLine: '#5A3530', btnBg: '#4CAF73', btnInk: '#0B1A10', chalk: '#F4D23E', warn: '#F0A04B',
     frame: '#2A3532', hint: '#F4D23E', lastMove: '#F4D23E', goodFlash: '#4CAF73', badFlash: '#FF6B57',
-    sqLight: '#2A3037', sqDark: '#22272D', hatch: '#7E868E', halo: '#22272D', pieceEdge: '#AEB5BC', boardEdge: '#7E868E', coordOnLight: '#9AA1A8', coordOnDark: '#9AA1A8',
+    sqLight: '#2A3037', sqDark: '#22272D', hatch: '#7E868E', halo: '#22272D', pieceEdge: '#9AA1A8', boardEdge: '#7E868E', coordOnLight: '#9AA1A8', coordOnDark: '#9AA1A8',
     shadowBoard: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 14px 26px rgba(0,0,0,.35),0 36px 64px -14px rgba(0,0,0,.6)',
     shadowMini: 'inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)',
     shadowSoft: 'inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.35)',
@@ -59,7 +59,8 @@ export function boardCss(theme) {
 /* white pieces get a faint dark edge so they read on the pale squares (brief: white pieces easy to see) */
 /* printed-diagram cut-away: a halo in the dark square's ground colour, so hatching never runs into a piece */
 .cm-chessboard.gm .pieces g[data-piece]{filter:drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}
-${t.pieceEdge === 'none' ? '' : `.cm-chessboard.gm .pieces g[data-piece^="b"]{filter:drop-shadow(0 0 .7px ${t.pieceEdge}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}`}
+${t.pieceEdge === 'none' ? '' : `/* dark board: black pieces get a crisp 1px light-grey outline (four unblurred shadows), then the same cut-away */
+.cm-chessboard.gm .pieces g[data-piece^="b"],.cm-chessboard-draggable-piece[data-piece^="b"]{filter:drop-shadow(1px 0 0 ${t.pieceEdge}) drop-shadow(-1px 0 0 ${t.pieceEdge}) drop-shadow(0 1px 0 ${t.pieceEdge}) drop-shadow(0 -1px 0 ${t.pieceEdge}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}`}
 .cm-chessboard-draggable-piece{z-index:30;touch-action:none}
 .cm-chessboard-accessibility.visually-hidden{width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
