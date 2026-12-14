@@ -1,6 +1,6 @@
-// The session scoresheet on a clipboard (ParkSummary): printed fields (Event, Date, Round, Result) and one row per
-// answer, written in ballpoint blue. A missed move is struck through in red pen with a red "?"; a solve under ten
-// seconds gets a blue "!". Rows come from session.results; `sheet` ({your, book}) is there when the game provides
+// The session's answers page (Study book; the markup is still the Park clipboard scoresheet's): printed fields (Event,
+// Date, Round, Result) and one row per answer, like the solutions at the back of a problem book. A missed move is
+// struck through in red with a red "?"; a solve under ten seconds gets an ink "!". Rows come from session.results; `sheet` ({your, book}) is there when the game provides
 // it, and older saves without it show dashes.
 import { h, humanize, fmtDuration } from '../util.js';
 

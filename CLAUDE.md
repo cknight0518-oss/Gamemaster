@@ -68,18 +68,23 @@ the last build, in case it changed elsewhere. Build, test and commit before ever
 
 ## Look and feel
 
-Current direction "Park table" (light) and "park at night" (dark), built 2026-11-18 from the brief at
-https://claude.ai/artifact/FGDypiqjKyDipGHm9qJpxT and the Park/Night artboards in
-https://claude.ai/artifact/SFY4nRodjYX6g7aFJCNsDF. Design doc: `docs/superpowers/specs/2026-11-18-park-table-design.md`.
+Current direction "Study book" (light and dark), built 2026-12-14: an old printed problem book, chosen over two
+deeper-park directions. Design doc: `docs/superpowers/specs/2026-12-14-study-book-design.md` (it replaced "Park table",
+`2026-11-18-park-table-design.md`). Light: page `#EEF0EC`, ink `#1A1A1A`, one red `#C8102E` for the primary action,
+misses and hints. Dark ("Dark B"): page `#1B1F24`, a dark board with grey hatching, black pieces outlined. PT Serif.
 Where the styling lives:
 
-- `src/ui/styles.css`: tokens (CSS variables on `:root` and `:root[data-theme=dark]`; older Walnut names are kept
-  as aliases), the blurred background (`.bokeh-layer`, added once by `app.js`), ground shadows (`.lift`), cards,
-  pill buttons, the session screen, the Rush clock (`.rushclock`), the scoresheet (`.clipboard`, `.scoresheet`)
-  and the summary card (`.sumcard`). Archivo and Noto Sans Symbols 2 load from Google Fonts in `build.mjs`.
-- `src/chess/css.js`: board and drill UI (`.gm-*`), with `TOKENS` that must match the CSS variables. The board is
-  flat squares in a floating frame; `.gm-m-miss` / `.gm-m-book` mark a missed move. `src/chess/review.js` adds
-  its own rules, using the CSS variables.
+- `src/ui/styles.css`: the only set of colour tokens (CSS variables on `:root` and `:root[data-theme=dark]`; Park and
+  Walnut names are aliases in the `:root,:root[data-theme=dark]` block). Flat print: no shadows, the `.bokeh-layer` and
+  `.lift` ground shadows are hidden. The Study book rules sit in a block at the end that overrides the older Park rules
+  (fold them together in a clean-up). The Rush timer keeps the clock's class names (`.rushclock`, `.lcd`, `.pips`) with
+  a red time bar (`.timebar`); the scoresheet keeps `.clipboard` / `.scoresheet` but reads as an answers page.
+  PT Serif and Noto Sans Symbols 2 load from Google Fonts in `build.mjs`.
+- `src/chess/css.js`: board and drill UI (`.gm-*`). `VARS` maps every colour to `var(--token, light fallback)`; there
+  is no second copy of the tokens (`tests/chess/css_tokens.test.mjs` checks each variable exists in both themes). Dark
+  squares are hatched with the SVG pattern `#gm-hatch` (added once by `ensureHosts` in `board.js`); pieces get a halo
+  in the square's ground colour (stacked `drop-shadow`s) so hatching never touches them. Marks are outlines:
+  `.gm-m-answer` solid green, `.gm-m-miss` dashed red. `src/chess/review.js` adds its own rules, using the variables.
 - Screens: Home (`home.js`, warm-up played in place via `athand.js`), session and Rush (`session.js`), summary
   (`summary.js` + `scoresheet.js`), Progress with the module map (`progress.js`).
 - Review a game (`src/chess/review.js`, built 2026-11-20 from the mockup at https://claude.ai/artifact/3nEW4Wp8FRio7VVho6uKSZ):
@@ -90,8 +95,12 @@ Where the styling lives:
   profile name). Coach replies show "14...Nxe5" as "your move 14, ♘xe5" (`splitMoveRefs`, `.gm-mvref`; game moves jump the board).
 - Figurines: `src/chess/figurine.js` (`game.formatMove` / `game.formatLine` for the shell; `.fig` for the font).
 - Review screenshots: `.venv/Scripts/python.exe tests/ui/park_shots.py` (all screens, phone and desktop, light and
-  dark, into `shots/park-*`) and `tests/ui/park_pieces.py` (white pieces on light squares).
+  dark, into `shots/park-*`; the name is older than the look), `tests/ui/study_board.py` (the hatched board, both piece
+  sets, both themes) and `tests/ui/park_pieces.py` (white pieces on light squares).
 - Smoke checks for the look are in `run_park` (`tests/ui/smoke.py run_park` runs just that group).
+- Multi-game: a game declares a placement test with `game.placement` (`{minutes, band}`; `app.needsPlacement`) and its
+  review tools with `game.tools` (`{title, fact, render}`); Home and the top bar build their rows from them. Nothing in
+  `src/ui/` checks `game.id === 'chess'`. The coin-flip test game (`src/ui/dummyGame.js`) must show neither.
 
 ## Board help and Play the computer
 

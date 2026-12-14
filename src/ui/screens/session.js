@@ -119,19 +119,21 @@ export function sessionScreen(app, params, host) {
   if (kind === 'rush') actions.style.display = 'none';
 
   // rush header
-  let clockEl, pipsEl, scoreEl;
+  let clockEl, pipsEl, scoreEl, timeBar;
   if (kind === 'rush') {
-    // The digital chess clock (ParkRush): your face runs on the left, the record to beat sits dimmed on the right,
-    // and the mistakes are three lights on the case.
+    // The Rush timer (Study book): a printed timer, your time and score on the left, the record to beat on the right,
+    // a thin red bar for the time left, and the mistakes as three boxes. (Class names kept from the Park chess clock.)
     clockEl = h('span', { class: 'digits clock', role: 'timer', 'aria-label': 'Time left' }, fmtDuration(RUSH_MS));
     pipsEl = h('span', { class: 'pips', 'aria-label': `0 of ${RUSH_MISSES} mistakes used` }, Array.from({ length: RUSH_MISSES }, () => h('i')));
     scoreEl = h('span', { class: 'lcd-l score' }, 'You, 0 solved');
+    timeBar = h('i', { style: { width: '100%' } });
     title.prepend(h('div', { class: 'rushclock lift' },
       h('div', { class: 'lever-row', 'aria-hidden': 'true' }, h('span', { class: 'lever' })),
       h('div', { class: 'case' },
         h('div', { class: 'lcd you' }, scoreEl, clockEl),
         h('div', { class: 'lcd rec' }, h('span', { class: 'lcd-l' }, 'Record to beat'), h('span', { class: 'digits' }, String(meta.rushHigh || 0))),
-        h('div', { class: 'case-foot' }, h('span', null, 'Gamemaster blitz'), h('span', { class: 'lights' }, h('span', { 'aria-hidden': 'true' }, 'Mistakes'), pipsEl)))));
+        h('div', { class: 'timebar', 'aria-hidden': 'true' }, timeBar),
+        h('div', { class: 'case-foot' }, h('span', null, 'Rush'), h('span', { class: 'lights' }, h('span', { 'aria-hidden': 'true' }, 'Mistakes'), pipsEl)))));
     side.prepend(h('p', { class: 'rush-rules' }, `Each solve starts the next puzzle at once. ${capWord(RUSH_MISSES)} mistakes or a flag at 0:00 ends the run.`));
   }
   const sess = h('div', { class: 'sess' + (kind === 'rush' ? ' rush' : '') }, head, bar, title, board, side, actions);
@@ -343,6 +345,7 @@ export function sessionScreen(app, params, host) {
       const left = RUSH_MS - (Date.now() - rushStart);
       clockEl.textContent = fmtDuration(Math.max(0, left));
       clockEl.classList.toggle('low', left < 15000);
+      timeBar.style.width = Math.max(0, Math.min(100, (left / RUSH_MS) * 100)) + '%';
       if (left <= 0) { clearTimeout(advTimer); finish(); }
     }, 200);
   }

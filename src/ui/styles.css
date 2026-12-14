@@ -1,7 +1,7 @@
 :root{
   /* Study book (light): a printed problem book. Board colours live here too; src/chess/css.js reads them as var(--…). */
   --page:#EEF0EC;--leaf:#FFFFFF;--ink:#1A1A1A;--ink2:#3A3F44;--muted:#5E646A;--rule:#C9CDD1;
-  --answer:#C8102E;--answerInk:#FFFFFF;--good:#1F6B3B;
+  --answer:#C8102E;--answerInk:#FFFFFF;--good:#1F6B3B;--warn:#A8650A;
   --sqLight:#FFFFFF;--sqDark:#FFFFFF;--hatch:#1A1A1A;--halo:#FFFFFF;--pieceEdge:transparent;--boardEdge:#1A1A1A;--coord:#5E646A;
   --mark:#1A1A1A;--markSoft:rgba(26,26,26,.16);
   --display:"PT Serif",Georgia,"Times New Roman",serif;--sym:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;--r:4px;
@@ -13,7 +13,7 @@
 :root[data-theme=dark]{
   /* Study book (dark, "Dark B"): dark page, dark board with grey hatching, black pieces outlined. */
   --page:#1B1F24;--leaf:#22272D;--ink:#E4E6E3;--ink2:#C4C9CE;--muted:#9AA1A8;--rule:#3A4148;
-  --answer:#F0646A;--answerInk:#1B1F24;--good:#6FCB92;
+  --answer:#F0646A;--answerInk:#1B1F24;--good:#6FCB92;--warn:#E3A24A;
   --sqLight:#2A3037;--sqDark:#22272D;--hatch:#7E868E;--halo:#22272D;--pieceEdge:#9AA1A8;--boardEdge:#7E868E;--coord:#9AA1A8;
   --mark:#E4E6E3;--markSoft:rgba(228,230,227,.16);
   --clock:#1A1B1B;--lcd:#C6D9A0;--lcdInk:#16200F;--lever:#3A3C3C;--lampOff:#3E403F;--lcdGlow:0 0 18px rgba(190,225,130,.28);
@@ -571,3 +571,46 @@ input[type=text],input[type=number],textarea,select{border-radius:3px;background
 /* the sticky answer bar on a phone sits on the page colour, so text scrolling under it never shows through */
 .sess-actions{background:var(--page);padding-top:8px;margin-top:-8px}
 @media (min-width:900px){:root{--r:4px}.sess-actions{background:transparent;padding-top:0;margin-top:0}}
+
+/* Rush: a printed timer (the Park chess clock's markup, restyled) */
+.rushclock .lever-row{display:none}
+.rushclock .case{background:none;background-image:none;border-radius:0;box-shadow:none;padding:10px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);gap:6px 16px}
+.rushclock .lcd,.rushclock .lcd.you,:root:not([data-theme=dark]) .rushclock .lcd.you{background:none;background-image:none;box-shadow:none;border-radius:0;padding:0;color:var(--ink)}
+.rushclock .lcd.rec{opacity:1;color:var(--muted);text-align:right;align-items:flex-end}
+.rushclock .lcd-l{font-size:14px;font-weight:400;font-style:italic;color:var(--muted)}
+.rushclock .digits{font-family:var(--display);font-stretch:100%;font-weight:700;letter-spacing:0;font-size:56px;line-height:1}
+.rushclock .clock.low{color:var(--answer)}
+.rushclock .timebar{grid-column:1 / span 2;height:3px;background:var(--rule)}
+.rushclock .timebar i{display:block;height:100%;background:var(--answer);transition:width .25s linear}
+.rushclock .case-foot{font-size:13px;font-weight:400;font-stretch:100%;letter-spacing:0;color:var(--muted);font-style:italic}
+.rushclock .pips i{width:11px;height:11px;border-radius:0;background:transparent;border:1.5px solid var(--ink)}
+.rushclock .pips i.on{background:var(--answer);border-color:var(--answer);box-shadow:none}
+.sess.rush .crumb{font-stretch:100%;letter-spacing:0}
+.sess.rush .sess-title h1{letter-spacing:0}
+
+/* summary: the scoresheet as an answers page (the solutions at the back of the book) */
+.clipboard{background:none;box-shadow:none;border-radius:0;padding:0}
+.clipboard .clip{display:none}
+.scoresheet{background:var(--leaf);color:var(--ink);border-radius:0;box-shadow:none;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.scoresheet .field{border-bottom-color:var(--rule)}
+.scoresheet .head,.scoresheet th{font:italic 400 13px var(--display);font-stretch:100%;letter-spacing:0;color:var(--muted)}
+.scoresheet thead tr{border-top:0;border-bottom:1px solid var(--ink)}
+.scoresheet td.no{font:italic 400 14px var(--display);font-stretch:100%}
+.scoresheet td.mark{font:700 20px var(--display);font-stretch:100%}
+.sumcard h1{letter-spacing:0;font-stretch:100%}
+@media (min-width:900px){.sum-grid .clipboard{transform:none;padding:0}.sumcard h1{letter-spacing:0}}
+.blocks .col i{border-radius:0;background:var(--ink)}
+.mbar i{background:var(--muted)}
+.mbar i.gain{background:var(--ink)}
+.missed button{border-radius:var(--r);box-shadow:none;border:1px solid var(--rule)}
+.missed .mini{border-radius:0}
+.trophy{color:var(--ink)}
+.trophy svg{filter:none}
+.gm-motif .gm-look{border-left-color:var(--ink);border-radius:0;box-shadow:none;background:transparent}
+.gm-motif .gm-stepbox{box-shadow:none;border:1px solid var(--rule);border-radius:var(--r)}
+.op-remember{background:var(--page);border-left:3px solid var(--ink);border-radius:0}
+.op-dots i{border-radius:0}
+.op-dots i.on{background:var(--ink)}
+.nextchip{background:var(--ink);color:var(--leaf)}
+.op-who{text-transform:none;letter-spacing:0;font-style:italic;font-weight:400;font-size:13px}
+:root[data-theme=dark] .summary.full::before,:root[data-theme=dark] .summary.quick::before{display:none}

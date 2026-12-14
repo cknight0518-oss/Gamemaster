@@ -16,7 +16,7 @@ export const VARS = {
   accent: v('ink', '#1A1A1A'), accentInk: v('ink', '#1A1A1A'), pillBg: v('page', '#EEF0EC'), track: v('rule', '#C9CDD1'),
   good: v('good', '#1F6B3B'), goodInk: v('leaf', '#FFFFFF'), goodLine: v('rule', '#C9CDD1'),
   bad: v('answer', '#C8102E'), badLine: v('answer', '#C8102E'), btnBg: v('answer', '#C8102E'), btnInk: v('answerInk', '#FFFFFF'),
-  chalk: v('ink', '#1A1A1A'), warn: v('muted', '#5E646A'), hint: v('answer', '#C8102E'), lastMove: v('mark', '#1A1A1A'),
+  chalk: v('ink', '#1A1A1A'), warn: v('warn', '#A8650A'), hint: v('answer', '#C8102E'), lastMove: v('mark', '#1A1A1A'),
   goodFlash: v('good', '#1F6B3B'), badFlash: v('answer', '#C8102E'),
   sqLight: v('sqLight', '#FFFFFF'), sqDark: v('sqDark', '#FFFFFF'), hatch: v('hatch', '#1A1A1A'), halo: v('halo', '#FFFFFF'),
   pieceEdge: v('pieceEdge', 'transparent'), boardEdge: v('boardEdge', '#1A1A1A'), coordOnLight: v('coord', '#5E646A'), coordOnDark: v('coord', '#5E646A'),
@@ -59,16 +59,17 @@ export function boardCss(theme) { // eslint-disable-line no-unused-vars
 
 /* ===== Markers extension (own colours) ===== */
 .cm-chessboard .markers{pointer-events:none}
-.cm-chessboard .markers .marker.marker-frame{stroke:${t.hint};stroke-width:2.6px;opacity:.95}
-.cm-chessboard .markers .marker.marker-dot{fill:#141814;opacity:.32}
-.cm-chessboard .markers .marker.marker-bevel{fill:#141814;opacity:.34}
+/* print marks: outlines and dots in ink, the answer red only for misses and hints */
+.cm-chessboard .markers .marker.marker-frame{stroke:${t.ink};stroke-width:2.6px;opacity:.9}
+.cm-chessboard .markers .marker.marker-dot{fill:${t.ink};opacity:.4}
+.cm-chessboard .markers .marker.marker-bevel{fill:${t.ink};opacity:.3}
 .cm-chessboard .markers .marker.gm-m-last{fill:${t.lastMove};opacity:.14}
 .cm-chessboard .markers .marker.gm-m-good{fill:${t.goodFlash};opacity:.0;animation:gm-flash .95s ease-out forwards}
 .cm-chessboard .markers .marker.gm-m-bad{fill:${t.badFlash};opacity:.0;animation:gm-flash .95s ease-out forwards}
-.cm-chessboard .markers .marker.gm-m-answer{fill:${t.goodFlash};opacity:.5}
-.cm-chessboard .markers .marker.gm-m-miss{fill:${t.badFlash};opacity:.45}
+.cm-chessboard .markers .marker.gm-m-answer{fill:none;stroke:${t.goodFlash};stroke-width:5px;opacity:1}
+.cm-chessboard .markers .marker.gm-m-miss{fill:none;stroke:${t.badFlash};stroke-width:5px;stroke-dasharray:7 4;opacity:1}
 .cm-chessboard .markers .marker.gm-m-book{fill:none;stroke:${t.chalk};stroke-width:3px}
-.cm-chessboard .markers .marker.gm-m-book-ring{fill:none;stroke:#161616;stroke-opacity:.35;stroke-width:2px}
+.cm-chessboard .markers .marker.gm-m-book-ring{fill:none;stroke:${t.ink};stroke-opacity:.35;stroke-width:2px}
 .cm-chessboard .markers .marker.gm-m-threat{fill:none;stroke:${t.badFlash};stroke-width:3.4px;stroke-dasharray:5 3;opacity:.95}
 .cm-chessboard .markers .marker.gm-m-cap-safe{fill:none;stroke:${t.goodFlash};stroke-width:4px;opacity:.95}
 .cm-chessboard .markers .marker.gm-m-cap-risky{fill:none;stroke:${t.warn};stroke-width:4px;opacity:.95}
@@ -96,7 +97,7 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-opts{display:grid;gap:8px;grid-template-columns:1fr}
 .gm-opts.gm-two{grid-template-columns:1fr 1fr}
 .gm-opt{appearance:none;-webkit-appearance:none;min-height:48px;padding:10px 14px;text-align:left;font:600 15px/1.3 ${FONT};
-  color:${t.ink};background:${t.surface};border:1.5px solid transparent;border-radius:14px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}
+  color:${t.ink};background:${t.surface};border:1.5px solid transparent;border-radius:4px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}
 .gm-opt:hover:not(:disabled){border-color:${t.accent}}
 .gm-opt:focus-visible,.gm-btn:focus-visible,.gm-mv:focus-visible,.gm-chess textarea:focus-visible,.gm-chess input:focus-visible{outline:3px solid ${t.chalk};outline-offset:2px}
 .gm-opt:disabled{cursor:default}
@@ -106,10 +107,10 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-opt.dim{opacity:.55}
 .gm-opt.filed{border-style:dashed;border-color:${t.accent}}
 .gm-opt.sel.filed{border-style:solid}
-.gm-opt-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid ${t.accent};font-size:11px;font-weight:600;letter-spacing:.02em;color:${t.accentInk};vertical-align:1px}
+.gm-opt-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:4px;border:1px solid ${t.accent};font-size:11px;font-weight:600;letter-spacing:.02em;color:${t.accentInk};vertical-align:1px}
 .gm-ask-note{font-weight:500;font-size:13px;color:${t.muted}}
 .gm-opt .gm-key{display:inline-block;min-width:1.4em;margin-right:6px;opacity:.6;font-weight:700}
-.gm-explain{margin-top:14px;padding:14px 16px;border-radius:18px;background:${t.surface};border:0;box-shadow:${t.shadowCard};font-family:${FIG}}
+.gm-explain{margin-top:14px;padding:14px 16px;border-radius:4px;background:${t.surface};border:0;box-shadow:${t.shadowCard};font-family:${FIG}}
 .gm-explain h4{margin:0 0 6px;font:800 20px/1.2 ${FONT};font-stretch:112%;color:${t.ink}}
 .gm-explain.good h4{color:${t.good}}
 .gm-explain.bad h4{color:${t.bad}}
@@ -120,17 +121,17 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 
 /* ===== buttons, lesson, review ===== */
 .gm-play .gm-player{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px;min-height:36px;font-weight:700;font-size:15px}
-.gm-play .gm-clock{font:700 18px/1 ${FONT};font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:8px;background:${t.pillBg};color:${t.ink};min-width:72px;text-align:center}
+.gm-play .gm-clock{font:700 18px/1 ${FONT};font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:4px;background:${t.pillBg};color:${t.ink};min-width:72px;text-align:center}
 .gm-play .gm-clock.run{background:${t.ink};color:${t.surface}}
 .gm-play .gm-clock.low.run{background:${t.bad};color:#fff}
 .gm-play-moves{margin:8px 2px 0;font:500 14px/1.5 ${FIG};color:${t.ink2};white-space:nowrap;overflow-x:auto;min-height:22px}
 .gm-play-end:empty{display:none}
-.gm-bookflag{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px solid ${t.line};background:${t.surface};display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;line-height:1.4}
+.gm-bookflag{margin:10px 0 0;padding:10px 12px;border-radius:4px;border:1px solid ${t.line};background:${t.surface};display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;line-height:1.4}
 .gm-bookflag[hidden]{display:none}
 .gm-bookflag-btns{display:flex;gap:8px;margin-left:auto}
 .gm-ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .gm-btn{appearance:none;-webkit-appearance:none;min-height:44px;min-width:44px;padding:8px 16px;font:600 15px/1.2 ${FONT};
-  color:${t.ink};background:${t.surface};border:0;border-radius:999px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}
+  color:${t.ink};background:${t.surface};border:0;border-radius:4px;box-shadow:${t.shadowSoft};cursor:pointer;touch-action:manipulation}
 .gm-btn:hover:not(:disabled){color:${t.accentInk}}
 .gm-btn:disabled{opacity:.45;cursor:default}
 .gm-btn.primary{background:${t.btnBg};color:${t.btnInk};font-weight:800}
@@ -147,22 +148,22 @@ svg.cm-chessboard .promotion-dialog-group .piece{pointer-events:none}
 .gm-optest-end h3{margin:0 0 6px;font:800 18px/1.2 ${FONT}}
 .gm-optest-end ul{margin:0;padding-left:20px}
 .gm-review textarea{display:block;width:100%;min-height:150px;padding:12px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:12px;resize:vertical}
-.gm-review input[type=text]{display:block;width:100%;min-height:44px;padding:8px 12px;font:15px ${FONT};color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:12px}
+  color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:4px;resize:vertical}
+.gm-review input[type=text]{display:block;width:100%;min-height:44px;padding:8px 12px;font:15px ${FONT};color:${t.ink};background:${t.surface};border:1.5px solid ${t.line};border-radius:4px}
 .gm-review .gm-hint{margin:6px 2px 0;font-size:13px;color:${t.muted}}
-.gm-review .gm-err{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:${t.surface};border:1.5px solid ${t.badLine};color:${t.bad};font-size:14px;line-height:1.45}
+.gm-review .gm-err{margin:10px 0 0;padding:10px 14px;border-radius:4px;background:${t.surface};border:1.5px solid ${t.badLine};color:${t.bad};font-size:14px;line-height:1.45}
 .gm-review .gm-note{margin:10px 0 0;font-size:13px;color:${t.muted}}
 .gm-review .gm-game-head{margin:0 0 10px;font:800 20px/1.2 ${FONT};font-stretch:112%}
 .gm-review .gm-game-meta{margin:0 0 12px;font-size:13px;color:${t.muted}}
 .gm-movelist{display:flex;flex-wrap:wrap;gap:4px 2px;margin:12px 0;max-height:220px;overflow:auto;padding:2px}
 .gm-movelist .gm-num{align-self:center;padding:0 2px 0 6px;font-size:13px;color:${t.muted};font-variant-numeric:tabular-nums}
-.gm-mv{appearance:none;-webkit-appearance:none;min-height:36px;padding:4px 9px;font:600 14px/1 ${FONT};color:${t.ink};background:transparent;border:1.5px solid transparent;border-radius:9px;cursor:pointer}
+.gm-mv{appearance:none;-webkit-appearance:none;min-height:36px;padding:4px 9px;font:600 14px/1 ${FONT};color:${t.ink};background:transparent;border:1.5px solid transparent;border-radius:4px;cursor:pointer}
 .gm-mv:hover{background:${t.pillBg}}
 .gm-mv.cur{background:${t.btnBg};color:${t.btnInk}}
 .gm-mv.marked{box-shadow:inset 0 -3px 0 ${t.hint}}
 .gm-comment{margin:8px 2px;padding:8px 12px;border-left:3px solid ${t.line};font-size:14px;line-height:1.5;color:${t.muted};font-style:italic}
 .gm-marks{list-style:none;margin:10px 0;padding:0}
-.gm-marks li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border:0;border-radius:14px;background:${t.surface};box-shadow:${t.shadowSoft};font-size:14px;line-height:1.45}
+.gm-marks li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border:0;border-radius:4px;background:${t.surface};box-shadow:${t.shadowSoft};font-size:14px;line-height:1.45}
 .gm-marks li .gm-mk-text{flex:1;min-width:0;word-break:break-word}
 .gm-marks li .gm-mk-move{font-weight:700}
 .gm-marks li button{flex:none}
