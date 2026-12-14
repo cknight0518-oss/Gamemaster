@@ -269,24 +269,25 @@
               "note": "3...Bg4 is a club favorite and a mistake: after 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 your queen and bishop both hit f7. Morphy's Opera Game started this way."
             },
             {
-              "atPly": 6,
+              "atPly": 8,
               "moves": [
-                "Nf6",
-                "dxe5",
-                "Nxe4",
-                "Qd5"
+                "Be7",
+                "Nc3",
+                "Nf6"
               ],
-              "note": "3...Nf6 attacks e4. Take on e5 first: after 4...Nxe4, 5.Qd5 hits the knight and f7 at once."
+              "note": "4...Be7 only changes the move order: 5.Nc3 Nf6 brings you back to the line."
             },
             {
-              "atPly": 6,
+              "atPly": 8,
               "moves": [
-                "Nd7",
-                "Bc4",
-                "c6",
-                "O-O"
+                "c5",
+                "Bb5+",
+                "Bd7",
+                "Bxd7+",
+                "Qxd7",
+                "Nf5"
               ],
-              "note": "3...Nd7 keeps e5 guarded. Put your bishop on c4, aiming at f7, and castle."
+              "note": "4...c5 kicks your knight but leaves a hole on d5 and a weak pawn on d6. Check on b5 to swap bishops, then 7.Nf5 puts the knight on a strong square, eyeing d6."
             }
           ],
           "by": "claude"
@@ -418,6 +419,16 @@
           },
           "deviations": [
             {
+              "atPly": 4,
+              "moves": [
+                "e6",
+                "d4",
+                "d5",
+                "e5"
+              ],
+              "note": "2...e6 3.d4 d5 4.e5 is the French Advance with c3 already played: see the French."
+            },
+            {
               "atPly": 8,
               "moves": [
                 "cxd4",
@@ -475,14 +486,14 @@
           },
           "deviations": [
             {
-              "atPly": 6,
+              "atPly": 4,
               "moves": [
-                "Ne4",
-                "d3",
-                "Nxf2",
-                "Kxf2"
+                "d6",
+                "d4",
+                "Nf6",
+                "Bd3"
               ],
-              "note": "3...Ne4 is a mistake: after 4.d3 the knight has no safe square. Most club players then give it up with 4...Nxf2 5.Kxf2, and a pawn is not enough for a piece."
+              "note": "2...d6 3.d4 Nf6 attacks e4. Guard it with 4.Bd3; your pawns on c3 and d4 give you the center."
             },
             {
               "atPly": 8,
@@ -671,7 +682,26 @@
             "12": "The knight heads for f5, where it hits d4 again.",
             "13": "Castle. Keep counting attackers and defenders on d4; Na3-c2 or Be3 adds a defender when needed."
           },
-          "deviations": [],
+          "deviations": [
+            {
+              "atPly": 12,
+              "moves": [
+                "Qb6",
+                "O-O"
+              ],
+              "note": "6...Qb6 piles up on d4. Castle with 7.O-O; if Black takes on d4, take back with the c-pawn."
+            },
+            {
+              "atPly": 12,
+              "moves": [
+                "cxd4",
+                "cxd4",
+                "Nge7",
+                "Nc3"
+              ],
+              "note": "6...cxd4: take back with the c-pawn and develop the knight to c3. Your pawns on d4 and e5 still cramp Black."
+            }
+          ],
           "by": "claude"
         }
       }
@@ -781,6 +811,14 @@
                 "Bb5"
               ],
               "note": "4...Nc6 attacks e5. Guard it with 5.Nf3; after 5...Bg4, 6.Bb5 pins the knight that attacks e5."
+            },
+            {
+              "atPly": 12,
+              "moves": [
+                "Ne7",
+                "O-O"
+              ],
+              "note": "6...Ne7 heads for f5 or c6. Nothing changes: castle."
             }
           ],
           "by": "claude"
@@ -841,16 +879,6 @@
             {
               "atPly": 6,
               "moves": [
-                "Qd6",
-                "d4",
-                "Nf6",
-                "Nf3"
-              ],
-              "note": "3...Qd6 is the modern choice. Same plan: d4, Nf3, then Bc4 or Be2 and castle."
-            },
-            {
-              "atPly": 6,
-              "moves": [
                 "Qd8",
                 "d4",
                 "Nf6",
@@ -867,6 +895,16 @@
                 "Nf3"
               ],
               "note": "3...Qe5+ checks. Block with 4.Be2; then Nf3 chases the queen again."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "c6",
+                "Nf3",
+                "Nf6",
+                "Bc4"
+              ],
+              "note": "4...c6 is the club favorite here. It changes little: 5.Nf3 Nf6 6.Bc4, then castle."
             }
           ],
           "by": "claude"
@@ -918,6 +956,16 @@
                 "Nf3"
               ],
               "note": "3...Bg4 (the Portuguese) leaves the pawn for later. 4.Be2 offers a swap; after 4...Bxe2 5.Qxe2 Qxd5 6.Nf3 you are ahead in development."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "Qxd5",
+                "Nc3",
+                "Qa5",
+                "Nf3"
+              ],
+              "note": "3...Qxd5 takes back with the queen. 4.Nc3 Qa5 5.Nf3 reaches the same position as Line 1."
             },
             {
               "atPly": 8,
@@ -987,6 +1035,16 @@
             "11": "Castle. Next h3 and Be3, and watch for Black's breaks ...e5 and ...c5."
           },
           "deviations": [
+            {
+              "atPly": 4,
+              "moves": [
+                "g6",
+                "Nc3",
+                "Bg7",
+                "Nf3"
+              ],
+              "note": "2...g6 leaves out ...Nf6. After 3.Nc3 Bg7 4.Nf3 you reach the Modern: see that opening."
+            },
             {
               "atPly": 6,
               "moves": [
@@ -1064,6 +1122,16 @@
                 "h3"
               ],
               "note": "3...c6 prepares ...d5. Develop with 4.Nf3; after 4...d5, 5.h3 keeps the bishop off g4, and if Black takes on e4 you take back with the knight."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "e6",
+                "Nf3",
+                "Ne7",
+                "Bd3"
+              ],
+              "note": "3...e6 aims for ...Ne7 and ...d5. Develop with 4.Nf3 and 5.Bd3; your center stays bigger."
             }
           ],
           "by": "claude"
@@ -1191,7 +1259,38 @@
             "11": "White castles.",
             "12": "Castle. Next ...a6 and ...Ba7, so that a later d4 or b4 does not hit your bishop with a gain of time."
           },
-          "deviations": [],
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "O-O",
+                "Nf6",
+                "d3",
+                "d6",
+                "c3",
+                "O-O"
+              ],
+              "note": "4.O-O: play ...Nf6 and ...d6 as usual. After 5.d3 d6 6.c3 O-O you have the same position as this line."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Nc3",
+                "Nf6",
+                "d3",
+                "d6"
+              ],
+              "note": "4.Nc3 develops instead of preparing d4. The plan is the same: ...Nf6, ...d6 and castle."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "h3",
+                "O-O"
+              ],
+              "note": "6.h3 keeps your pieces off g4. Castle as usual."
+            }
+          ],
           "by": "claude"
         },
         "b02": {
@@ -1252,6 +1351,14 @@
                 "Kxf7"
               ],
               "note": "5.Ng5 aims at f7. Just castle: after 6.Nxf7 Rxf7 7.Bxf7+ Kxf7 you have two pieces for a rook and a pawn, the better deal in the middlegame."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "h3",
+                "O-O"
+              ],
+              "note": "6.h3 is the most common move here in club games. It stops ...Bg4 and ...Ng4; just castle."
             }
           ],
           "by": "claude"
@@ -1295,7 +1402,7 @@
             "8": "Develop with a threat: your knight attacks e4.",
             "9": "The sharp plan: White strikes in the center at once. In club games this is more common than 5.d3.",
             "10": "Take. If you let White take on e5, your center is gone.",
-            "11": "White pushes past and attacks your knight, the masters' main move. 6.cxd4 is almost as common; see below.",
+            "11": "White pushes past and attacks your knight, the masters' main move. In club games 6.cxd4 is far more common; see below.",
             "12": "Strike back: ...d5 attacks the bishop on c4 and gives your knight a square on e4.",
             "13": "The bishop leaves with a pin on your knight.",
             "14": "Your knight jumps to the center, where it is safe and active.",
@@ -1318,6 +1425,24 @@
                 "Nxd5"
               ],
               "note": "6.cxd4 gives White two center pawns. Check on b4, swap bishops, and break with ...d5: after 9.exd5 Nxd5 White's d4 pawn stands alone."
+            },
+            {
+              "atPly": 13,
+              "moves": [
+                "exf6",
+                "dxc4",
+                "fxg7",
+                "Rg8"
+              ],
+              "note": "7.exf6? lets you take the bishop: 7...dxc4. After 8.fxg7 Rg8 the g7 pawn falls next, your rook gets an open file and White's king is still in the middle."
+            },
+            {
+              "atPly": 17,
+              "moves": [
+                "O-O",
+                "O-O"
+              ],
+              "note": "9.O-O: castle too. Then ...Bg4 or ...f6, as in the line."
             }
           ],
           "by": "claude"
@@ -1370,6 +1495,14 @@
                 "d6"
               ],
               "note": "5.c3 is slow. Develop with ...Nf6 and ...d6, as in Line 1."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "O-O",
+                "d6"
+              ],
+              "note": "5.O-O: play ...d6. If a4 comes, answer ...a6 as in this line."
             }
           ],
           "by": "claude"
@@ -1449,6 +1582,14 @@
                 "Be7"
               ],
               "note": "5.d3 guards e4 first. Push ...b5 and develop the same way: ...Be7, castle, ...d6."
+            },
+            {
+              "atPly": 15,
+              "moves": [
+                "h3",
+                "O-O"
+              ],
+              "note": "8.h3 first: castle. After 9.c3 you have the same position as 8.c3 O-O 9.h3."
             }
           ],
           "by": "claude"
@@ -1594,6 +1735,16 @@
                 "Be7"
               ],
               "note": "6.Bd3 guards e4. Hit back with 6...d5: after 7.exd5 cxd5 the center is yours."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "Nc3",
+                "Bb4",
+                "Bd3",
+                "d5"
+              ],
+              "note": "6.Nc3: pin with ...Bb4, and after 7.Bd3 strike with ...d5. You reach the same position as after 5.Nc3 Bb4 6.Nxc6 bxc6 7.Bd3 d5."
             }
           ],
           "by": "claude"
@@ -1648,6 +1799,34 @@
                 "Bg4"
               ],
               "note": "5.O-O: keep the pawn with ...d6. After 6.c3, 6...Bg4 pins the knight that attacks d4."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Ng5",
+                "Nh6",
+                "Nxf7",
+                "Nxf7",
+                "Bxf7+",
+                "Kxf7",
+                "Qh5+",
+                "g6",
+                "Qxc5",
+                "d6"
+              ],
+              "note": "5.Ng5 aims at f7. Guard it with 5...Nh6: after 6.Nxf7 Nxf7 7.Bxf7+ Kxf7 8.Qh5+ g6 9.Qxc5 d6 the queen must move again and you keep the pawn on d4."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "cxd4",
+                "Bb4+",
+                "Bd2",
+                "Bxd2+",
+                "Nbxd2",
+                "d5"
+              ],
+              "note": "6.cxd4 is White's most common move here. Check on b4, swap bishops and break with ...d5, as in the Italian, Line 3."
             }
           ],
           "by": "claude"
@@ -1701,14 +1880,14 @@
           },
           "deviations": [
             {
-              "atPly": 9,
+              "atPly": 7,
               "moves": [
-                "Nd5",
-                "Be7",
-                "Bf4",
-                "d6"
+                "d3",
+                "d5",
+                "exd5",
+                "Nxd5"
               ],
-              "note": "5.Nd5 (the Belgrade Gambit) leaves the pawn. Keep it simple: 5...Be7 and ...d6, and the pawn is yours for now."
+              "note": "4.d3 is passive. Strike in the center with 4...d5; after 5.exd5 Nxd5 your pieces are free."
             }
           ],
           "by": "claude"
@@ -1754,6 +1933,30 @@
             "16": "Unpin: the queen leaves d8. Next ...Nd8 and ...Ne6 chase the bishop on g5."
           },
           "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "d3",
+                "d6",
+                "O-O",
+                "O-O"
+              ],
+              "note": "5.d3: play ...d6 and castle. After 6.O-O O-O you are back in the line."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Bxc6",
+                "dxc6",
+                "Nxe5",
+                "Qe7",
+                "Nd3",
+                "Bxc3",
+                "dxc3",
+                "Qxe4+"
+              ],
+              "note": "5.Bxc6 dxc6 6.Nxe5 grabs a pawn. 6...Qe7 hits the knight; after 7.Nd3 Bxc3 8.dxc3 Qxe4+ you have it back."
+            },
             {
               "atPly": 13,
               "moves": [
@@ -1809,22 +2012,32 @@
             {
               "atPly": 9,
               "moves": [
-                "O-O",
-                "Nxc3",
-                "dxc3",
-                "f6"
-              ],
-              "note": "5.O-O leaves the pawn. Swap on c3 and hold e5 with 6...f6; you are a pawn up."
-            },
-            {
-              "atPly": 9,
-              "moves": [
                 "Bxf7+",
                 "Kxf7",
                 "Nxe4",
                 "d5"
               ],
               "note": "5.Bxf7+ Kxf7 6.Nxe4 d5: you have the two bishops and the center. Tuck your king away with ...Kg8 later."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "Bxd5",
+                "Qxd5",
+                "Nc3",
+                "Qa5"
+              ],
+              "note": "6.Bxd5? gives you the two bishops. After 6...Qxd5 7.Nc3 Qa5 your queen is safe and your pieces come out fast."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "Bb5",
+                "dxe4",
+                "Nxe5",
+                "Qg5"
+              ],
+              "note": "6.Bb5? lets you take: 6...dxe4. After 7.Nxe5, 7...Qg5 hits the knight on e5 and the pawn on g2 at once."
             }
           ],
           "by": "claude"
@@ -2001,14 +2214,16 @@
           },
           "deviations": [
             {
-              "atPly": 9,
+              "atPly": 7,
               "moves": [
-                "d3",
+                "exd5",
+                "Nxd5",
+                "fxe5",
                 "Nxc3",
                 "bxc3",
-                "d4"
+                "Qh4+"
               ],
-              "note": "5.d3 kicks the knight. Swap it off and push 6...d4 to cramp White."
+              "note": "4.exd5 Nxd5 5.fxe5 Nxc3 6.bxc3 Qh4+: if 7.g3, 7...Qe4+ wins the rook on h1, so White's king has to move."
             },
             {
               "atPly": 9,
@@ -2023,16 +2238,12 @@
               "note": "5.Qf3 attacks your knight and f7. Guard the knight with 5...f5; after 6.d3 Nxc3 7.bxc3, push 7...d4."
             },
             {
-              "atPly": 7,
+              "atPly": 9,
               "moves": [
-                "exd5",
-                "Nxd5",
-                "fxe5",
-                "Nxc3",
-                "bxc3",
-                "Qh4+"
+                "Nxe4",
+                "dxe4"
               ],
-              "note": "4.exd5 Nxd5 5.fxe5 Nxc3 6.bxc3 Qh4+: if 7.g3, 7...Qe4+ wins the rook on h1, so White's king has to move."
+              "note": "5.Nxe4 dxe4 swaps knights. Your pawn on e4 takes f3 and d3 away from White's pieces, so White is slow to develop."
             }
           ],
           "by": "claude"
@@ -2102,6 +2313,16 @@
                 "O-O"
               ],
               "note": "4.Nf3: develop with ...Be7 and castle. 5.Bg5 brings you back to this line, and 5.Bf4 is Line 3."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Nf3",
+                "O-O",
+                "e3",
+                "Nbd7"
+              ],
+              "note": "5.Nf3: castle and play ...Nbd7. After 6.e3 you are back in the line."
             }
           ],
           "by": "claude"
@@ -2143,6 +2364,16 @@
             "12": "Develop and unpin. Next castle, ...Nbd7 and ...Re8."
           },
           "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "Nf3",
+                "Be7",
+                "Bg5",
+                "c6"
+              ],
+              "note": "5.Nf3 instead of 5.Bg5. Same setup: ...Be7, ...c6 and castle."
+            },
             {
               "atPly": 11,
               "moves": [
@@ -2192,7 +2423,30 @@
             "11": "White opens the f1 bishop and guards d4.",
             "12": "Back up d5. Masters more often play ...Nbd7 or ...c5 here (...c6 is about 4%), but ...c6 costs nothing and keeps d5 rock solid. Next ...Nbd7, then ...dxc4 with ...b5, or ...c5, to free your game."
           },
-          "deviations": [],
+          "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "Bg5",
+                "O-O",
+                "e3",
+                "Nbd7"
+              ],
+              "note": "5.Bg5 is Line 1: castle and play ...Nbd7."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "e3",
+                "O-O",
+                "Bd3",
+                "dxc4",
+                "Bxc4",
+                "c5"
+              ],
+              "note": "5.e3 shuts in White's bishop. Castle; after 6.Bd3 take on c4 and hit the center with ...c5."
+            }
+          ],
           "by": "claude"
         }
       }
@@ -2242,7 +2496,28 @@
             "11": "White castles too and leaves c4 hanging.",
             "12": "Take the pawn. White will spend moves winning it back; use them for ...a6, ...b5 or ...c5."
           },
-          "deviations": [],
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "Nc3",
+                "Be7"
+              ],
+              "note": "4.Nc3 is the Queen's Gambit: 4...Be7 is Line 3 there, and Line 1 if 5.Bg5."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Bg5",
+                "Be7",
+                "Nc3",
+                "O-O",
+                "e3",
+                "Nbd7"
+              ],
+              "note": "4.Bg5: develop with ...Be7 and castle. After 5.Nc3 O-O 6.e3 Nbd7 you are in the Queen's Gambit, Line 1."
+            }
+          ],
           "by": "claude"
         }
       }
@@ -2301,6 +2576,26 @@
             "12": "Challenge the bishop: if it takes on d6, your queen takes back with a good center. Castle next."
           },
           "deviations": [
+            {
+              "atPly": 5,
+              "moves": [
+                "Nf3",
+                "e6",
+                "e3",
+                "c5"
+              ],
+              "note": "3.Nf3: play ...e6 and ...c5 the same way. After 4.e3 c5 you are back in the line."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Bd3",
+                "c5",
+                "c3",
+                "Nc6"
+              ],
+              "note": "4.Bd3: hit the center with ...c5 and develop with ...Nc6; ...Bd6 comes next to offer the swap."
+            },
             {
               "atPly": 11,
               "moves": [
@@ -2370,6 +2665,26 @@
             "12": "Develop and face White's bishop. Castle next; when e4 comes, ...cxd4 and ...dxe4 open the center while you are ready."
           },
           "deviations": [
+            {
+              "atPly": 5,
+              "moves": [
+                "Bf4",
+                "e6",
+                "e3",
+                "c5"
+              ],
+              "note": "3.Bf4 is the London System: ...e6 and ...c5 as there."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "c4",
+                "e6",
+                "Nc3",
+                "Be7"
+              ],
+              "note": "3.c4 is the Queen's Gambit: ...e6 and ...Be7, as in Line 3 there."
+            },
             {
               "atPly": 9,
               "moves": [
@@ -2676,6 +2991,16 @@
           },
           "deviations": [
             {
+              "atPly": 5,
+              "moves": [
+                "Nc3",
+                "Nc6",
+                "d3",
+                "Bc5"
+              ],
+              "note": "3.Nc3 Nc6 4.d3 Bc5 is the Vienna, Line 1."
+            },
+            {
               "atPly": 7,
               "moves": [
                 "Nc3",
@@ -2755,6 +3080,16 @@
                 "Nc6"
               ],
               "note": "3.c3 is the Danish Gambit. 3...d5 gives the pawn back and frees your game."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Qd1",
+                "Nf6",
+                "Nc3",
+                "Bb4"
+              ],
+              "note": "4.Qd1 retreats all the way. Develop with ...Nf6, and pin the knight with ...Bb4 when it comes to c3."
             }
           ],
           "by": "claude"
