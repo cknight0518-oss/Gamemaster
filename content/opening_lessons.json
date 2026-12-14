@@ -2958,7 +2958,7 @@
       "overview": {
         "title": "Bishop's Opening",
         "about": "In the Bishop's Opening (2.Bc4) White puts the bishop on c4 before the king's knight comes out, keeping f4 or a quiet d3 in reserve. It often turns into the Italian or the Vienna.",
-        "plan": "Hit e4 with ...Nf6 at once, then develop ...Nc6 and ...Bc5. Once White plays Nf3 you are in the Italian with 4.d3, and the same plan applies: ...d6 and castle.",
+        "plan": "Hit e4 with ...Nf6 at once, then develop ...Nc6 and ...Bc5. Once White plays Nf3 you are in the Italian with 4.d3, and the same plan applies: ...d6 and castle. If White plays 3.Nf3 instead, 3...Nc6 gives the Two Knights; against 4.Ng5 strike with ...d5 and ...Na5 (Line 2).",
         "by": "claude"
       },
       "wikibooks": null,
@@ -3007,6 +3007,98 @@
                 "Bc5"
               ],
               "note": "4.Nc3 Bc5 is the Vienna with Bc4 (Vienna, Line 1): ...d6 and castle next."
+            }
+          ],
+          "by": "claude"
+        },
+        "b17": {
+          "title": "Against 3.Nf3",
+          "chapters": [
+            {
+              "title": "The Bishop's Opening",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "Hit e4 with ...Nf6 at once."
+            },
+            {
+              "title": "Into the Two Knights",
+              "fromPly": 5,
+              "toPly": 6,
+              "remember": "Against 3.Nf3, ...Nc6: the Two Knights."
+            },
+            {
+              "title": "White goes for f7",
+              "fromPly": 7,
+              "toPly": 10,
+              "remember": "Block with ...d5, then ...Na5. Never ...Nxd5."
+            },
+            {
+              "title": "A pawn for time",
+              "fromPly": 11,
+              "toPly": 16,
+              "remember": "...c6 and ...bxc6 chase the bishop; then ...h6 chases the knight."
+            },
+            {
+              "title": "Chase the knight",
+              "fromPly": 17,
+              "toPly": 20,
+              "remember": "...e4 and ...Bd6: your pieces come out with tempo."
+            }
+          ],
+          "notes": {
+            "1": "White's most common first move: a pawn in the center.",
+            "2": "Your answer: a pawn in the center to match White's. It also opens lines for your queen and f8 bishop.",
+            "3": "The Bishop's Opening: the bishop aims at f7 before the knight comes out.",
+            "4": "The Berlin Defense: develop and attack e4.",
+            "5": "White develops the knight instead of guarding e4. Club players choose this 22% of the time.",
+            "6": "Develop and guard e5. This is the Two Knights Defense, reached in another move order.",
+            "7": "Knight and bishop both aim at f7, which only your king guards. Against 4.Nc3, use the fork trick from the Four Knights, Line 3.",
+            "8": "Block the bishop: ...d5 shuts its line to f7 and strikes at the center.",
+            "9": "White takes, and the pawn on d5 now hits your knight on c6.",
+            "10": "Move the knight with a threat: on a5 it attacks the bishop. Never take back with 5...Nxd5: 6.Nxf7 or 6.d4 gives White a dangerous attack (the Fried Liver).",
+            "11": "The bishop steps away with check.",
+            "12": "Block with the pawn. It costs a pawn but wins time.",
+            "13": "White takes the pawn.",
+            "14": "Take back with the b-pawn, hitting the bishop again. You are a pawn down, but your pieces come out fast.",
+            "15": "The bishop goes home, the masters' second choice. In club games 8.Ba4 and 8.Qf3 are more common; see below.",
+            "16": "Kick the knight on g5.",
+            "17": "The knight goes back to f3.",
+            "18": "Kick it again: ...e4 gains more time.",
+            "19": "The knight jumps to the center.",
+            "20": "Develop and aim at the knight on e5. Castle next: your lead in development makes up for the pawn."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "d3",
+                "Bc5"
+              ],
+              "note": "4.d3 Bc5 is the Italian with 4.d3 (Italian, Line 2): ...d6 and castle next."
+            },
+            {
+              "atPly": 15,
+              "moves": [
+                "Ba4",
+                "h6",
+                "Nf3",
+                "e4",
+                "Ne5",
+                "Qd4"
+              ],
+              "note": "8.Ba4? is a mistake. After 8...h6 9.Nf3 e4 10.Ne5, 10...Qd4 hits the knight on e5 and the bishop on a4 at once."
+            },
+            {
+              "atPly": 15,
+              "moves": [
+                "Qf3",
+                "Rb8",
+                "Bd3",
+                "h6",
+                "Ne4",
+                "Nd5"
+              ],
+              "note": "8.Qf3 pins your c6 pawn to the rook on a8. 8...Rb8 steps out of the pin and hits the bishop again; after 9.Bd3 h6 10.Ne4 Nd5 your pieces are active."
             }
           ],
           "by": "claude"

@@ -1007,6 +1007,46 @@
    "movesUnconfirmed": 4
   },
   {
+   "id": "b17",
+   "module": 4,
+   "type": "repertoire",
+   "side": "black",
+   "against": "Bishop's Opening, 3.Nf3 (Two Knights)",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "Nf3",
+    "Nc6",
+    "Ng5",
+    "d5",
+    "exd5",
+    "Na5",
+    "Bb5+",
+    "c6",
+    "dxc6",
+    "bxc6",
+    "Be2",
+    "h6",
+    "Nf3",
+    "e4",
+    "Ne5",
+    "Bd6"
+   ],
+   "note": "...Nc6 gives the Two Knights. Against 4.Ng5 play ...d5 and ...Na5, giving a pawn for quick development.",
+   "tsvAnchor": {
+    "name": "Bishop's Opening: Berlin Defense",
+    "pgn": "1. e4 e5 2. Bc4 Nf6",
+    "match": "prefix"
+   },
+   "movesBeyondTSV": 16,
+   "verification": "legal (move checker); checked by tools/check_lines.mjs 2026-12-14 (Stockfish 19 lite, Lichess masters explorer, Lichess club database 1600-2000)",
+   "confirmedPly": 4,
+   "deepestNamedPosition": "Bishop's Opening: Berlin Defense",
+   "movesUnconfirmed": 16
+  },
+  {
    "id": "b16",
    "module": 4,
    "type": "repertoire",

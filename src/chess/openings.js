@@ -13,7 +13,7 @@ export const BLACK_GROUPS = [
   { id: 'b-e4-four-knights', name: 'Four Knights Game', lineIds: ['b07', 'b13', 'b14'] },
   { id: 'b-e4-kings-gambit', name: "King's Gambit", lineIds: ['b08'] },
   { id: 'b-e4-vienna', name: 'Vienna Game', lineIds: ['b09', 'b12'] },
-  { id: 'b-e4-bishops', name: "Bishop's Opening", lineIds: ['b15'] },
+  { id: 'b-e4-bishops', name: "Bishop's Opening", lineIds: ['b15', 'b17'] },
   { id: 'b-e4-center', name: 'Center Game', lineIds: ['b16'] },
   { id: 'b-d4-qgd', name: "Queen's Gambit Declined", lineIds: ['d01', 'd02', 'd03'] },
   { id: 'b-d4-catalan', name: 'Catalan Opening', lineIds: ['d04'] },
