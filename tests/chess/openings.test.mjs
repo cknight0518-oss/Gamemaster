@@ -22,14 +22,15 @@ test('white groups: by Black reply', () => {
   assert.equal(byId['w-e4-e6'].name, 'French Defense');
   assert.equal(byId['w-e4-c6'].name, 'Caro-Kann Defense');
   assert.equal(byId['w-e4-Nf6'].name, 'Alekhine Defense');
-  for (const id of ['w-e4-e6', 'w-e4-c6', 'w-e4-d5', 'w-e4-d6', 'w-e4-g6', 'w-e4-Nf6']) assert.equal(byId[id].lineIds.length, 1, id);
+  for (const id of ['w-e4-d6', 'w-e4-g6', 'w-e4-Nf6']) assert.equal(byId[id].lineIds.length, 1, id);
+  for (const id of ['w-e4-e6', 'w-e4-c6', 'w-e4-d5']) assert.equal(byId[id].lineIds.length, 2, id);
   assert.deepEqual(byId['w-e4-e5'].prefix.slice(0, 2), ['e4', 'e5']);
 });
 
-test('black groups: fixed table, ten with lines', () => {
+test('black groups: fixed table, twelve with lines', () => {
   const b = groups.filter(g => g.side === 'black' && g.lineIds.length);
-  assert.equal(b.length, 10);
-  assert.deepEqual(byId['b-e4-italian'].lineIds, ['b01', 'b02', 'b03']);
+  assert.equal(b.length, 12);
+  assert.deepEqual(byId['b-e4-italian'].lineIds, ['b01', 'b02', 'b10', 'b03']);
   assert.deepEqual(byId['b-d4-qgd'].lineIds, ['d01', 'd02', 'd03']);
   assert.equal(byId['b-d4-qgd'].name, "Queen's Gambit Declined");
   assert.equal(byId['b-e4-ruy'].first, 'e4');

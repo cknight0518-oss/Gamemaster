@@ -7,12 +7,14 @@ const listOf = (x, key) => (Array.isArray(x) ? x : (x && x[key]) || []);
 
 // Black side: the lines are answers to White's openings, so the grouping is by the opening White plays.
 export const BLACK_GROUPS = [
-  { id: 'b-e4-italian', name: 'Italian Game', lineIds: ['b01', 'b02', 'b03'] },
+  { id: 'b-e4-italian', name: 'Italian Game', lineIds: ['b01', 'b02', 'b10', 'b03'] },
   { id: 'b-e4-ruy', name: 'Ruy Lopez', lineIds: ['b04', 'b05'] },
-  { id: 'b-e4-scotch', name: 'Scotch Game', lineIds: ['b06'] },
-  { id: 'b-e4-four-knights', name: 'Four Knights Game', lineIds: ['b07'] },
+  { id: 'b-e4-scotch', name: 'Scotch Game', lineIds: ['b06', 'b11'] },
+  { id: 'b-e4-four-knights', name: 'Four Knights Game', lineIds: ['b07', 'b13', 'b14'] },
   { id: 'b-e4-kings-gambit', name: "King's Gambit", lineIds: ['b08'] },
-  { id: 'b-e4-vienna', name: 'Vienna Game', lineIds: ['b09'] },
+  { id: 'b-e4-vienna', name: 'Vienna Game', lineIds: ['b09', 'b12'] },
+  { id: 'b-e4-bishops', name: "Bishop's Opening", lineIds: ['b15'] },
+  { id: 'b-e4-center', name: 'Center Game', lineIds: ['b16'] },
   { id: 'b-d4-qgd', name: "Queen's Gambit Declined", lineIds: ['d01', 'd02', 'd03'] },
   { id: 'b-d4-catalan', name: 'Catalan Opening', lineIds: ['d04'] },
   { id: 'b-d4-london', name: 'London System', lineIds: ['d05'] },
