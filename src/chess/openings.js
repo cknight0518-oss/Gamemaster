@@ -27,6 +27,14 @@ export const BLACK_GROUPS = [
   { id: 'b-d4-colle', name: 'Colle System', lineIds: ['d06'] },
   { id: 'b-c4-english-opening', name: 'English Opening', lineIds: ['f01', 'f02', 'f03'] },
   { id: 'b-nf3-zukertort-opening', name: 'Zukertort Opening', lineIds: ['f04', 'f05', 'f06'] },
+  // Defenses Black could play (table ids, so their overviews and Wikibooks text stay attached)
+  { id: 'n-sicilian-defense', name: 'Sicilian Defense', lineIds: ['b18', 'b19', 'b20', 'b21'], defense: true },
+  { id: 'n-french-defense', name: 'French Defense', lineIds: ['b22', 'b23', 'b24', 'b25'], defense: true },
+  { id: 'n-caro-kann-defense', name: 'Caro-Kann Defense', lineIds: ['b26', 'b27', 'b28'], defense: true },
+  { id: 'n-scandinavian-defense', name: 'Scandinavian Defense', lineIds: ['b29', 'b30'], defense: true },
+  { id: 'n-pirc-defense', name: 'Pirc Defense', lineIds: ['b31', 'b32', 'b33'], defense: true },
+  { id: 'n-modern-defense', name: 'Modern Defense', lineIds: ['b34', 'b35'], defense: true },
+  { id: 'n-alekhine-defense', name: 'Alekhine Defense', lineIds: ['b36', 'b37', 'b38'], defense: true },
 ];
 
 function commonPrefix(seqs) {

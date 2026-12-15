@@ -28,9 +28,9 @@ test('white 1.e4 groups: by Black reply', () => {
   assert.deepEqual(byId['w-e4-e5'].prefix.slice(0, 2), ['e4', 'e5']);
 });
 
-test('black groups: fixed table, fourteen with lines', () => {
+test('black groups: fixed table, twenty-one with lines', () => {
   const b = groups.filter(g => g.side === 'black' && g.lineIds.length);
-  assert.equal(b.length, 14);
+  assert.equal(b.length, 21);
   assert.deepEqual(byId['b-e4-italian'].lineIds, ['b01', 'b02', 'b10', 'b03']);
   assert.deepEqual(byId['b-d4-qgd'].lineIds, ['d01', 'd02', 'd03']);
   assert.equal(byId['b-d4-qgd'].name, "Queen's Gambit Declined");
@@ -73,8 +73,7 @@ test('white flank grouping on a made-up repertoire: longest row wins, empty open
 
 test('no-line entries', () => {
   const names = groups.filter(g => !g.lineIds.length).map(g => g.name);
-  for (const n of ['French Defense', 'Caro-Kann Defense', 'Scandinavian Defense', 'Sicilian Defense', "Queen's Gambit Accepted",
-    "King's Indian Defense", 'Grünfeld Defense', 'Nimzo-Indian Defense', 'Dutch Defense', 'Benko Gambit']) assert.ok(names.includes(n), n);
+  for (const n of ["Queen's Gambit Accepted", "King's Indian Defense", 'Grünfeld Defense', 'Nimzo-Indian Defense', 'Dutch Defense', 'Benko Gambit']) assert.ok(names.includes(n), n);
   assert.ok(!names.includes("Queen's Gambit Declined"));
   assert.ok(!names.includes("Petrov's Defense"));
   assert.equal(byId['n-english-opening'].defense, undefined);
@@ -92,6 +91,24 @@ test('Black has one group for 1.c4 and one for 1.Nf3, with the QGD-style lines',
   assert.equal(eng.name, 'English Opening'); assert.equal(eng.first, 'c4'); assert.deepEqual(eng.prefix.slice(0, 2), ['c4', 'e6']);
   assert.equal(zuk.name, 'Zukertort Opening'); assert.equal(zuk.first, 'Nf3'); assert.deepEqual(zuk.prefix.slice(0, 2), ['Nf3', 'd5']);
   assert.equal(groups.filter(g => g.side === 'black' && (g.first === 'c4' || g.first === 'Nf3')).length, 2);
+});
+
+test('Black defenses against 1.e4 have lines, keep the table ids and are flagged defense', () => {
+  const want = {
+    'n-sicilian-defense': ['Sicilian Defense', ['b18', 'b19', 'b20', 'b21'], ['e4', 'c5']],
+    'n-french-defense': ['French Defense', ['b22', 'b23', 'b24', 'b25'], ['e4', 'e6', 'd4', 'd5']],
+    'n-caro-kann-defense': ['Caro-Kann Defense', ['b26', 'b27', 'b28'], ['e4', 'c6', 'd4', 'd5']],
+    'n-scandinavian-defense': ['Scandinavian Defense', ['b29', 'b30'], ['e4', 'd5', 'exd5', 'Qxd5']],
+    'n-pirc-defense': ['Pirc Defense', ['b31', 'b32', 'b33'], ['e4', 'd6', 'd4', 'Nf6', 'Nc3', 'g6']],
+    'n-modern-defense': ['Modern Defense', ['b34', 'b35'], ['e4', 'g6', 'd4', 'Bg7']],
+    'n-alekhine-defense': ['Alekhine Defense', ['b36', 'b37', 'b38'], ['e4', 'Nf6']],
+  };
+  for (const [id, [name, ids, prefix]] of Object.entries(want)) {
+    const g = byId[id];
+    assert.ok(g, id);
+    assert.equal(g.name, name); assert.deepEqual(g.lineIds, ids); assert.deepEqual(g.prefix, prefix, id);
+    assert.equal(g.side, 'black'); assert.equal(g.defense, true); assert.equal(g.first, 'e4');
+  }
 });
 
 test('every repertoire line is in exactly one group', () => {

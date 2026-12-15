@@ -119,7 +119,9 @@ Where the styling lives:
 - Two tries: `src/chess/explain.js` (`triesFor`: two in session and lesson, one in Rush and Placement; `hintFor`, `checkerFacts`,
   `engineReason`). Hints and explanations come only from content, the checker or the engine; what is missing goes in the gap report.
 - Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`; Black's answers to 1.c4 and 1.Nf3 are
-  `b-c4-english-opening` (f01-f03) and `b-nf3-zukertort-opening` (f04-f06), QGD-style with ...e6 and ...d5; `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). White's
+  `b-c4-english-opening` (f01-f03) and `b-nf3-zukertort-opening` (f04-f06), QGD-style with ...e6 and ...d5. Black's defenses are `BLACK_GROUPS` entries with `defense: true` under the table's
+  id (`n-sicilian-defense` b18-b21, `n-french-defense` b22-b25, `n-caro-kann-defense` b26-b28, `n-scandinavian-defense`
+  b29-b30, `n-pirc-defense` b31-b33, `n-modern-defense` b34-b35, `n-alekhine-defense` b36-b38); `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). White's
   1.e4 lines group by Black's reply (`w-e4-c5` ...); White's 1.c4 and 1.Nf3 lines group by the longest white table row they
   start with, under the table's id (`n-english-opening`, `n-kings-indian-attack` for 1.Nf3 d5 2.g3, `n-reti-opening` for
   1.Nf3 d5 2.c4, `n-zukertort-opening` for the other 1.Nf3 lines). A table opening with no line keeps its no-line entry. Every
