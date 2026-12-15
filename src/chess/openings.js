@@ -1,11 +1,17 @@
 // Opening groups: the repertoire lines gathered by the opening they belong to, plus table openings the user has no
 // line for yet. Pure data, no chess.js.
 //   group = {id, side:'white'|'black', first, name, lineIds:[], defense?:true, prefix:[san]}
+// White's 1.e4 lines group by Black's reply (w-e4-c5 ...). White's flank lines (1.c4, 1.Nf3) group by the table opening
+// they start with, the longest table row that is a prefix of the line (1.Nf3 d5 2.g3 is the King's Indian Attack, not
+// the Zukertort), under the table's id (n-english-opening ...). Black's lines group by BLACK_GROUPS.
 import { pgnToSan, slug } from './drills.js';
+
+const FLANK_FIRST = new Set(['c4', 'Nf3']); // White first moves whose openings come from the table
 
 const listOf = (x, key) => (Array.isArray(x) ? x : (x && x[key]) || []);
 
-// Black side: the lines are answers to White's openings, so the grouping is by the opening White plays.
+// Black side: the lines are answers to White's openings, so the grouping is by the opening White plays. Entries with a
+// table id (n-*, b-c4-*, b-nf3-*) fill the table's no-line entry of that id; defense:true for a defense Black chooses.
 export const BLACK_GROUPS = [
   { id: 'b-e4-italian', name: 'Italian Game', lineIds: ['b01', 'b02', 'b10', 'b03'] },
   { id: 'b-e4-ruy', name: 'Ruy Lopez', lineIds: ['b04', 'b05'] },
@@ -37,9 +43,18 @@ export function openingGroups(repertoire, openingsTable) {
   const groups = [];
   const prefixOf = ids => commonPrefix(ids.map(id => lineById.get(id).moves));
 
+  // White flank lines: by the longest white table row (first move 1.c4 or 1.Nf3) that the line starts with
+  const flankRows = rows.filter(x => x.r.side === 'white' && FLANK_FIRST.has(x.moves[0]));
+  const flankOf = new Map(); // line id -> table row
+  for (const l of lines.filter(l => l.side === 'white' && FLANK_FIRST.has(l.moves[0]))) {
+    let best = null;
+    for (const x of flankRows) if (x.moves.every((m, i) => l.moves[i] === m) && (!best || x.moves.length > best.moves.length)) best = x;
+    if (best) flankOf.set(l.id, best);
+  }
+
   // White: by Black's reply
   const white = new Map();
-  for (const l of lines.filter(l => l.side === 'white')) {
+  for (const l of lines.filter(l => l.side === 'white' && !flankOf.has(l.id))) {
     const key = l.moves[0] + '|' + l.moves[1];
     if (!white.has(key)) white.set(key, { first: l.moves[0], reply: l.moves[1], lineIds: [] });
     white.get(key).lineIds.push(l.id);
@@ -66,11 +81,16 @@ export function openingGroups(repertoire, openingsTable) {
     const ids = b.lineIds.filter(id => lineById.has(id));
     if (!ids.length) continue;
     const prefix = prefixOf(ids);
-    groups.push({ id: b.id, side: 'black', first: prefix[0], name: b.name, lineIds: ids, prefix });
+    const g = { id: b.id, side: 'black', first: prefix[0], name: b.name, lineIds: ids, prefix };
+    if (b.defense) g.defense = true;
+    groups.push(g);
   }
 
-  // Table openings without a line yet
-  for (const { r, moves } of rows) {
+  // Table openings: White's flank openings with their lines, and the openings without a line yet
+  const taken = new Set(groups.map(g => g.id));
+  const push = g => { if (!taken.has(g.id)) { taken.add(g.id); groups.push(g); } };
+  for (const x of rows) {
+    const { r, moves } = x;
     const first = moves[0];
     let defense = false;
     if (r.side === 'black') {
@@ -78,13 +98,14 @@ export function openingGroups(repertoire, openingsTable) {
       const d4 = first === 'd4' && !(moves[1] === 'd5' && moves[2] === 'c4' && moves[3] === 'e6'); // that one is the QGD group
       if (!e4 && !d4) continue;
       defense = true;
-    } else if (first !== 'c4' && first !== 'Nf3') continue;
-    const g = { id: 'n-' + slug(r.family), side: defense ? 'black' : 'white', first, name: r.family, lineIds: [], prefix: moves };
+    } else if (!FLANK_FIRST.has(first)) continue;
+    const lineIds = defense ? [] : lines.filter(l => flankOf.get(l.id) === x).map(l => l.id);
+    const g = { id: 'n-' + slug(r.family), side: defense ? 'black' : 'white', first, name: r.family, lineIds, prefix: lineIds.length ? prefixOf(lineIds) : moves };
     if (defense) g.defense = true;
-    groups.push(g);
+    push(g);
     // Black also has to answer White's flank first moves (1.c4, 1.Nf3): one entry each, named as the table names the move
     if (!defense && moves.length === 1) {
-      groups.push({ id: `b-${first.toLowerCase()}-${slug(r.family)}`, side: 'black', first, name: r.family, lineIds: [], prefix: moves });
+      push({ id: `b-${first.toLowerCase()}-${slug(r.family)}`, side: 'black', first, name: r.family, lineIds: [], prefix: moves });
     }
   }
   return groups;

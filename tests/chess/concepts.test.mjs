@@ -66,7 +66,7 @@ test('game concepts, groups, lessons, open module', () => {
   assert.equal(game.conceptById('m3-lucena').moduleId, 'm3');
   assert.deepEqual(game.conceptsFor('m2').map(c => c.id), ['backRankMate', 'smotheredMate', 'mateIn1', 'mateIn2', 'mateIn3']);
   assert.ok(game.conceptsFor('m4').some(c => c.id === 'op:w-e4-e5' && c.kind === 'opening'));
-  assert.equal(game.conceptsFor('m4').filter(c => c.kind === 'opening').length, 20);
+  assert.equal(game.conceptsFor('m4').filter(c => c.kind === 'opening').length, 24);
   assert.ok(game.openingGroups.length > 20);
   assert.ok(game.openingLessons.openings['w-e4-e5']);
   assert.equal(game.modules.find(m => m.id === 'm4').open, true);

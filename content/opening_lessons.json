@@ -2718,7 +2718,213 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "w22": {
+          "title": "Against the French setup",
+          "chapters": [
+            {
+              "title": "The setup",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "Nf3, g3, Bg2: the same start against almost everything."
+            },
+            {
+              "title": "Castle, d3, Nbd2",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "Castle, d3 and Nbd2 prepare e4."
+            },
+            {
+              "title": "Strike with e4",
+              "fromPly": 13,
+              "toPly": 15,
+              "remember": "e4 and Re1; then e5 cramps Black and starts your kingside attack."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight. It controls e5 and d4 and keeps every option open.",
+            "2": "Black takes the center.",
+            "3": "The King's Indian Attack: fianchetto and set up behind your pawns before you hit the center.",
+            "4": "Black develops.",
+            "5": "The bishop on the long diagonal presses on d5.",
+            "6": "Black backs up d5 with ...e6, a French-style setup. The c8 bishop is now behind Black's pawns.",
+            "7": "Castle early; the king is safe behind the g2 bishop.",
+            "8": "Black develops and gets ready to castle.",
+            "9": "d3 prepares e4 and frees the c1 bishop.",
+            "10": "Black castles.",
+            "11": "The knight goes to d2 to back up e4. Later it can go to f1 and on toward the kingside.",
+            "12": "Black takes queenside space with ...c5. The usual split: Black plays on the queenside, you on the kingside.",
+            "13": "e4 hits d5. This is the French with colors reversed and an extra move for you.",
+            "14": "Black develops.",
+            "15": "Re1 backs up e4 and prepares e5. After e5 the f6 knight must move, and your attack goes on with Nf1, h4 and Bf4."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "Bf5",
+                "O-O",
+                "e6",
+                "d3"
+              ],
+              "note": "3...Bf5 brings the bishop out before ...e6. The same setup: castle, d3 and Nbd2, then e4."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "c5",
+                "O-O",
+                "Nc6",
+                "d3"
+              ],
+              "note": "3...c5 and ...Nc6: the same setup again. Castle, d3, Nbd2 and e4."
+            },
+            {
+              "atPly": 14,
+              "moves": [
+                "dxe4",
+                "dxe4",
+                "Nc6",
+                "e5"
+              ],
+              "note": "7...dxe4: take back with the d-pawn. After 8...Nc6 9.e5 the f6 knight has to move, and you have space on the kingside."
+            }
+          ],
+          "by": "claude"
+        },
+        "w23": {
+          "title": "Against ...c6 and ...Bg4",
+          "chapters": [
+            {
+              "title": "Black's bishop comes out",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "The setup stays the same: g3, Bg2, castle."
+            },
+            {
+              "title": "Hit the center",
+              "fromPly": 9,
+              "toPly": 13,
+              "remember": "d3 and Nbd2, then e4 against the pawns on d5 and e5."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black takes the center.",
+            "3": "Fianchetto: the King's Indian Attack.",
+            "4": "Black develops.",
+            "5": "The bishop on the long diagonal.",
+            "6": "Black backs up d5 with ...c6, so the c8 bishop can still come out.",
+            "7": "Castle.",
+            "8": "The bishop comes out before ...e6 and pins your knight to the queen.",
+            "9": "d3 prepares e4 and frees the c1 bishop.",
+            "10": "Black develops and backs up ...e5.",
+            "11": "The knight goes to d2, backing up e4 and guarding the pinned knight on f3.",
+            "12": "Black builds a big center with ...e5.",
+            "13": "e4 hits d5. If Black takes on e4, take back with the d-pawn; your pieces then work against Black's e5 pawn."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "g6",
+                "O-O",
+                "Bg7",
+                "d3"
+              ],
+              "note": "3...g6: both sides fianchetto. Castle and play d3, Nbd2 and e4 all the same."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "Bf5",
+                "d3",
+                "e6",
+                "Nbd2"
+              ],
+              "note": "4...Bf5: the same plan. d3 and Nbd2, then e4 to fight for the center."
+            },
+            {
+              "atPly": 12,
+              "moves": [
+                "e6",
+                "e4"
+              ],
+              "note": "6...e6: play e4 anyway. Black is solid, but your center grows and e5 can follow."
+            }
+          ],
+          "by": "claude"
+        },
+        "w24": {
+          "title": "Against ...Nc6 and ...e5",
+          "chapters": [
+            {
+              "title": "Black's big center",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "Black puts pawns on d5 and e5; you develop."
+            },
+            {
+              "title": "Strike with e4",
+              "fromPly": 7,
+              "toPly": 13,
+              "remember": "d3, castle, Nbd2, then e4."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black takes the center.",
+            "3": "Fianchetto.",
+            "4": "Club players' most common reply: the knight backs up ...e5.",
+            "5": "The bishop on the long diagonal presses on d5.",
+            "6": "Black builds a big center with pawns on d5 and e5. That is fine for you: a big center is also a target.",
+            "7": "d3 stops ...e4 from cramping you and prepares your own e4.",
+            "8": "Black develops.",
+            "9": "Castle.",
+            "10": "Black develops and gets ready to castle.",
+            "11": "The knight backs up e4.",
+            "12": "Black castles.",
+            "13": "e4 hits d5. If Black takes on e4, take back with the d-pawn. If Black pushes ...d4, the center is closed and your play is on the kingside with Nh4 and f4."
+          },
+          "deviations": [
+            {
+              "atPly": 4,
+              "moves": [
+                "c5",
+                "Bg2",
+                "Nc6",
+                "O-O",
+                "e5",
+                "d3",
+                "Nf6",
+                "Nbd2"
+              ],
+              "note": "2...c5, ...Nc6 and ...e5: the same big center. Castle, d3 and Nbd2, then e4."
+            },
+            {
+              "atPly": 10,
+              "moves": [
+                "Bd6",
+                "Nbd2",
+                "O-O",
+                "e4"
+              ],
+              "note": "5...Bd6, club players' favorite: the same plan, Nbd2 and e4."
+            },
+            {
+              "atPly": 10,
+              "moves": [
+                "Bc5",
+                "Nxe5",
+                "Nxe5",
+                "d4"
+              ],
+              "note": "5...Bc5 leaves e5 short of guards: 6.Nxe5! Nxe5 7.d4 forks the bishop and the knight, and you win the piece back with the better center."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-dutch-defense": {
       "overview": {
@@ -2912,7 +3118,296 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "w18": {
+          "title": "Against 1...e5 and ...d5",
+          "chapters": [
+            {
+              "title": "A Sicilian reversed",
+              "fromPly": 1,
+              "toPly": 5,
+              "remember": "1.c4, Nc3 and g3: control d5 and get ready for Bg2."
+            },
+            {
+              "title": "Black takes the center",
+              "fromPly": 6,
+              "toPly": 10,
+              "remember": "Take on d5, then Bg2 hits the knight on the long diagonal."
+            },
+            {
+              "title": "Castle and expand",
+              "fromPly": 11,
+              "toPly": 17,
+              "remember": "Nf3, castle, d3, then a3 and b4 on the queenside."
+            }
+          ],
+          "notes": {
+            "1": "The English: the c-pawn controls d5 from the side, and your center pawns can wait.",
+            "2": "Club players' most common answer. Black takes the center, and you have a Sicilian with colors reversed and an extra move.",
+            "3": "Develop and put a second piece on d5.",
+            "4": "Black develops and gets ready for ...d5.",
+            "5": "Prepare Bg2. The bishop on the long diagonal is the heart of your setup.",
+            "6": "Black grabs the center with ...d5, like an Open Sicilian with colors reversed.",
+            "7": "Take, so Black has to take back with the knight, which you can then hit.",
+            "8": "Black takes back. The knight in the middle is a target for your pieces.",
+            "9": "The bishop hits the d5 knight and looks down the long diagonal at b7.",
+            "10": "The masters' move: the knight steps back, away from your pieces. Club players often swap on c3 instead (see below).",
+            "11": "Develop and attack e5. Black has to defend it.",
+            "12": "Black defends e5 with a piece.",
+            "13": "Castle. Your king is safe behind the g2 bishop.",
+            "14": "Black develops and gets ready to castle.",
+            "15": "d3 opens the way for your c1 bishop and covers c4 and e4.",
+            "16": "Black castles. Both kings are safe; now the plans begin.",
+            "17": "a3 prepares b4 to take space on the queenside, where your g2 bishop and the half-open c-file help."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "Bb4",
+                "Bg2",
+                "O-O",
+                "Nf3"
+              ],
+              "note": "3...Bb4 pins the c3 knight. Carry on with Bg2, Nf3 and castling; your bishop still watches d5 and e4."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "Bc5",
+                "Bg2",
+                "O-O",
+                "e3"
+              ],
+              "note": "3...Bc5 aims at f2. After 4.Bg2 O-O, e3 blunts the bishop and gets ready for Nge2 and d4."
+            },
+            {
+              "atPly": 10,
+              "moves": [
+                "Nxc3",
+                "bxc3",
+                "Nc6",
+                "Nf3"
+              ],
+              "note": "5...Nxc3 is what club players play most. Take back with the b-pawn: the half-open b-file and your g2 bishop press on b7. Nf3, castling and Rb1 come next."
+            }
+          ],
+          "by": "claude"
+        },
+        "w19": {
+          "title": "Against 2...Nc6 and ...g6",
+          "chapters": [
+            {
+              "title": "The same start",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "Nc3 and g3 again; against ...Nc6 and ...g6 both sides fianchetto."
+            },
+            {
+              "title": "Fianchetto",
+              "fromPly": 7,
+              "toPly": 10,
+              "remember": "Bg2 and d3: the bishop rakes the long diagonal, d3 frees the c1 bishop."
+            },
+            {
+              "title": "The queenside plan",
+              "fromPly": 11,
+              "toPly": 15,
+              "remember": "Nf3, castle, Rb1: the rook backs up b4 and b5."
+            }
+          ],
+          "notes": {
+            "1": "The English: control d5 from the side.",
+            "2": "Black takes the center with the e-pawn.",
+            "3": "Develop and control d5 and e4.",
+            "4": "Black develops and guards e5 a second time.",
+            "5": "Prepare Bg2, the same setup as against 2...Nf6.",
+            "6": "Black fianchettoes too. This is the Closed English: the center stays locked for a long time.",
+            "7": "The bishop takes the long diagonal, aiming at b7 and the queenside.",
+            "8": "Black does the same on the other side.",
+            "9": "d3 frees your c1 bishop and covers e4.",
+            "10": "Black backs up e5 and frees the c8 bishop.",
+            "11": "Develop the knight; you castle next. This is club players' most common move.",
+            "12": "The knight goes to e7, so the f-pawn can go to f5 later.",
+            "13": "Castle.",
+            "14": "Black castles too. Black's play is on the kingside with ...f5; yours is on the queenside.",
+            "15": "Rb1 prepares b4 and b5 to open lines on the queenside, where your g2 bishop already aims."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "Nf6",
+                "Bg2",
+                "Bc5",
+                "e3"
+              ],
+              "note": "3...Nf6 4.Bg2 Bc5: meet the bishop with e3, which blunts it. Nge2, castling and d4 come next."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "Bc5",
+                "Bg2",
+                "d6",
+                "e3"
+              ],
+              "note": "3...Bc5: the same answer. e3 takes the sting out of the bishop; then Nge2, castle and d4."
+            },
+            {
+              "atPly": 12,
+              "moves": [
+                "f5",
+                "O-O",
+                "Nf6",
+                "Rb1"
+              ],
+              "note": "6...f5 at once: castle and play Rb1 and b4 all the same. Your queenside push is quicker than Black's on the kingside."
+            }
+          ],
+          "by": "claude"
+        },
+        "w20": {
+          "title": "Against 1...Nf6 and ...g6",
+          "chapters": [
+            {
+              "title": "Both sides fianchetto",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "g3 and Bg2 against ...g6: your bishop fights for the long diagonal."
+            },
+            {
+              "title": "Queenside expansion",
+              "fromPly": 9,
+              "toPly": 15,
+              "remember": "Nf3, castle, d3, Rb1: then b4 and b5."
+            }
+          ],
+          "notes": {
+            "1": "The English: control d5 from the side.",
+            "2": "Black develops and keeps the options open; the knight goes to f6 in almost every defense.",
+            "3": "Develop and control d5 and e4.",
+            "4": "Black prepares a fianchetto, King's Indian style.",
+            "5": "Your own fianchetto: the g2 and g7 bishops will face each other on the long diagonal.",
+            "6": "The bishop takes the long diagonal.",
+            "7": "Your bishop does the same, pressing on the queenside.",
+            "8": "Black castles early.",
+            "9": "Develop the knight.",
+            "10": "Black frees the c8 bishop and prepares ...e5.",
+            "11": "Castle. Your king is safe; now the plans.",
+            "12": "Black takes space in the center with ...e5.",
+            "13": "d3 keeps the center closed and frees your c1 bishop.",
+            "14": "Black develops and guards e5 again.",
+            "15": "Rb1 prepares b4 and b5, to push the c6 knight away and open the queenside."
+          },
+          "deviations": [
+            {
+              "atPly": 4,
+              "moves": [
+                "e5",
+                "g3"
+              ],
+              "note": "2...e5: after 3.g3 you are in Line 1 (against 1...e5 and ...Nf6), with the moves in another order."
+            },
+            {
+              "atPly": 4,
+              "moves": [
+                "e6",
+                "Nf3",
+                "d5",
+                "d4"
+              ],
+              "note": "2...e6 and ...d5: 4.d4 gives the Queen's Gambit Declined, the same position you play as Black after 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3."
+            },
+            {
+              "atPly": 4,
+              "moves": [
+                "d5",
+                "cxd5",
+                "Nxd5",
+                "g3"
+              ],
+              "note": "2...d5: take, and after 3...Nxd5 play g3 and Bg2 to hit the knight on the long diagonal."
+            }
+          ],
+          "by": "claude"
+        },
+        "w21": {
+          "title": "Against 1...c5",
+          "chapters": [
+            {
+              "title": "Symmetry",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "Against ...c5 the same moves: Nc3, g3, Bg2."
+            },
+            {
+              "title": "Break the symmetry",
+              "fromPly": 9,
+              "toPly": 15,
+              "remember": "Nf3, castle, d3, then a3 and b4."
+            }
+          ],
+          "notes": {
+            "1": "The English: control d5 from the side.",
+            "2": "Black copies your c-pawn: the Symmetrical English.",
+            "3": "Develop and control d5.",
+            "4": "Black copies again, the knight eyeing d4.",
+            "5": "Prepare Bg2.",
+            "6": "Black fianchettoes too. Copying is fine for a while.",
+            "7": "The bishop on the long diagonal.",
+            "8": "Black's bishop on the long diagonal too.",
+            "9": "Develop the last kingside piece and get ready to castle.",
+            "10": "Black develops.",
+            "11": "Castle.",
+            "12": "Black castles. The position is still symmetrical, and it is your move, so you choose where to break it.",
+            "13": "d3 frees the c1 bishop and covers e4.",
+            "14": "Black does the same.",
+            "15": "a3 prepares b4: break the symmetry on the queenside, where your g2 bishop and a rook on b1 help."
+          },
+          "deviations": [
+            {
+              "atPly": 2,
+              "moves": [
+                "e6",
+                "Nf3",
+                "d5",
+                "g3",
+                "Nf6",
+                "Bg2",
+                "Be7",
+                "O-O",
+                "O-O",
+                "b3"
+              ],
+              "note": "1...e6 and ...d5: Nf3, g3, Bg2, castle and b3. This is the Réti setup, the same position as Réti Line 1 after 6.b3."
+            },
+            {
+              "atPly": 4,
+              "moves": [
+                "Nf6",
+                "g3",
+                "d5",
+                "cxd5",
+                "Nxd5",
+                "Bg2"
+              ],
+              "note": "2...Nf6 and 3...d5: take on d5 and hit the knight with Bg2, as in Line 3 when Black plays 2...d5."
+            },
+            {
+              "atPly": 10,
+              "moves": [
+                "e6",
+                "O-O",
+                "Nge7",
+                "d3"
+              ],
+              "note": "5...e6 and ...Nge7: Black keeps the long diagonal open for the g7 bishop. Castle and play d3, then a3, Rb1 and b4 as usual."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-zukertort-opening": {
       "overview": {
@@ -2922,7 +3417,195 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "w29": {
+          "title": "Against 1...Nf6 and ...g6",
+          "chapters": [
+            {
+              "title": "Both sides fianchetto",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "g3, Bg2 and castle against ...g6 too."
+            },
+            {
+              "title": "Take the center",
+              "fromPly": 9,
+              "toPly": 13,
+              "remember": "d3 and e4, then Nc3."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black develops the knight too and keeps the options open.",
+            "3": "Fianchetto, as in the King's Indian Attack.",
+            "4": "Black fianchettoes as well.",
+            "5": "The bishop on the long diagonal.",
+            "6": "Black's bishop on the long diagonal.",
+            "7": "Castle.",
+            "8": "Black castles.",
+            "9": "d3 frees the c1 bishop and prepares e4.",
+            "10": "Black frees the c8 bishop and prepares ...e5.",
+            "11": "e4 takes the center.",
+            "12": "Black hits back with ...e5. The center is locked for now.",
+            "13": "Develop. With the center fixed, a common plan is h3 and Be3, or Nh4 and f4 on the kingside."
+          },
+          "deviations": [
+            {
+              "atPly": 2,
+              "moves": [
+                "g6",
+                "g3",
+                "Bg7",
+                "Bg2",
+                "Nf6",
+                "O-O",
+                "O-O",
+                "d3"
+              ],
+              "note": "1...g6: the same setup. After ...Nf6 you are back in this line."
+            },
+            {
+              "atPly": 4,
+              "moves": [
+                "d5",
+                "Bg2"
+              ],
+              "note": "2...d5: after 3.Bg2 you are in the King's Indian Attack, the same position as after 1.Nf3 d5 2.g3 Nf6 3.Bg2."
+            },
+            {
+              "atPly": 10,
+              "moves": [
+                "d5",
+                "Nbd2",
+                "c5",
+                "e4"
+              ],
+              "note": "5...d5: Nbd2 and e4, the King's Indian Attack plan."
+            }
+          ],
+          "by": "claude"
+        },
+        "w30": {
+          "title": "Against 1...c5",
+          "chapters": [
+            {
+              "title": "Fianchetto first",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "g3, Bg2 and castle against ...c5."
+            },
+            {
+              "title": "Into the English",
+              "fromPly": 9,
+              "toPly": 15,
+              "remember": "c4 and Nc3, then d3 and a3: the Symmetrical English."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black watches d4 from the side, Sicilian style.",
+            "3": "Fianchetto.",
+            "4": "Black develops.",
+            "5": "The bishop on the long diagonal.",
+            "6": "Black fianchettoes too.",
+            "7": "Castle.",
+            "8": "Black's bishop on the long diagonal.",
+            "9": "c4 makes it a Symmetrical English and keeps ...d5 under control.",
+            "10": "Black develops.",
+            "11": "Develop the knight; it eyes d5.",
+            "12": "Black castles.",
+            "13": "d3 frees the c1 bishop.",
+            "14": "Black does the same.",
+            "15": "a3 prepares b4. This is the same position as the English against 1...c5 (English Line 4)."
+          },
+          "deviations": [
+            {
+              "atPly": 2,
+              "moves": [
+                "e6",
+                "g3",
+                "d5",
+                "Bg2",
+                "Nf6",
+                "O-O",
+                "Be7",
+                "d3"
+              ],
+              "note": "1...e6 and ...d5: the same position as the King's Indian Attack against the French setup (its Line 1)."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "d5",
+                "O-O",
+                "e5",
+                "d3"
+              ],
+              "note": "3...d5 and ...e5: Black builds a big center. Castle, d3 and Nbd2, then e4, as in the King's Indian Attack."
+            }
+          ],
+          "by": "claude"
+        },
+        "w31": {
+          "title": "Against 1...Nc6",
+          "chapters": [
+            {
+              "title": "Back to 1.e4",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "Against 1...Nc6 play e4."
+            },
+            {
+              "title": "Your Italian",
+              "fromPly": 5,
+              "toPly": 9,
+              "remember": "Bc4, c3 and d3: the slow Italian."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black develops the knight in front of the c-pawn. That fits best with ...e5, so you can steer into your 1.e4 openings.",
+            "3": "e4: after ...e5 you are in a 1.e4 e5 opening with Nf3 and ...Nc6 already played.",
+            "4": "Black takes the center.",
+            "5": "The Italian Game, as in your 1.e4 lines.",
+            "6": "Black develops the bishop to c5: the Giuoco Piano.",
+            "7": "c3 prepares d4, as in Italian Line 1.",
+            "8": "Black develops and attacks e4.",
+            "9": "d3 guards e4. This is the same position as your Italian Line 1 (in 1...e5): castle, Re1 and Nbd2 come next."
+          },
+          "deviations": [
+            {
+              "atPly": 4,
+              "moves": [
+                "d5",
+                "exd5",
+                "Qxd5",
+                "Nc3"
+              ],
+              "note": "2...d5 is a little early: take, and gain time on the queen with Nc3, as against the Scandinavian."
+            },
+            {
+              "atPly": 4,
+              "moves": [
+                "d6",
+                "d4",
+                "Nf6",
+                "Nc3"
+              ],
+              "note": "2...d6: take the full center with d4 and develop with Nc3."
+            },
+            {
+              "atPly": 6,
+              "moves": [
+                "Nf6",
+                "d3"
+              ],
+              "note": "3...Nf6: the Two Knights. 4.d3 gives the same position as your Italian Line 2."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-reti-opening": {
       "overview": {
@@ -2932,7 +3615,260 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "w25": {
+          "title": "Against 2...e6",
+          "chapters": [
+            {
+              "title": "Hit d5 from the side",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "2.c4 attacks d5 with a wing pawn."
+            },
+            {
+              "title": "Kingside fianchetto",
+              "fromPly": 5,
+              "toPly": 10,
+              "remember": "g3, Bg2 and castle."
+            },
+            {
+              "title": "Double fianchetto",
+              "fromPly": 11,
+              "toPly": 15,
+              "remember": "b3 and Bb2: both bishops on the long diagonals."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black takes the center.",
+            "3": "The Réti: hit d5 from the side with the c-pawn, without putting a pawn on d4.",
+            "4": "Black backs up d5 with the e-pawn, Queen's Gambit Declined style.",
+            "5": "Prepare Bg2, which adds pressure on d5 along the long diagonal.",
+            "6": "Black develops.",
+            "7": "The bishop on the long diagonal.",
+            "8": "Black develops and gets ready to castle.",
+            "9": "Castle.",
+            "10": "Black castles.",
+            "11": "b3 backs up c4 and prepares Bb2: the double fianchetto.",
+            "12": "Black takes space with ...c5.",
+            "13": "The second bishop goes to its long diagonal, aiming at the center and Black's king.",
+            "14": "Black develops.",
+            "15": "e3 covers d4, so Black's pieces cannot use it. Next come Nc3 and Qe2, and d4 when the moment is right."
+          },
+          "deviations": [
+            {
+              "atPly": 4,
+              "moves": [
+                "Nf6",
+                "cxd5",
+                "Nxd5",
+                "d4"
+              ],
+              "note": "2...Nf6 is a small mistake: take on d5, and after 3...Nxd5 4.d4 you have two center pawns against one, and e4 will chase the knight."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "dxc4",
+                "Qa4+",
+                "Nbd7",
+                "Qxc4"
+              ],
+              "note": "4...dxc4: win the pawn back at once with Qa4+ and Qxc4, then castle. Your g2 bishop has an open diagonal."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "c6",
+                "O-O",
+                "Nbd7",
+                "b3"
+              ],
+              "note": "4...c6: the same plan, castle, then b3 and Bb2."
+            }
+          ],
+          "by": "claude"
+        },
+        "w26": {
+          "title": "Against 2...c6",
+          "chapters": [
+            {
+              "title": "A Slav setup",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "Against ...c6 the same moves: g3 and Bg2."
+            },
+            {
+              "title": "Double fianchetto",
+              "fromPly": 7,
+              "toPly": 13,
+              "remember": "Castle, b3 and Bb2; d3 and Nbd2 come next."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black takes the center.",
+            "3": "The Réti: hit d5 with the c-pawn.",
+            "4": "Black backs up d5 with ...c6, a Slav setup that keeps the c8 bishop free.",
+            "5": "Prepare Bg2.",
+            "6": "Black develops.",
+            "7": "The bishop on the long diagonal presses on d5.",
+            "8": "Black brings the bishop out before ...e6 shuts it in.",
+            "9": "Castle.",
+            "10": "Black finishes the pawn chain: d5 is solid now.",
+            "11": "b3 backs up c4 and prepares Bb2.",
+            "12": "Black develops; the knight on d7 backs up ...e5.",
+            "13": "The double fianchetto. Next come d3 and Nbd2, then e4 to fight for the center."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "Bf5",
+                "cxd5",
+                "cxd5",
+                "Qb3"
+              ],
+              "note": "3...Bf5 before ...Nf6: take on d5 and play Qb3. The bishop has left c8, so b7 is weak, and the queen hits it and d5."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "dxc4",
+                "O-O"
+              ],
+              "note": "4...dxc4: castle first. The pawn comes back later with Qc2, Na3 or a4."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "Bg4",
+                "O-O",
+                "Nbd7",
+                "b3"
+              ],
+              "note": "4...Bg4: the same plan, castle, then b3 and Bb2."
+            }
+          ],
+          "by": "claude"
+        },
+        "w27": {
+          "title": "Against 2...d4",
+          "chapters": [
+            {
+              "title": "Black pushes past",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "2...d4 gains space; the long diagonal is yours."
+            },
+            {
+              "title": "Fianchetto",
+              "fromPly": 5,
+              "toPly": 10,
+              "remember": "g3, Bg2 and castle."
+            },
+            {
+              "title": "Hit the pawn chain",
+              "fromPly": 11,
+              "toPly": 13,
+              "remember": "d3, then e3 against the d4 pawn."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black takes the center.",
+            "3": "The Réti: hit d5 with the c-pawn.",
+            "4": "Black pushes past your c-pawn and gains space: a Benoni with colors reversed.",
+            "5": "Fianchetto. With the d5 pawn gone, the long diagonal is open for your bishop.",
+            "6": "Black backs up d4 with the c-pawn.",
+            "7": "The bishop on the long diagonal.",
+            "8": "Black develops and covers e5.",
+            "9": "Castle.",
+            "10": "Black builds a big center with ...e5.",
+            "11": "d3 stops ...e4 and gets ready to hit the pawn chain.",
+            "12": "Black develops.",
+            "13": "e3 attacks the d4 pawn. After exd4 your rook gets the e-file, and Black's center can become a target."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "Nc6",
+                "Bg2",
+                "e5",
+                "d3"
+              ],
+              "note": "3...Nc6 and ...e5: the same plan. Castle, then e3 against d4."
+            },
+            {
+              "atPly": 10,
+              "moves": [
+                "Nf6",
+                "d3",
+                "e5",
+                "e3"
+              ],
+              "note": "5...Nf6 first: d3 and e3 all the same."
+            }
+          ],
+          "by": "claude"
+        },
+        "w28": {
+          "title": "Against 2...dxc4",
+          "chapters": [
+            {
+              "title": "Win the pawn back",
+              "fromPly": 1,
+              "toPly": 7,
+              "remember": "e3 and Bxc4: the pawn comes back and your bishop is out."
+            },
+            {
+              "title": "Castle and fianchetto",
+              "fromPly": 8,
+              "toPly": 13,
+              "remember": "Castle, b3 and Bb2; d4 can come later."
+            }
+          ],
+          "notes": {
+            "1": "Develop the knight.",
+            "2": "Black takes the center.",
+            "3": "The Réti: hit d5 with the c-pawn.",
+            "4": "Black takes the pawn but cannot hold on to it.",
+            "5": "e3 opens the way for the f1 bishop, which takes back on c4.",
+            "6": "Black develops.",
+            "7": "The pawn is back, and your bishop is active.",
+            "8": "Black frees the f8 bishop.",
+            "9": "Castle.",
+            "10": "Black hits the center with ...c5.",
+            "11": "b3 prepares Bb2.",
+            "12": "Black develops.",
+            "13": "The bishop on the long diagonal aims at the center and Black's kingside. Next d4 can open the center once your pieces are out."
+          },
+          "deviations": [
+            {
+              "atPly": 6,
+              "moves": [
+                "b5",
+                "a4",
+                "c6",
+                "b3"
+              ],
+              "note": "3...b5 tries to keep the pawn. a4 and b3 break up Black's queenside, and the pawn comes back with a good game for you."
+            },
+            {
+              "atPly": 8,
+              "moves": [
+                "Bg4",
+                "Bxf7+",
+                "Kxf7",
+                "Ne5+"
+              ],
+              "note": "4...Bg4? loses a pawn: 5.Bxf7+ Kxf7 6.Ne5+ checks and hits the g4 bishop, and you take it next. Black's king is left in the open."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "b-c4-english-opening": {
       "overview": {

@@ -11,9 +11,10 @@ const lessons = read('opening_lessons.json');
 const groups = openingGroups(repertoire, table);
 const byId = Object.fromEntries(groups.map(g => [g.id, g]));
 
-test('white groups: by Black reply', () => {
-  const w = groups.filter(g => g.side === 'white' && g.lineIds.length);
+test('white 1.e4 groups: by Black reply', () => {
+  const w = groups.filter(g => g.side === 'white' && g.lineIds.length && g.first === 'e4');
   assert.equal(w.length, 8);
+  assert.ok(w.every(g => g.id.startsWith('w-e4-')));
   assert.equal(byId['w-e4-e5'].lineIds.length, 5);
   assert.equal(byId['w-e4-c5'].lineIds.length, 3);
   assert.equal(byId['w-e4-c5'].name, 'Sicilian Defense');
@@ -37,11 +38,43 @@ test('black groups: fixed table, twelve with lines', () => {
   assert.equal(byId['b-d4-london'].first, 'd4');
 });
 
+test('white flank groups: one group per table opening, by the longest table row the line starts with', () => {
+  const flank = groups.filter(g => g.side === 'white' && (g.first === 'c4' || g.first === 'Nf3'));
+  assert.deepEqual(flank.map(g => g.id).sort(), ['n-english-opening', 'n-kings-indian-attack', 'n-reti-opening', 'n-zukertort-opening']);
+  assert.deepEqual(byId['n-english-opening'].lineIds, ['w18', 'w19', 'w20', 'w21']);
+  assert.deepEqual(byId['n-kings-indian-attack'].lineIds, ['w22', 'w23', 'w24']);
+  assert.deepEqual(byId['n-reti-opening'].lineIds, ['w25', 'w26', 'w27', 'w28']);
+  assert.deepEqual(byId['n-zukertort-opening'].lineIds, ['w29', 'w30', 'w31']);
+  assert.equal(byId['n-english-opening'].name, 'English Opening');
+  assert.equal(byId['n-kings-indian-attack'].name, "King's Indian Attack");
+  assert.deepEqual(byId['n-english-opening'].prefix, ['c4']);
+  assert.deepEqual(byId['n-kings-indian-attack'].prefix.slice(0, 3), ['Nf3', 'd5', 'g3']);
+  for (const g of flank) { assert.equal(g.defense, undefined); assert.ok(!g.id.startsWith('w-'), g.id); }
+  // no group by Black's reply for flank lines (no w-c4-e5, w-Nf3-d5 ...)
+  assert.ok(!groups.some(g => /^w-(c4|Nf3)-/.test(g.id)));
+});
+
+test('white flank grouping on a made-up repertoire: longest row wins, empty openings keep their no-line entry', () => {
+  const L = (id, moves) => ({ id, side: 'white', moves: moves.split(' ') });
+  const rep = { lines: [L('a', 'e4 e5 Nf3'), L('k', 'Nf3 d5 g3 Nf6'), L('z', 'Nf3 Nf6 g3'), L('e1', 'c4 e5 Nc3'), L('e2', 'c4 c5 Nc3')] };
+  const gs = openingGroups(rep, table), id = Object.fromEntries(gs.map(g => [g.id, g]));
+  assert.deepEqual(id['n-kings-indian-attack'].lineIds, ['k']);
+  assert.deepEqual(id['n-zukertort-opening'].lineIds, ['z']);
+  assert.deepEqual(id['n-english-opening'].lineIds, ['e1', 'e2']);
+  assert.deepEqual(id['n-english-opening'].prefix, ['c4']);
+  assert.deepEqual(id['n-reti-opening'].lineIds, []);
+  assert.deepEqual(id['n-reti-opening'].prefix, ['Nf3', 'd5', 'c4']);
+  assert.deepEqual(id['w-e4-e5'].lineIds, ['a']);
+  assert.equal(gs.filter(g => g.lineIds.includes('k')).length, 1);
+  assert.equal(new Set(gs.map(g => g.id)).size, gs.length);
+  // Black's 1.c4 and 1.Nf3 entries are still there
+  assert.ok(id['b-c4-english-opening'] && id['b-nf3-zukertort-opening']);
+});
+
 test('no-line entries', () => {
   const names = groups.filter(g => !g.lineIds.length).map(g => g.name);
   for (const n of ['French Defense', 'Caro-Kann Defense', 'Scandinavian Defense', 'Sicilian Defense', "Queen's Gambit Accepted",
-    "King's Indian Defense", 'Grünfeld Defense', 'Nimzo-Indian Defense', 'Dutch Defense', 'Benko Gambit', 'English Opening',
-    'Zukertort Opening', 'Réti Opening']) assert.ok(names.includes(n), n);
+    "King's Indian Defense", 'Grünfeld Defense', 'Nimzo-Indian Defense', 'Dutch Defense', 'Benko Gambit']) assert.ok(names.includes(n), n);
   assert.ok(!names.includes("Queen's Gambit Declined"));
   assert.ok(!names.includes("Petrov's Defense"));
   assert.equal(byId['n-english-opening'].defense, undefined);
@@ -92,6 +125,7 @@ test('indexLists: what you meet apart from what you could play, every group once
   assert.deepEqual(where(b, 'n-french-defense'), ['Defenses you could play']);
   assert.deepEqual(where(w, 'n-french-defense'), []);
   assert.deepEqual(where(b, 'b-c4-english-opening'), ['Openings you meet']);
+  for (const id of ['n-english-opening', 'n-kings-indian-attack', 'n-reti-opening', 'n-zukertort-opening']) assert.deepEqual(where(w, id), ['Other first moves'], id);
   for (const [side, lists] of [['white', w], ['black', b]]) {
     const ids = lists.flatMap(l => l.groups.map(g => g.id)).sort();
     assert.deepEqual(ids, groups.filter(g => g.side === side).map(g => g.id).sort(), side);
