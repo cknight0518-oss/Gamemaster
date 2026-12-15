@@ -88,6 +88,68 @@ test('engine: mate score and checkmated position', async () => {
   e.destroy();
 });
 
+// Stockfish prints lowerbound/upperbound lines mid-search: their score is only a bound and their PV is cut short
+async function analyseWith(lines, opts = { movetime: 50 }) {
+  const f = fakeFactory((cmd, w) => {
+    handshake(cmd, w);
+    if (cmd.startsWith('go')) { for (const l of lines) w.emit(l); }
+  });
+  const e = createEngine({ workerFactory: f });
+  const r = await e.analyse(START, opts);
+  e.destroy();
+  return r;
+}
+
+test('engine: a deeper bound line after an exact one keeps the exact PV and score', async () => {
+  const r = await analyseWith([
+    'info depth 12 score cp 40 pv e2e4 e7e5 g1f3 b8c6 f1b5 a7a6',
+    'info depth 13 score cp 55 lowerbound pv e2e4 e7e5',
+    'info depth 14 score cp 20 upperbound pv e2e4 c7c5',
+    'bestmove e2e4 ponder e7e5',
+  ]);
+  assert.deepEqual(r.score, { cp: 40 });
+  assert.deepEqual(r.pv, ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6']);
+  assert.equal(r.depth, 12);
+});
+
+test('engine: a deeper exact line still replaces a shallower exact one after bound lines', async () => {
+  const r = await analyseWith([
+    'info depth 12 score cp 40 pv e2e4 e7e5 g1f3',
+    'info depth 13 score cp 55 lowerbound pv e2e4 e7e5',
+    'info depth 13 score cp 50 pv d2d4 d7d5 c2c4 e7e6',
+    'bestmove d2d4',
+  ]);
+  assert.deepEqual(r.score, { cp: 50 }); assert.deepEqual(r.pv, ['d2d4', 'd7d5', 'c2c4', 'e7e6']); assert.equal(r.depth, 13);
+});
+
+test('engine: bound lines are kept only until an exact line arrives', async () => {
+  // only bound lines: the deepest one is used
+  const a = await analyseWith([
+    'info depth 5 score cp 10 lowerbound pv e2e4',
+    'info depth 6 score cp 30 upperbound pv d2d4 d7d5',
+    'bestmove d2d4',
+  ]);
+  assert.deepEqual(a.score, { cp: 30 }); assert.deepEqual(a.pv, ['d2d4', 'd7d5']); assert.equal(a.depth, 6);
+  // an exact line replaces a bound one, even a shallower exact line
+  const b = await analyseWith([
+    'info depth 9 score cp 70 lowerbound pv e2e4 e7e5',
+    'info depth 8 score cp 35 pv g1f3 d7d5 d2d4 g8f6',
+    'bestmove g1f3',
+  ]);
+  assert.deepEqual(b.score, { cp: 35 }); assert.deepEqual(b.pv, ['g1f3', 'd7d5', 'd2d4', 'g8f6']); assert.equal(b.depth, 8);
+});
+
+test('engine: bound handling is per multipv', async () => {
+  const r = await analyseWith([
+    'info depth 10 multipv 1 score cp 40 pv e2e4 e7e5 g1f3',
+    'info depth 10 multipv 2 score cp 30 pv d2d4 d7d5 c2c4',
+    'info depth 11 multipv 1 score cp 60 lowerbound pv e2e4 e7e5',
+    'info depth 11 multipv 2 score cp 35 pv d2d4 g8f6 c2c4 e7e6',
+    'bestmove e2e4',
+  ], { movetime: 50, multipv: 2 });
+  assert.deepEqual(r.lines.map(l => [l.multipv, l.depth, l.score.cp, l.pv.length]), [[1, 10, 40, 3], [2, 11, 35, 4]]);
+});
+
 test('engine: ready() resolves false on worker error, never throws', async () => {
   const f = fakeFactory((cmd, w) => { if (cmd === 'uci') setImmediate(() => w.onerror && w.onerror({ message: 'boom' })); });
   const e = createEngine({ workerFactory: f });
