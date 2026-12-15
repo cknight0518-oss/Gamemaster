@@ -28,9 +28,9 @@ test('white 1.e4 groups: by Black reply', () => {
   assert.deepEqual(byId['w-e4-e5'].prefix.slice(0, 2), ['e4', 'e5']);
 });
 
-test('black groups: fixed table, twelve with lines', () => {
+test('black groups: fixed table, fourteen with lines', () => {
   const b = groups.filter(g => g.side === 'black' && g.lineIds.length);
-  assert.equal(b.length, 12);
+  assert.equal(b.length, 14);
   assert.deepEqual(byId['b-e4-italian'].lineIds, ['b01', 'b02', 'b10', 'b03']);
   assert.deepEqual(byId['b-d4-qgd'].lineIds, ['d01', 'd02', 'd03']);
   assert.equal(byId['b-d4-qgd'].name, "Queen's Gambit Declined");
@@ -83,12 +83,14 @@ test('no-line entries', () => {
   assert.equal(new Set(groups.map(g => g.id)).size, groups.length);
 });
 
-test('Black has an entry for 1.c4 and for 1.Nf3, with no lines', () => {
+test('Black has one group for 1.c4 and one for 1.Nf3, with the QGD-style lines', () => {
   const eng = byId['b-c4-english-opening'], zuk = byId['b-nf3-zukertort-opening'];
   assert.ok(eng && zuk);
-  for (const g of [eng, zuk]) { assert.equal(g.side, 'black'); assert.deepEqual(g.lineIds, []); assert.equal(g.defense, undefined); }
-  assert.equal(eng.name, 'English Opening'); assert.equal(eng.first, 'c4'); assert.deepEqual(eng.prefix, ['c4']);
-  assert.equal(zuk.name, 'Zukertort Opening'); assert.equal(zuk.first, 'Nf3'); assert.deepEqual(zuk.prefix, ['Nf3']);
+  for (const g of [eng, zuk]) { assert.equal(g.side, 'black'); assert.equal(g.defense, undefined); }
+  assert.deepEqual(eng.lineIds, ['f01', 'f02', 'f03']);
+  assert.deepEqual(zuk.lineIds, ['f04', 'f05', 'f06']);
+  assert.equal(eng.name, 'English Opening'); assert.equal(eng.first, 'c4'); assert.deepEqual(eng.prefix.slice(0, 2), ['c4', 'e6']);
+  assert.equal(zuk.name, 'Zukertort Opening'); assert.equal(zuk.first, 'Nf3'); assert.deepEqual(zuk.prefix.slice(0, 2), ['Nf3', 'd5']);
   assert.equal(groups.filter(g => g.side === 'black' && (g.first === 'c4' || g.first === 'Nf3')).length, 2);
 });
 

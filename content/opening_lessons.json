@@ -3873,12 +3873,207 @@
     "b-c4-english-opening": {
       "overview": {
         "title": "Against the English (1.c4)",
-        "about": "In the English (1.c4) White controls d5 from the side. It is less common than 1.e4 or 1.d4, but you need an answer to it.",
-        "plan": "A good fit for a 1...e5 player: answer 1.c4 with 1...e5, a reversed Sicilian. Develop ...Nc6 and ...Nf6, put the bishop on b4 or c5 if allowed, castle, and keep your pawn on e5.",
+        "about": "In the English (1.c4) White controls d5 from the side and keeps the center pawns back. It is less common than 1.e4 or 1.d4, but you need an answer to it.",
+        "plan": "Answer with 1...e6 and ...d5, Queen's Gambit Declined style. If White plays d4, you are in your QGD; if White takes on d5, take back with the e-pawn. Against g3 and Bg2, develop ...Nf6, ...Be7, castle and play ...c5.",
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "f01": {
+          "title": "Against 2.Nc3 and 3.d4",
+          "chapters": [
+            {
+              "title": "Your answer to 1.c4",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "1...e6 and 2...d5: a pawn on d5 backed up by e6."
+            },
+            {
+              "title": "Into the Queen's Gambit",
+              "fromPly": 5,
+              "toPly": 12,
+              "remember": "After d4 it is your QGD: ...Nf6, ...Be7, castle, ...Nbd7."
+            }
+          ],
+          "notes": {
+            "1": "The English: White controls d5 from the side.",
+            "2": "Your answer: get ready for ...d5, Queen's Gambit Declined style. The e-pawn will back up d5.",
+            "3": "White develops and watches d5.",
+            "4": "Take the center with ...d5, backed up by your e-pawn.",
+            "5": "d4: now it is the Queen's Gambit with the moves in another order.",
+            "6": "Develop and guard d5 again.",
+            "7": "White pins your knight to the queen.",
+            "8": "Break the pin with ...Be7, and get ready to castle.",
+            "9": "White opens the f1 bishop and backs up d4.",
+            "10": "Castle.",
+            "11": "White develops.",
+            "12": "...Nbd7 backs up f6 and e5. This is exactly your QGD line (Queen's Gambit Declined, Line 1); free the c8 bishop later with ...c5 or ...b6."
+          },
+          "deviations": [
+            {
+              "atPly": 3,
+              "moves": [
+                "d4",
+                "d5",
+                "Nc3",
+                "Nf6"
+              ],
+              "note": "2.d4: play ...d5, and after 3.Nc3 Nf6 you are in your Queen's Gambit Declined."
+            },
+            {
+              "atPly": 3,
+              "moves": [
+                "e4",
+                "d5",
+                "cxd5",
+                "exd5",
+                "exd5",
+                "Nf6"
+              ],
+              "note": "2.e4 d5: after the swaps on d5, ...Nf6 wins the pawn back with ...Nxd5, and you develop quickly."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Nf3",
+                "Be7",
+                "Bg5",
+                "O-O"
+              ],
+              "note": "4.Nf3: ...Be7 and castle. After 5.Bg5 you are back in the line, as in your QGD."
+            }
+          ],
+          "by": "claude"
+        },
+        "f02": {
+          "title": "Against 3.cxd5",
+          "chapters": [
+            {
+              "title": "White swaps on d5",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "Take back with the e-pawn: your c8 bishop gets an open diagonal."
+            },
+            {
+              "title": "The Exchange QGD",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Nf6, ...c6 and ...Be7: keep d5 solid."
+            }
+          ],
+          "notes": {
+            "1": "The English.",
+            "2": "Your answer: ...d5 comes next, Queen's Gambit Declined style.",
+            "3": "White develops and watches d5.",
+            "4": "Take the center.",
+            "5": "Club players' most common move: White swaps on d5.",
+            "6": "Take back with the e-pawn. Your d5 pawn stays, and the c8 bishop now has an open diagonal.",
+            "7": "White takes the center.",
+            "8": "Develop.",
+            "9": "White pins your knight.",
+            "10": "...c6 guards d5 for good and gives the queen a way to a5 and b6.",
+            "11": "White aims at h7 and keeps an eye on f5.",
+            "12": "Break the pin and get ready to castle. This is your Exchange QGD line (Queen's Gambit Declined, Line 2); next come ...O-O, ...Nbd7 and ...Re8."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "g3",
+                "d4",
+                "Ne4",
+                "f5"
+              ],
+              "note": "4.g3 is a mistake: push ...d4 and the knight must move. If it goes to e4, ...f5 traps it: every square it can reach is covered."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Nf3",
+                "Nf6",
+                "d4",
+                "c6"
+              ],
+              "note": "4.Nf3: ...Nf6, and after 5.d4 play ...c6. It is the same Exchange setup."
+            }
+          ],
+          "by": "claude"
+        },
+        "f03": {
+          "title": "Against 2.Nf3 and g3",
+          "chapters": [
+            {
+              "title": "Hold d5",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...d5 and ...Nf6: hold the center against the fianchetto."
+            },
+            {
+              "title": "Castle",
+              "fromPly": 7,
+              "toPly": 10,
+              "remember": "...Be7 and castle."
+            },
+            {
+              "title": "Take space",
+              "fromPly": 11,
+              "toPly": 16,
+              "remember": "...c5, ...Nc6 and ...b6, then ...Bb7."
+            }
+          ],
+          "notes": {
+            "1": "The English.",
+            "2": "Your answer: ...d5 comes next.",
+            "3": "White develops the knight first.",
+            "4": "Take the center.",
+            "5": "White fianchettoes: the Réti setup, aiming at d5 from the side.",
+            "6": "Develop and guard d5.",
+            "7": "The bishop on the long diagonal hits d5.",
+            "8": "Develop and get ready to castle.",
+            "9": "White castles.",
+            "10": "Castle.",
+            "11": "White prepares Bb2.",
+            "12": "Take space with ...c5. Now ...d4 is possible too.",
+            "13": "White puts the second bishop on the long diagonal.",
+            "14": "Develop; the knight backs up d4.",
+            "15": "White covers d4.",
+            "16": "...b6 and ...Bb7 next: your bishop answers White's on the long diagonal. A solid, roomy position."
+          },
+          "deviations": [
+            {
+              "atPly": 3,
+              "moves": [
+                "g3",
+                "d5",
+                "Bg2",
+                "Nf6",
+                "Nf3",
+                "Be7"
+              ],
+              "note": "2.g3: the same moves, ...d5, ...Nf6 and ...Be7. After Nf3 you are in this line."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "d4",
+                "Nf6",
+                "Nc3",
+                "Be7"
+              ],
+              "note": "3.d4: ...Nf6, and after 4.Nc3 it is your Queen's Gambit Declined."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "d4",
+                "dxc4"
+              ],
+              "note": "6.d4: this is the Catalan. Take on c4, as in your Catalan line."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "b-nf3-zukertort-opening": {
       "overview": {
@@ -3888,7 +4083,218 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "f04": {
+          "title": "Against 2.d4",
+          "chapters": [
+            {
+              "title": "Your answer to 1.Nf3",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "1...d5 and ...Nf6."
+            },
+            {
+              "title": "Into the Queen's Gambit",
+              "fromPly": 5,
+              "toPly": 12,
+              "remember": "After c4: ...e6, ...Be7, castle, ...Nbd7."
+            }
+          ],
+          "notes": {
+            "1": "White develops the knight and keeps the choice of opening open.",
+            "2": "Take the center.",
+            "3": "White takes the center too: a Queen's pawn opening.",
+            "4": "Develop and guard d5.",
+            "5": "c4: the Queen's Gambit.",
+            "6": "Back up d5 with ...e6: your Queen's Gambit Declined.",
+            "7": "White develops.",
+            "8": "Develop and get ready to castle.",
+            "9": "White develops the bishop and presses on f6. Your e7 bishop already breaks any pin.",
+            "10": "Castle.",
+            "11": "White opens the f1 bishop and backs up d4.",
+            "12": "...Nbd7: the same position as your QGD Line 1. Free the c8 bishop later with ...c5 or ...b6."
+          },
+          "deviations": [
+            {
+              "atPly": 5,
+              "moves": [
+                "Bf4",
+                "e6",
+                "e3",
+                "c5"
+              ],
+              "note": "3.Bf4: the London. Play ...e6 and ...c5, the same as in your London line."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "e3",
+                "e6",
+                "Bd3",
+                "c5"
+              ],
+              "note": "3.e3: the Colle. ...e6 and ...c5, the same as in your Colle line."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "g3",
+                "e6",
+                "Bg2",
+                "Be7"
+              ],
+              "note": "3.g3: develop with ...e6, ...Be7 and castle. If White adds c4, it is the Catalan."
+            }
+          ],
+          "by": "claude"
+        },
+        "f05": {
+          "title": "Against the King's Indian Attack",
+          "chapters": [
+            {
+              "title": "Hold d5",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...d5, ...Nf6 and ...e6: a solid center."
+            },
+            {
+              "title": "Castle and ...c5",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Be7, castle, then ...c5 for queenside space."
+            },
+            {
+              "title": "Race on the queenside",
+              "fromPly": 13,
+              "toPly": 16,
+              "remember": "...Nc6 and ...b5: your play is on the queenside, White's on the kingside."
+            }
+          ],
+          "notes": {
+            "1": "White develops the knight.",
+            "2": "Take the center.",
+            "3": "White fianchettoes: the King's Indian Attack.",
+            "4": "Develop.",
+            "5": "The bishop on the long diagonal.",
+            "6": "Back up d5 with ...e6, the same pawns as in your QGD.",
+            "7": "White castles.",
+            "8": "Develop and get ready to castle.",
+            "9": "White prepares e4.",
+            "10": "Castle.",
+            "11": "White backs up e4.",
+            "12": "Take queenside space with ...c5. That side is yours.",
+            "13": "White hits d5.",
+            "14": "Develop and add a guard on d4 and e5.",
+            "15": "White backs up e4 and gets ready for e5.",
+            "16": "...b5: push the queenside pawns. If White plays e5, the f6 knight goes to d7 and your b-pawn keeps rolling."
+          },
+          "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "d4",
+                "O-O",
+                "c4",
+                "dxc4"
+              ],
+              "note": "5.d4 and 6.c4: the Catalan. Take on c4, as in your Catalan line."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "c4",
+                "O-O",
+                "d4",
+                "dxc4"
+              ],
+              "note": "5.c4 and 6.d4: the Catalan again. Take on c4."
+            },
+            {
+              "atPly": 15,
+              "moves": [
+                "e5",
+                "Nd7",
+                "Re1",
+                "b5"
+              ],
+              "note": "8.e5: the knight goes to d7, and you push ...b5 as before."
+            }
+          ],
+          "by": "claude"
+        },
+        "f06": {
+          "title": "Against the Réti (2.c4)",
+          "chapters": [
+            {
+              "title": "Hold d5",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...e6 backs up d5 against c4."
+            },
+            {
+              "title": "Castle",
+              "fromPly": 7,
+              "toPly": 10,
+              "remember": "...Be7 and castle."
+            },
+            {
+              "title": "Take space",
+              "fromPly": 11,
+              "toPly": 16,
+              "remember": "...c5, ...Nc6 and ...b6, then ...Bb7."
+            }
+          ],
+          "notes": {
+            "1": "White develops the knight.",
+            "2": "Take the center.",
+            "3": "The Réti: White hits d5 with the c-pawn.",
+            "4": "Back up d5 with ...e6, Queen's Gambit Declined style.",
+            "5": "White fianchettoes.",
+            "6": "Develop.",
+            "7": "The bishop on the long diagonal hits d5.",
+            "8": "Develop and get ready to castle.",
+            "9": "White castles.",
+            "10": "Castle.",
+            "11": "White prepares Bb2.",
+            "12": "Take space with ...c5.",
+            "13": "White's second bishop on the long diagonal.",
+            "14": "Develop; the knight backs up d4.",
+            "15": "White covers d4.",
+            "16": "...b6 and ...Bb7 next. This is the same position as your line against the English with 2.Nf3 (Line 3 there)."
+          },
+          "deviations": [
+            {
+              "atPly": 5,
+              "moves": [
+                "d4",
+                "Nf6",
+                "Nc3",
+                "Be7"
+              ],
+              "note": "3.d4: ...Nf6, and after 4.Nc3 it is your Queen's Gambit Declined."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "d4",
+                "dxc4"
+              ],
+              "note": "6.d4: the Catalan. Take on c4, as in your Catalan line."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "e3",
+                "Nf6",
+                "Nc3",
+                "Be7"
+              ],
+              "note": "3.e3: develop the same way, ...Nf6, ...Be7 and castle."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "b-e4-bishops": {
       "overview": {

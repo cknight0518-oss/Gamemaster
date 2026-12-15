@@ -118,8 +118,8 @@ Where the styling lives:
   (opening concepts).
 - Two tries: `src/chess/explain.js` (`triesFor`: two in session and lesson, one in Rush and Placement; `hintFor`, `checkerFacts`,
   `engineReason`). Hints and explanations come only from content, the checker or the engine; what is missing goes in the gap report.
-- Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`; Black also gets a no-lines entry for 1.c4 and 1.Nf3,
-  `b-c4-*` / `b-nf3-*`; `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). White's
+- Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`; Black's answers to 1.c4 and 1.Nf3 are
+  `b-c4-english-opening` (f01-f03) and `b-nf3-zukertort-opening` (f04-f06), QGD-style with ...e6 and ...d5; `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). White's
   1.e4 lines group by Black's reply (`w-e4-c5` ...); White's 1.c4 and 1.Nf3 lines group by the longest white table row they
   start with, under the table's id (`n-english-opening`, `n-kings-indian-attack` for 1.Nf3 d5 2.g3, `n-reti-opening` for
   1.Nf3 d5 2.c4, `n-zukertort-opening` for the other 1.Nf3 lines). A table opening with no line keeps its no-line entry. Every

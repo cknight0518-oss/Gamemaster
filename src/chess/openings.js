@@ -25,6 +25,8 @@ export const BLACK_GROUPS = [
   { id: 'b-d4-catalan', name: 'Catalan Opening', lineIds: ['d04'] },
   { id: 'b-d4-london', name: 'London System', lineIds: ['d05'] },
   { id: 'b-d4-colle', name: 'Colle System', lineIds: ['d06'] },
+  { id: 'b-c4-english-opening', name: 'English Opening', lineIds: ['f01', 'f02', 'f03'] },
+  { id: 'b-nf3-zukertort-opening', name: 'Zukertort Opening', lineIds: ['f04', 'f05', 'f06'] },
 ];
 
 function commonPrefix(seqs) {
