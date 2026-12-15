@@ -106,7 +106,8 @@ Where the styling lives:
   attempt per game goes straight into `gs.attempts` (moduleId `practice`). Smoke group: `run_practice`.
   `pickLine` varies between a group's lines (fewest practice attempts first); `bookStep` flags the first off-book move,
   shows the book move and lets the player take it back or play on. Undo (`undoPlan` in `play.js`) is for play only,
-  not drills or Rush. Groups with no lines read "No lines yet" and cannot be started.
+  not drills or Rush. Groups with no lines read "No lines yet" and cannot be started
+  (every opening has lines since 2026-12-15, so the smoke tests empty the Dutch in the page: `BLANK_DUTCH`).
 
 ## Concepts, openings and two tries (built 2026-12-03 from "Gamemaster changes 2026-12-03"; conflicts are in SPEC.md)
 
@@ -121,7 +122,9 @@ Where the styling lives:
 - Openings: `src/chess/openings.js` (`openingGroups`, `BLACK_GROUPS`; Black's answers to 1.c4 and 1.Nf3 are
   `b-c4-english-opening` (f01-f03) and `b-nf3-zukertort-opening` (f04-f06), QGD-style with ...e6 and ...d5. Black's defenses are `BLACK_GROUPS` entries with `defense: true` under the table's
   id (`n-sicilian-defense` b18-b21, `n-french-defense` b22-b25, `n-caro-kann-defense` b26-b28, `n-scandinavian-defense`
-  b29-b30, `n-pirc-defense` b31-b33, `n-modern-defense` b34-b35, `n-alekhine-defense` b36-b38); `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). White's
+  b29-b30, `n-pirc-defense` b31-b33, `n-modern-defense` b34-b35, `n-alekhine-defense` b36-b38; against 1.d4 `n-kings-indian-defense`
+  d07-d09, `n-grunfeld-defense` d10-d12, `n-nimzo-indian-defense` d13-d16, `n-queens-gambit-accepted` d17-d20,
+  `n-dutch-defense` d21-d24, `n-benko-gambit` d25-d27); `tools/make_opening_skeleton.mjs --add-missing` adds an empty lesson entry for new groups). White's
   1.e4 lines group by Black's reply (`w-e4-c5` ...); White's 1.c4 and 1.Nf3 lines group by the longest white table row they
   start with, under the table's id (`n-english-opening`, `n-kings-indian-attack` for 1.Nf3 d5 2.g3, `n-reti-opening` for
   1.Nf3 d5 2.c4, `n-zukertort-opening` for the other 1.Nf3 lines). A table opening with no line keeps its no-line entry. Every
@@ -136,6 +139,9 @@ Where the styling lives:
     `tools/wikibooks_to_lessons.mjs` writes only `wikibooks`; `tools/migrate_opening_lessons.mjs` did the v1 to v2 move.
     Written (2026-12-14): an overview for all 39 groups, and chapters, notes and deviations for all 39 lines (w01-w17,
     b01-b16, d01-d06). Lines w15-w17 and b10-b16 were added then; `b-e4-bishops` and `b-e4-center` are new Black groups.
+    Since 2026-12-15 every opening has lines (102 in all, every one with Claude-written chapters, notes and deviations):
+    White's flank openings w18-w31, Black against 1.c4 and 1.Nf3 f01-f06, Black's defenses against 1.e4 b18-b38 and
+    against 1.d4 d07-d27 (b17 was added on 2026-12-14).
   - Index (`openingsScreen` in `src/ui/screens/opening.js`, `indexLists` in `openings.js`): White "Defenses you meet" and
     "Other first moves"; Black "Openings you meet" and "Defenses you could play" (`defense` groups).
   - One opening (`openingScreen`): tabs `.op-tabs` Overview · Line 1..n · Test, the page kept in `params.page` (a stale key
@@ -155,7 +161,8 @@ Where the styling lives:
   the deviation's moves). A line FAILS on an
   illegal move or one of the learner's own moves losing 1.5 pawns; it is flagged ("check") for any move losing 0.7, or a
   move under 5% (or never played) in a position with 50+ master games. Opponent mistakes only warn: the notes must say how
-  to punish them. Pure logic in `tools/linecheck/core.mjs` (tested in `tests/chess/linecheck.test.mjs`); engine and
+  to punish them. First moves under 5% (1.c4, 1.Nf3, 1...f5, and Black's
+  rarer answers to 1.e4 such as 1...d5 or 1...Nf6) make their lines "check" at move 1; that flag is expected. Pure logic in `tools/linecheck/core.mjs` (tested in `tests/chess/linecheck.test.mjs`); engine and
   explorer in `tools/linecheck/sources.mjs`, cached in `tools/cache/*.json` (committed, so `--offline` reruns need no
   network). Default writes `docs/line-check.md`; `--line "e4 c5 c3" --side white` checks one line in the terminal while
   writing; `--ids`, `--file`, `--depth`, `--offline`, `--no-report`. Exit code 1 when a line fails. Lichess etiquette: one

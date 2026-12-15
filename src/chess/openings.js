@@ -35,6 +35,12 @@ export const BLACK_GROUPS = [
   { id: 'n-pirc-defense', name: 'Pirc Defense', lineIds: ['b31', 'b32', 'b33'], defense: true },
   { id: 'n-modern-defense', name: 'Modern Defense', lineIds: ['b34', 'b35'], defense: true },
   { id: 'n-alekhine-defense', name: 'Alekhine Defense', lineIds: ['b36', 'b37', 'b38'], defense: true },
+  { id: 'n-kings-indian-defense', name: "King's Indian Defense", lineIds: ['d07', 'd08', 'd09'], defense: true },
+  { id: 'n-grunfeld-defense', name: 'Grünfeld Defense', lineIds: ['d10', 'd11', 'd12'], defense: true },
+  { id: 'n-nimzo-indian-defense', name: 'Nimzo-Indian Defense', lineIds: ['d13', 'd14', 'd15', 'd16'], defense: true },
+  { id: 'n-queens-gambit-accepted', name: "Queen's Gambit Accepted", lineIds: ['d17', 'd18', 'd19', 'd20'], defense: true },
+  { id: 'n-dutch-defense', name: 'Dutch Defense', lineIds: ['d21', 'd22', 'd23', 'd24'], defense: true },
+  { id: 'n-benko-gambit', name: 'Benko Gambit', lineIds: ['d25', 'd26', 'd27'], defense: true },
 ];
 
 function commonPrefix(seqs) {

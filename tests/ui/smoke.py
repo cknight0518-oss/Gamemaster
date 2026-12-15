@@ -1043,6 +1043,8 @@ def run_c_features(browser, vp):
     ctx.close()
 
 # ===== builder B: in-app game review (engine analysis + coach panel) =====
+# Every opening has lines since 2026-12-15, so tests of the no-line state empty the Dutch's lines in the page
+BLANK_DUTCH = "window.__gm.app.game().openingGroups.find(g => g.id === 'n-dutch-defense').lineIds = []"
 REVIEW_BLUNDER_PGN = '[Event "t"]\n[White "Chris"]\n[Black "Opp"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'   # 3...Nf6?? allows mate in 1 (checked with the real engine)
 REVIEW_GAME40 = '[White "Chris"]\n[Black "Opponent"]\n\n1. b4 h6 2. e4 d5 3. Qe2 e6 4. f4 Nc6 5. c3 dxe4 6. Qxe4 Nf6 7. Qe2 Bd6 8. d4 O-O 9. Qe4 Nxe4 10. Bc4 f5 11. Nd2 Be7 12. Nxe4 fxe4 13. Nh3 Kh7 14. O-O a5 15. b5 Na7 16. Nf2 a4 17. g3 e3 18. Bxe3 Bd6 19. d5 b6 20. Nd3 Nxb5 21. Ne5 Na3 22. Bd3+ Kg8 23. Be4 Bxe5 24. fxe5 Nc4 25. Bd4 Rxf1+ 26. Rxf1 exd5 27. Bd3 Be6 28. Rf2 c5 29. Bxc4 dxc4 30. Be3 a3 31. h3 Qd7 32. Rf1 Bxh3 33. Rf2 Kh7 34. Kh2 Bf5 35. e6 Qxe6 36. g4 Bxg4 37. Bf4 b5 38. Bxh6 Qxh6+ 39. Kg1 Qc1+ 40. Kh2 Qxc3 *'
 COACH_STUB = """(()=>{window.__tool=null;window.__calls=[];
@@ -1637,6 +1639,7 @@ def run_practice(browser, vp):
     check(P + 'Play on: the engine takes over, flag gone, one event', len(ev) == 1 and ev[0]['type'] == 'deviate' and ev[0]['bookSan'] == 'd5' and page.locator('#pgtest .gm-bookflag:not([hidden])').count() == 0, str(ev))
     page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove()")
     # ---- the screen
+    page.evaluate(BLANK_DUTCH)
     page.evaluate("window.__gm.app.go('train')")
     page.wait_for_selector('.playcta')
     check(P + 'Train has a Practice an opening card', page.get_by_role('button', name='Practice an opening').count() == 1)
@@ -1683,6 +1686,7 @@ def run_openings(browser, vp):
     page = new_page(ctx, errors)
     page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
     skip_placement(page)
+    page.evaluate(BLANK_DUTCH)
     page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.playcta')
     page.get_by_role('button', name='Browse the openings').click()
     page.wait_for_selector('.openings .motifrow')
@@ -1760,7 +1764,7 @@ def run_openings(browser, vp):
     page.locator('.op-tabs button', has_text='Line 1').click(); page.wait_for_selector('.op-line .op-chips')
     page.get_by_role('button', name='Next move').click(); page.wait_for_timeout(200)
     check(P + 'an unwritten line still steps, says Not written yet and has no chapter bar', 'Not written yet' in page.locator('.op-note').inner_text() and page.locator('.op-chapter').count() == 0 and page.locator('.op-where').inner_text().startswith('Move 1 of'))
-    # a group with no lines
+    # a group with no lines (the Dutch, emptied in the page at the start)
     page.evaluate("window.__gm.app.go('opening',{groupId:'n-dutch-defense',from:'openings'})"); page.wait_for_selector('.opening .op-tabs')
     check(P + 'a group with no lines has only the Overview, says No lines yet and offers no line', page.locator('.op-tabs button').all_inner_texts() == ['Overview'] and 'No lines yet' in page.locator('.opening').inner_text() and page.get_by_role('button', name='Start with line 1').count() == 0)
     # the Test: wrong move, hint, right move; starting it marks the opening taught

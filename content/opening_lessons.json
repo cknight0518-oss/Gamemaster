@@ -2708,7 +2708,222 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "d25": {
+          "title": "Accepted",
+          "chapters": [
+            {
+              "title": "The Benko",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...c5 and, after d5, ...b5."
+            },
+            {
+              "title": "Give a pawn",
+              "fromPly": 7,
+              "toPly": 10,
+              "remember": "...a6 and ...Bxa6."
+            },
+            {
+              "title": "Pressure on the queenside",
+              "fromPly": 11,
+              "toPly": 22,
+              "remember": "...d6, ...Bxf1, ...g6, ...Bg7, castle and ...Nbd7."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Hit d4 from the side.",
+            "5": "White pushes past.",
+            "6": "The Benko: give a pawn to open the a- and b-files for your rooks.",
+            "7": "White takes.",
+            "8": "Offer more.",
+            "9": "White takes again.",
+            "10": "Take back: the bishop is active and the a-file is open.",
+            "11": "White develops.",
+            "12": "Get ready for ...g6 and ...Bg7.",
+            "13": "White takes the center.",
+            "14": "Swap bishops: White's king can no longer castle.",
+            "15": "White takes back with the king.",
+            "16": "Prepare the fianchetto.",
+            "17": "White makes a home for the king on g2.",
+            "18": "The bishop on the long diagonal presses on the queenside.",
+            "19": "White's king is safe.",
+            "20": "Castle.",
+            "21": "White develops.",
+            "22": "Next ...Qa5, ...Rfb8 and ...Rb4: pressure on a2 and b2 that lasts a long time."
+          },
+          "deviations": [
+            {
+              "atPly": 13,
+              "moves": [
+                "Nf3",
+                "g6",
+                "g3",
+                "Bg7"
+              ],
+              "note": "7.Nf3: the same setup, ...g6, ...Bg7, castle and ...Nbd7."
+            },
+            {
+              "atPly": 13,
+              "moves": [
+                "g3",
+                "g6",
+                "Bg2",
+                "Bg7"
+              ],
+              "note": "7.g3: White keeps the light bishop. Fianchetto and castle; the plan on the queenside is the same."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "Nf3",
+                "cxd4",
+                "Nxd4",
+                "e6",
+                "Nc3",
+                "Bb4"
+              ],
+              "note": "3.Nf3: the Benko is not possible. Take on d4, then ...e6 and ...Bb4 to pin the knight."
+            }
+          ],
+          "by": "claude"
+        },
+        "d26": {
+          "title": "Against 5.Nc3",
+          "chapters": [
+            {
+              "title": "The Benko",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...c5 and, after d5, ...b5."
+            },
+            {
+              "title": "Against 5.Nc3",
+              "fromPly": 7,
+              "toPly": 14,
+              "remember": "...a6, ...axb5, ...b4 and ...d6."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Hit d4 from the side.",
+            "5": "White pushes past.",
+            "6": "The Benko: give a pawn to open the a- and b-files for your rooks.",
+            "7": "White takes.",
+            "8": "Offer more.",
+            "9": "White develops and leaves the pawn on b5.",
+            "10": "Take.",
+            "11": "White builds the center.",
+            "12": "Hit the c3 knight.",
+            "13": "The knight jumps forward.",
+            "14": "Cover d6. Next ...g6, ...Bg7 and ...Ba6 against the b5 knight."
+          },
+          "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "e3",
+                "g6",
+                "Nc3",
+                "Bg7"
+              ],
+              "note": "5.e3: fianchetto with ...g6 and ...Bg7; take on b5 later."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "b6",
+                "Qxb6",
+                "Nc3",
+                "d6"
+              ],
+              "note": "5.b6: take with the queen. Your pieces come out fast: ...d6, ...g6 and ...Bg7."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "e3",
+                "g6",
+                "Nc3",
+                "Bg7"
+              ],
+              "note": "3.e3: the Benko is not possible. Fianchetto with ...g6 and ...Bg7."
+            }
+          ],
+          "by": "claude"
+        },
+        "d27": {
+          "title": "Declined",
+          "chapters": [
+            {
+              "title": "The Benko",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...c5 and, after d5, ...b5."
+            },
+            {
+              "title": "Declined",
+              "fromPly": 7,
+              "toPly": 14,
+              "remember": "Take on c4, then ...d6, ...g6 and ...Bg7."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Hit d4 from the side.",
+            "5": "White pushes past.",
+            "6": "The Benko: give a pawn to open the a- and b-files for your rooks.",
+            "7": "White declines the pawn.",
+            "8": "Take: now you have an extra pawn.",
+            "9": "White develops.",
+            "10": "Guard the center.",
+            "11": "White builds the center.",
+            "12": "Prepare ...Bg7.",
+            "13": "White wins the pawn back.",
+            "14": "Fianchetto; castle next. The b-file is open for your rook."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "b3",
+                "bxc4",
+                "bxc4",
+                "g6"
+              ],
+              "note": "4.b3: take on c4. Then ...g6, ...Bg7 and ...d6; the b-file is yours."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "e3",
+                "bxc4",
+                "Bxc4",
+                "d6"
+              ],
+              "note": "4.e3 is a small mistake: take on c4, and ...d6, ...g6 and ...Bg7 come quickly."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Nc3",
+                "b4",
+                "Nb5",
+                "a6"
+              ],
+              "note": "4.Nc3 is a mistake: push ...b4 and the knight must move. If 5.Nb5?, ...a6 traps it: every square it can reach is covered. After 5.Na4, play ...d6 and ...g6."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-kings-indian-attack": {
       "overview": {
@@ -2934,13 +3149,272 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "d21": {
+          "title": "Against 2.g3",
+          "chapters": [
+            {
+              "title": "The Dutch",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...f5, ...Nf6 and ...e6."
+            },
+            {
+              "title": "Develop and castle",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Be7, castle and ...d6."
+            },
+            {
+              "title": "Queen to the kingside",
+              "fromPly": 13,
+              "toPly": 16,
+              "remember": "...Qe8, then ...Qg6 or ...Qh5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "The Dutch: control e4 with the f-pawn.",
+            "3": "White fianchettoes, the main line.",
+            "4": "Develop and add control of e4.",
+            "5": "The bishop aims at e4 and the long diagonal.",
+            "6": "Open the bishop: the Classical Dutch.",
+            "7": "White develops.",
+            "8": "Develop and get ready to castle.",
+            "9": "White castles.",
+            "10": "Castle.",
+            "11": "White takes space.",
+            "12": "Keep e5 covered; ...e5 is a plan for later.",
+            "13": "White develops.",
+            "14": "The queen heads for g6 or h5 on the kingside.",
+            "15": "White prepares e4.",
+            "16": "The queen watches e4 and joins the kingside. Next ...Nc6 or ...a5, and ...e5."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "c4",
+                "Be7",
+                "Nf3",
+                "O-O",
+                "O-O",
+                "d6"
+              ],
+              "note": "4.c4: the same moves in another order."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Nh3",
+                "Be7",
+                "O-O",
+                "O-O"
+              ],
+              "note": "4.Nh3: the knight heads for f4. Castle, then ...d6 and ...Qe8 as usual."
+            }
+          ],
+          "by": "claude"
+        },
+        "d22": {
+          "title": "Against 2.c4",
+          "chapters": [
+            {
+              "title": "The Dutch",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...f5, ...Nf6 and ...e6."
+            },
+            {
+              "title": "Bishop to b7",
+              "fromPly": 7,
+              "toPly": 14,
+              "remember": "...Be7, castle, ...b6 and ...Bb7 to hold e4."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "The Dutch: control e4 with the f-pawn.",
+            "3": "White takes space.",
+            "4": "Develop and add control of e4.",
+            "5": "White develops and eyes e4.",
+            "6": "Open the bishop.",
+            "7": "White develops.",
+            "8": "Develop and get ready to castle.",
+            "9": "White opens the f1 bishop.",
+            "10": "Castle.",
+            "11": "White aims at f5 and e4.",
+            "12": "Prepare ...Bb7: two pieces on the long diagonal against e4.",
+            "13": "White castles.",
+            "14": "Bishop and knight hold e4. Next ...Ne4 or ...Qe8."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "Bg5",
+                "Be7",
+                "e3",
+                "O-O"
+              ],
+              "note": "4.Bg5: break the pin with ...Be7 and castle."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Bf4",
+                "O-O",
+                "e3",
+                "d6"
+              ],
+              "note": "5.Bf4: castle and cover e5 with ...d6."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Bg5",
+                "O-O",
+                "e3",
+                "b6"
+              ],
+              "note": "5.Bg5: castle, then ...b6 and ...Bb7 as in the line."
+            }
+          ],
+          "by": "claude"
+        },
+        "d23": {
+          "title": "Against 2.Bf4",
+          "chapters": [
+            {
+              "title": "The Dutch against the London",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...f5, ...Nf6 and ...e6."
+            },
+            {
+              "title": "Hold e4",
+              "fromPly": 7,
+              "toPly": 14,
+              "remember": "...Be7, castle, ...b6 and ...Bb7."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "The Dutch: control e4 with the f-pawn.",
+            "3": "The London bishop.",
+            "4": "Develop and add control of e4.",
+            "5": "White backs up d4.",
+            "6": "Open the bishop.",
+            "7": "White develops.",
+            "8": "Develop and get ready to castle.",
+            "9": "White aims at f5 and e4.",
+            "10": "Castle.",
+            "11": "White gets ready for e4 or Ne5.",
+            "12": "Prepare ...Bb7.",
+            "13": "White castles.",
+            "14": "The bishop guards e4. Next ...c5 or ...Ne4."
+          },
+          "deviations": [
+            {
+              "atPly": 3,
+              "moves": [
+                "Nf3",
+                "Nf6",
+                "Bf4",
+                "e6",
+                "e3",
+                "Be7"
+              ],
+              "note": "2.Nf3 and 3.Bf4: the same setup, ...Nf6, ...e6 and ...Be7."
+            },
+            {
+              "atPly": 3,
+              "moves": [
+                "Bg5",
+                "g6",
+                "Nc3",
+                "Bg7"
+              ],
+              "note": "2.Bg5 hits e7, so ...e6 is awkward. Play ...g6 and ...Bg7 instead."
+            }
+          ],
+          "by": "claude"
+        },
+        "d24": {
+          "title": "Against 2.e4",
+          "chapters": [
+            {
+              "title": "Take the gambit pawn",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...f5, ...fxe4 and ...Nf6."
+            },
+            {
+              "title": "Knight to the center",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Nc6, ...Ne5 and ...Nf7."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "The Dutch: control e4 with the f-pawn.",
+            "3": "The Staunton Gambit: White offers a pawn for quick development.",
+            "4": "Take.",
+            "5": "White attacks e4.",
+            "6": "Guard e4.",
+            "7": "White pins the knight that guards e4.",
+            "8": "Develop and hit d4.",
+            "9": "White chases the knight.",
+            "10": "The knight goes to the center.",
+            "11": "White hits e5 and e4.",
+            "12": "Step back to f7, where the knight hits the g5 bishop. You keep the extra pawn."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "f3",
+                "d5",
+                "fxe4",
+                "dxe4"
+              ],
+              "note": "4.f3: give the pawn back with ...d5. After 5.fxe4 dxe4 your pawn on e4 and your pieces stand well."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Bxf6",
+                "exf6",
+                "Nxe4",
+                "Qe7"
+              ],
+              "note": "5.Bxf6: take with the e-pawn. ...Qe7 pins the e4 knight to White's king."
+            },
+            {
+              "atPly": 3,
+              "moves": [
+                "Nc3",
+                "Nf6",
+                "Bg5",
+                "e6",
+                "e4",
+                "fxe4",
+                "Nxe4",
+                "Be7"
+              ],
+              "note": "2.Nc3 and 3.Bg5: ...e6. If 4.e4, take and develop with ...Be7."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-queens-gambit-accepted": {
       "overview": {
         "title": "Queen's Gambit Accepted",
         "about": "The Queen's Gambit Accepted (1.d4 d5 2.c4 dxc4) takes the pawn. Black does not try to keep it, but uses the time White spends winning it back to develop.",
-        "plan": "As Black, play ...Nf6, ...e6 and ...c5, and develop the bishop to e7 or d6. When White takes back on c4, your ...c5 hits the center, and ...a6 with ...b5 gains queenside space.",
+        "plan": "As Black, meet 3.e4, 3.e3 or 3.Nc3 with ...e5 at once, and 3.Nf3 with ...Nf6, ...e6 and ...c5. If White pushes d5 too early, ...Nf6 and ...b5 can keep the extra pawn.",
         "by": "claude"
       },
       "wikibooks": {
@@ -2952,7 +3426,272 @@
           "title": "2. c4 · Queen's gambit"
         }
       },
-      "lines": {}
+      "lines": {
+        "d17": {
+          "title": "Against 3.e4",
+          "chapters": [
+            {
+              "title": "Accept the gambit",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "...d5 and ...dxc4."
+            },
+            {
+              "title": "Strike with ...e5",
+              "fromPly": 5,
+              "toPly": 10,
+              "remember": "Against 3.e4 hit back with ...e5 and ...exd4, then ...Nc6."
+            },
+            {
+              "title": "Swap bishops",
+              "fromPly": 11,
+              "toPly": 20,
+              "remember": "...Be6, ...fxe6, ...Qd7, ...Rb8 and ...Nf6."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Take a share of the center.",
+            "3": "The Queen's Gambit: White offers a pawn.",
+            "4": "Accept. You do not plan to keep the pawn; you use the time White spends winning it back.",
+            "5": "White takes the full center.",
+            "6": "Hit back at once.",
+            "7": "White develops and hits e5.",
+            "8": "Take.",
+            "9": "White wins the pawn back.",
+            "10": "Guard d4.",
+            "11": "White castles.",
+            "12": "Swap off White's best bishop.",
+            "13": "White takes.",
+            "14": "Take back toward the center; the e6 pawn guards d5.",
+            "15": "White hits e6 and b7.",
+            "16": "Guard e6.",
+            "17": "White takes the pawn.",
+            "18": "Chase the queen.",
+            "19": "The queen steps away.",
+            "20": "Develop. Material is level: you have the d4 pawn for b7. ...Bd6 and castling come next."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "d5",
+                "Nf6",
+                "Nc3",
+                "b5"
+              ],
+              "note": "4.d5 is White's most common move and a mistake: ...Nf6 hits e4 and ...b5 keeps the extra pawn. It is the same position as in the 3.Nc3 line (Line 3)."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "dxe5",
+                "Qxd1+",
+                "Kxd1",
+                "Nc6"
+              ],
+              "note": "4.dxe5 is a mistake: swap queens with check, so White's king can no longer castle, then ...Nc6 hits e5 and ...Be6 guards c4."
+            }
+          ],
+          "by": "claude"
+        },
+        "d18": {
+          "title": "Against 3.e3",
+          "chapters": [
+            {
+              "title": "Accept the gambit",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "...d5 and ...dxc4."
+            },
+            {
+              "title": "Strike with ...e5",
+              "fromPly": 5,
+              "toPly": 10,
+              "remember": "Against 3.e3 play ...e5 and swap on d4."
+            },
+            {
+              "title": "Aim at d4",
+              "fromPly": 11,
+              "toPly": 14,
+              "remember": "...Be7, castle, then your pieces against the lone d4 pawn."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Take a share of the center.",
+            "3": "The Queen's Gambit: White offers a pawn.",
+            "4": "Accept. You do not plan to keep the pawn; you use the time White spends winning it back.",
+            "5": "White prepares Bxc4.",
+            "6": "Hit d4 at once.",
+            "7": "White wins the pawn back.",
+            "8": "Take.",
+            "9": "White takes back: a lone pawn on d4.",
+            "10": "Develop.",
+            "11": "White develops.",
+            "12": "Develop and get ready to castle.",
+            "13": "White castles.",
+            "14": "Castle. Next ...Nbd7 heading for b6, or ...Nc6, and ...Bg4 against the d4 pawn."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "dxe5",
+                "Qxd1+",
+                "Kxd1",
+                "Nc6"
+              ],
+              "note": "4.dxe5 is a small mistake: swap queens with check so White cannot castle. ...Nc6 hits e5, and you still have the c4 pawn."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Nf3",
+                "exd4",
+                "exd4",
+                "Be6"
+              ],
+              "note": "4.Nf3: take on d4, and after 5.exd4 guard c4 with ...Be6."
+            }
+          ],
+          "by": "claude"
+        },
+        "d19": {
+          "title": "Against 3.Nc3",
+          "chapters": [
+            {
+              "title": "Accept the gambit",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "...d5 and ...dxc4."
+            },
+            {
+              "title": "Strike and keep the pawn",
+              "fromPly": 5,
+              "toPly": 10,
+              "remember": "Against 3.Nc3 play ...e5; after d5, ...Nf6 and ...b5."
+            },
+            {
+              "title": "Hit back",
+              "fromPly": 11,
+              "toPly": 14,
+              "remember": "...Nxe4 and ...Bb4+."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Take a share of the center.",
+            "3": "The Queen's Gambit: White offers a pawn.",
+            "4": "Accept. You do not plan to keep the pawn; you use the time White spends winning it back.",
+            "5": "White develops instead of winning the pawn back.",
+            "6": "Strike at the center.",
+            "7": "White pushes past. This is a mistake.",
+            "8": "Develop; ...b5 comes next to keep the extra pawn.",
+            "9": "White takes space.",
+            "10": "Guard the c4 pawn.",
+            "11": "White takes.",
+            "12": "Take e4.",
+            "13": "White wins the c4 pawn back; material is level.",
+            "14": "Check. White has to block or move the king, and your pieces are ahead in development."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "dxe5",
+                "Qxd1+",
+                "Kxd1",
+                "Nc6"
+              ],
+              "note": "4.dxe5 is a mistake: swap queens with check, so White cannot castle, then ...Nc6 hits e5."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "e3",
+                "exd4",
+                "exd4",
+                "Nf6",
+                "Bxc4",
+                "Be7"
+              ],
+              "note": "4.e3: take on d4, then develop ...Nf6 and ...Be7 and castle."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "Bg5",
+                "a6"
+              ],
+              "note": "6.Bg5: guard b5 with ...a6. Your c4 pawn stays."
+            }
+          ],
+          "by": "claude"
+        },
+        "d20": {
+          "title": "Against 3.Nf3",
+          "chapters": [
+            {
+              "title": "Accept the gambit",
+              "fromPly": 1,
+              "toPly": 4,
+              "remember": "...d5 and ...dxc4."
+            },
+            {
+              "title": "The main line",
+              "fromPly": 5,
+              "toPly": 12,
+              "remember": "...Nf6, ...e6, ...c5 and ...a6."
+            },
+            {
+              "title": "Swap queens",
+              "fromPly": 13,
+              "toPly": 16,
+              "remember": "After dxc5 swap queens and take back on c5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Take a share of the center.",
+            "3": "The Queen's Gambit: White offers a pawn.",
+            "4": "Accept. You do not plan to keep the pawn; you use the time White spends winning it back.",
+            "5": "White develops and stops ...e5.",
+            "6": "Develop.",
+            "7": "White prepares Bxc4.",
+            "8": "Open the f8 bishop.",
+            "9": "White wins the pawn back.",
+            "10": "Hit d4.",
+            "11": "White castles.",
+            "12": "Prepare ...b5 to gain time on the bishop.",
+            "13": "White swaps on c5.",
+            "14": "Swap queens.",
+            "15": "White takes back.",
+            "16": "Take back: an even endgame. ...b5, ...Bb7 and ...Ke7 come next."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "Nc3",
+                "a6",
+                "e4",
+                "b5"
+              ],
+              "note": "4.Nc3: ...a6, and after 5.e4 keep the pawn with ...b5."
+            },
+            {
+              "atPly": 13,
+              "moves": [
+                "a4",
+                "Nc6"
+              ],
+              "note": "7.a4 stops ...b5. Develop with ...Nc6 and ...Be7 instead."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-french-defense": {
       "overview": {
@@ -3964,7 +4703,242 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "d07": {
+          "title": "Classical",
+          "chapters": [
+            {
+              "title": "The King's Indian setup",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "...Nf6, ...g6, ...Bg7 and ...d6: let White take the center."
+            },
+            {
+              "title": "Castle and strike",
+              "fromPly": 9,
+              "toPly": 14,
+              "remember": "...O-O, ...e5 and ...Nc6."
+            },
+            {
+              "title": "Closed center, kingside play",
+              "fromPly": 15,
+              "toPly": 20,
+              "remember": "After d5: ...Ne7, ...Nd7 and ...f5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Prepare the fianchetto: the bishop on g7 will aim at d4.",
+            "5": "White develops and backs up e4.",
+            "6": "The bishop goes to the long diagonal.",
+            "7": "White builds the big center.",
+            "8": "Guard e5 and get ready for ...e5 or ...c5.",
+            "9": "White develops: the Classical line. Against 5.Bd3 or 5.h3 the plan is the same: castle and ...e5.",
+            "10": "Castle first; the king is safe behind the g7 bishop.",
+            "11": "White gets ready to castle.",
+            "12": "Strike at the center.",
+            "13": "White castles.",
+            "14": "Add pressure on d4.",
+            "15": "White closes the center and hits the knight.",
+            "16": "The knight goes to e7, where it backs up ...f5.",
+            "17": "White's knight heads for d3 and makes room for f3.",
+            "18": "Clear the way for the f-pawn.",
+            "19": "White develops.",
+            "20": "The break. Next ...Nf6, ...f4 and ...g5 push toward White's king, while White plays on the queenside."
+          },
+          "deviations": [
+            {
+              "atPly": 13,
+              "moves": [
+                "d5",
+                "a5",
+                "Bg5",
+                "h6",
+                "Bh4",
+                "Na6"
+              ],
+              "note": "7.d5 at once: ...a5 stops b4, ...h6 asks the bishop, and the knight goes to c5 by way of a6."
+            },
+            {
+              "atPly": 13,
+              "moves": [
+                "dxe5",
+                "dxe5",
+                "Qxd8",
+                "Rxd8",
+                "Bg5",
+                "Re8"
+              ],
+              "note": "7.dxe5: the queens come off and the game is level. After 9.Bg5 the rook steps to e8 out of the pin; ...c6 and ...Na6 follow."
+            },
+            {
+              "atPly": 17,
+              "moves": [
+                "b4",
+                "Nh5"
+              ],
+              "note": "9.b4, the Bayonet: White races on the queenside. ...Nh5 gets ready for ...f5 at once."
+            }
+          ],
+          "by": "claude"
+        },
+        "d08": {
+          "title": "Sämisch",
+          "chapters": [
+            {
+              "title": "The King's Indian setup",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "...Nf6, ...g6, ...Bg7 and ...d6: let White take the center."
+            },
+            {
+              "title": "Strike with ...c5",
+              "fromPly": 9,
+              "toPly": 12,
+              "remember": "Against f3 and Be3 hit d4 with ...c5 while White's king is still in the center."
+            },
+            {
+              "title": "Open the e-file",
+              "fromPly": 13,
+              "toPly": 20,
+              "remember": "...e6 and ...exd5, then ...a6 and ...Nbd7."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Prepare the fianchetto: the bishop on g7 will aim at d4.",
+            "5": "White develops and backs up e4.",
+            "6": "The bishop goes to the long diagonal.",
+            "7": "White builds the big center.",
+            "8": "Guard e5 and get ready for ...e5 or ...c5.",
+            "9": "The Sämisch: f3 guards e4 and prepares Be3, Qd2 and a pawn storm on the kingside. Against 5.h3 castle and play ...e5.",
+            "10": "Castle.",
+            "11": "White develops.",
+            "12": "Hit the center from the side at once. ...e5 is played too, but ...c5 is the sounder move here.",
+            "13": "White pushes past.",
+            "14": "Open the center with ...e6.",
+            "15": "White links queen and bishop.",
+            "16": "Take.",
+            "17": "White takes back: the pawns look like a Benoni.",
+            "18": "Prepare ...b5 to use your extra queenside pawn.",
+            "19": "White stops ...b5.",
+            "20": "Develop. The knight goes to e5 or b6 and the rook to e8."
+          },
+          "deviations": [
+            {
+              "atPly": 13,
+              "moves": [
+                "dxc5",
+                "dxc5",
+                "Qxd8",
+                "Rxd8",
+                "Bxc5",
+                "Nc6"
+              ],
+              "note": "7.dxc5: take back and swap queens. After 9.Bxc5 Nc6 you are a pawn down, but White's c4 pawn is weak and your pieces are active."
+            },
+            {
+              "atPly": 13,
+              "moves": [
+                "Nge2",
+                "Nc6",
+                "d5",
+                "Ne5"
+              ],
+              "note": "7.Nge2: develop ...Nc6 to press on d4; after 8.d5 the knight jumps to e5."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "f4",
+                "O-O",
+                "Nf3",
+                "c5",
+                "d5",
+                "e6"
+              ],
+              "note": "5.f4, the Four Pawns Attack: castle, then hit the center with ...c5 and ...e6 before White can push e5."
+            }
+          ],
+          "by": "claude"
+        },
+        "d09": {
+          "title": "Against 2.Nf3 and the London",
+          "chapters": [
+            {
+              "title": "Fianchetto and castle",
+              "fromPly": 1,
+              "toPly": 8,
+              "remember": "...Nf6, ...g6, ...Bg7 and ...O-O against any system."
+            },
+            {
+              "title": "Prepare ...e5",
+              "fromPly": 9,
+              "toPly": 16,
+              "remember": "...d6, ...Nbd7 and ...Qe8, then ...e5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White develops without c4.",
+            "4": "The same King's Indian setup.",
+            "5": "The London bishop.",
+            "6": "The bishop goes to the long diagonal.",
+            "7": "White backs up d4 and the f4 bishop.",
+            "8": "Castle.",
+            "9": "White develops.",
+            "10": "Get ready for ...e5.",
+            "11": "White castles.",
+            "12": "Back up ...e5.",
+            "13": "White makes room for the bishop on h2.",
+            "14": "...Qe8 backs up ...e5 a third time.",
+            "15": "White steps the bishop back before ...e5 hits it.",
+            "16": "Strike: now you have a share of the center. If White takes on e5, take back with the pawn."
+          },
+          "deviations": [
+            {
+              "atPly": 3,
+              "moves": [
+                "Bf4",
+                "g6",
+                "e3",
+                "Bg7",
+                "Nf3",
+                "O-O"
+              ],
+              "note": "2.Bf4: the same setup. After 3.e3 Bg7 4.Nf3 O-O you are in the line. Against 3.Nc3 play ...d5 and ...Bg7."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "c4",
+                "Bg7",
+                "Nc3",
+                "O-O",
+                "e4",
+                "d6"
+              ],
+              "note": "3.c4: ...Bg7 and castle. After 4.Nc3 O-O 5.e4 d6 it is the Classical King's Indian (Line 1)."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "e3",
+                "Bg7",
+                "Bd3",
+                "O-O"
+              ],
+              "note": "3.e3: the same plan, ...Bg7, castle, ...d6 and ...e5."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-grunfeld-defense": {
       "overview": {
@@ -3974,7 +4948,232 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "d10": {
+          "title": "Exchange, 7.Nf3",
+          "chapters": [
+            {
+              "title": "The Grünfeld",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...g6 and ...d5."
+            },
+            {
+              "title": "Let White take the center",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Nxd5, ...Nxc3 and ...Bg7 aimed at the center."
+            },
+            {
+              "title": "Pressure on d4",
+              "fromPly": 13,
+              "toPly": 24,
+              "remember": "...c5, ...Qa5 and ...Nc6, then swap queens and castle."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Prepare the fianchetto.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Grünfeld: hit the center at once with ...d5.",
+            "7": "White takes.",
+            "8": "Take back with the knight.",
+            "9": "White hits the knight and builds a big center.",
+            "10": "Swap knights. The center is big, but you will attack it with pieces.",
+            "11": "White takes back toward the center.",
+            "12": "The bishop aims at d4 and the c3 pawn.",
+            "13": "White guards d4 with the knight.",
+            "14": "Hit d4 a second time.",
+            "15": "White guards d4.",
+            "16": "...Qa5 pins the c3 pawn to White's king and adds a piece against c3.",
+            "17": "White guards c3.",
+            "18": "A third piece against d4.",
+            "19": "White guards c3 again.",
+            "20": "Take.",
+            "21": "White takes back.",
+            "22": "Swap queens.",
+            "23": "White's king takes back.",
+            "24": "Castle. Next ...Rd8 and ...Bg4 or ...e6: pressure on d4 in an even endgame."
+          },
+          "deviations": [
+            {
+              "atPly": 15,
+              "moves": [
+                "Bb5+",
+                "Bd7",
+                "Bxd7+",
+                "Qxd7",
+                "O-O",
+                "cxd4"
+              ],
+              "note": "8.Bb5+: block with ...Bd7 and swap bishops, then take on d4 and castle."
+            },
+            {
+              "atPly": 15,
+              "moves": [
+                "Rb1",
+                "O-O",
+                "Be2",
+                "cxd4",
+                "cxd4",
+                "Qa5+"
+              ],
+              "note": "8.Rb1: castle. After 9.Be2 cxd4 10.cxd4, ...Qa5+ checks, and after 11.Bd2 the queen can take on a2."
+            }
+          ],
+          "by": "claude"
+        },
+        "d11": {
+          "title": "Exchange, 7.Bc4",
+          "chapters": [
+            {
+              "title": "The Grünfeld",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...g6 and ...d5."
+            },
+            {
+              "title": "Let White take the center",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Nxd5, ...Nxc3 and ...Bg7 aimed at the center."
+            },
+            {
+              "title": "Against Bc4",
+              "fromPly": 13,
+              "toPly": 22,
+              "remember": "...c5, ...Nc6, castle, ...Bg4 and ...Na5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Prepare the fianchetto.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Grünfeld: hit the center at once with ...d5.",
+            "7": "White takes.",
+            "8": "Take back with the knight.",
+            "9": "White hits the knight and builds a big center.",
+            "10": "Swap knights. The center is big, but you will attack it with pieces.",
+            "11": "White takes back toward the center.",
+            "12": "The bishop aims at d4 and the c3 pawn.",
+            "13": "White aims the bishop at f7.",
+            "14": "Hit d4.",
+            "15": "The knight goes to e2, so the f-pawn stays free and c3 stays guarded.",
+            "16": "Add pressure on d4.",
+            "17": "White guards d4.",
+            "18": "Castle.",
+            "19": "White castles.",
+            "20": "Pin the e2 knight: it guards d4.",
+            "21": "White hits the bishop.",
+            "22": "Hit the c4 bishop. Next ...cxd4 and ...Be6 or ...Bd7 against the center."
+          },
+          "deviations": [
+            {
+              "atPly": 13,
+              "moves": [
+                "Be3",
+                "c5",
+                "Qd2",
+                "Qa5"
+              ],
+              "note": "7.Be3: ...c5 at once, then ...Qa5 pins the c3 pawn."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Nxd5",
+                "Qxd5",
+                "Nf3",
+                "Bg7"
+              ],
+              "note": "5.Nxd5: take back with the queen. It stands well in the center; ...Bg7, castle and ...c5 follow."
+            }
+          ],
+          "by": "claude"
+        },
+        "d12": {
+          "title": "Against 4.Bf4",
+          "chapters": [
+            {
+              "title": "The Grünfeld",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...g6 and ...d5."
+            },
+            {
+              "title": "Hit back with ...c5",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Bg7 and ...c5; after dxc5, ...Qa5 pins the knight."
+            },
+            {
+              "title": "Win the pawn back",
+              "fromPly": 13,
+              "toPly": 18,
+              "remember": "...dxc4, castle, ...Qxc5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "Prepare the fianchetto.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Grünfeld: hit the center at once with ...d5.",
+            "7": "White develops the bishop and keeps the tension. Against 4.Nf3 or 4.e3, play ...Bg7 and castle.",
+            "8": "The bishop goes to the long diagonal.",
+            "9": "White backs up d4.",
+            "10": "Hit the center at once.",
+            "11": "White takes.",
+            "12": "Pin the c3 knight. You win the pawn back soon.",
+            "13": "White guards the knight.",
+            "14": "Take.",
+            "15": "White takes back.",
+            "16": "Castle. ...Qxc5 comes next.",
+            "17": "White develops.",
+            "18": "Material is level and your pieces are active."
+          },
+          "deviations": [
+            {
+              "atPly": 13,
+              "moves": [
+                "Qa4+",
+                "Qxa4",
+                "Nxa4",
+                "Ne4"
+              ],
+              "note": "7.Qa4+: swap queens. ...Ne4 then hits c5 and you win the pawn back."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Bg5",
+                "Ne4",
+                "Bh4",
+                "Nxc3",
+                "bxc3",
+                "dxc4"
+              ],
+              "note": "4.Bg5: hit the bishop with ...Ne4, swap on c3 and take on c4."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "Nf3",
+                "cxd4",
+                "exd4",
+                "O-O"
+              ],
+              "note": "5.Nf3: take on d4 and castle. White's d-pawn stands alone."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-nimzo-indian-defense": {
       "overview": {
@@ -3984,7 +5183,292 @@
         "by": "claude"
       },
       "wikibooks": null,
-      "lines": {}
+      "lines": {
+        "d13": {
+          "title": "Against 4.e3",
+          "chapters": [
+            {
+              "title": "The pin",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...e6 and ...Bb4."
+            },
+            {
+              "title": "Castle and fight for the center",
+              "fromPly": 7,
+              "toPly": 14,
+              "remember": "...O-O, ...d5, ...c5 and ...Nc6."
+            },
+            {
+              "title": "Doubled pawns",
+              "fromPly": 15,
+              "toPly": 20,
+              "remember": "Take on c3 when a3 asks, then ...dxc4 and ...Qc7 for ...e5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "...e6 opens the bishop and keeps both ...d5 and ...b6 possible.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Nimzo-Indian: pin the knight so it cannot help e4.",
+            "7": "White backs up d4 and opens the f1 bishop.",
+            "8": "Castle.",
+            "9": "White develops.",
+            "10": "Take a share of the center.",
+            "11": "White develops.",
+            "12": "Hit d4.",
+            "13": "White castles.",
+            "14": "Add pressure on d4.",
+            "15": "White asks the bishop.",
+            "16": "Take: White gets doubled c-pawns.",
+            "17": "White takes back.",
+            "18": "Take on c4, so the bishop has to spend a move.",
+            "19": "White takes back.",
+            "20": "...Qc7 prepares ...e5, which stops White from pushing e4 and e5 and gives you a share of the center."
+          },
+          "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "Nf3",
+                "d5",
+                "Bd3",
+                "c5",
+                "O-O",
+                "Nc6"
+              ],
+              "note": "5.Nf3: the same moves. After 6.Bd3 c5 7.O-O Nc6 you are in the line."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Ne2",
+                "d5",
+                "a3",
+                "Be7"
+              ],
+              "note": "5.Ne2: White wants to take on c3 with the knight. Take the center with ...d5; after 6.a3 the bishop drops back to e7."
+            },
+            {
+              "atPly": 11,
+              "moves": [
+                "Ne2",
+                "dxc4",
+                "Bxc4",
+                "c5"
+              ],
+              "note": "6.Ne2: take on c4 first, then hit d4 with ...c5."
+            }
+          ],
+          "by": "claude"
+        },
+        "d14": {
+          "title": "Against 4.Qc2",
+          "chapters": [
+            {
+              "title": "The pin",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...e6 and ...Bb4."
+            },
+            {
+              "title": "Take on c3",
+              "fromPly": 7,
+              "toPly": 11,
+              "remember": "After Qc2 and a3, ...Bxc3+."
+            },
+            {
+              "title": "Fight for e4",
+              "fromPly": 12,
+              "toPly": 18,
+              "remember": "...b6, ...Bb7, ...h6 and ...d5."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "...e6 opens the bishop and keeps both ...d5 and ...b6 possible.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Nimzo-Indian: pin the knight so it cannot help e4.",
+            "7": "White guards c3 with the queen, so there are no doubled pawns.",
+            "8": "Castle.",
+            "9": "White asks the bishop.",
+            "10": "Take: White keeps a good pawn structure but has spent time.",
+            "11": "White takes back with the queen.",
+            "12": "Prepare ...Bb7 to fight for e4.",
+            "13": "White pins the knight.",
+            "14": "The bishop goes to the long diagonal.",
+            "15": "White guards e4.",
+            "16": "Ask the bishop.",
+            "17": "White keeps the pin.",
+            "18": "Take a share of the center. White has the two bishops; you are ahead in development."
+          },
+          "deviations": [
+            {
+              "atPly": 9,
+              "moves": [
+                "Nf3",
+                "c5",
+                "dxc5",
+                "Na6"
+              ],
+              "note": "5.Nf3: hit d4 with ...c5. After 6.dxc5 the knight goes to a6 and wins the pawn back from c5."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "e4",
+                "d5",
+                "e5",
+                "Ne4"
+              ],
+              "note": "5.e4: hit the center with ...d5. After 6.e5 the knight jumps to e4."
+            },
+            {
+              "atPly": 9,
+              "moves": [
+                "Bg5",
+                "h6",
+                "Bh4",
+                "c5"
+              ],
+              "note": "5.Bg5: ask the bishop with ...h6, then hit d4 with ...c5."
+            }
+          ],
+          "by": "claude"
+        },
+        "d15": {
+          "title": "Against 4.a3",
+          "chapters": [
+            {
+              "title": "The pin",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...e6 and ...Bb4."
+            },
+            {
+              "title": "Doubled pawns",
+              "fromPly": 7,
+              "toPly": 12,
+              "remember": "...Bxc3+, ...c5 and ...Nc6."
+            },
+            {
+              "title": "Aim at c4",
+              "fromPly": 13,
+              "toPly": 18,
+              "remember": "...b6, ...Ba6 and ...Na5 against c4; ...Ne8 and ...f5 against e4."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "...e6 opens the bishop and keeps both ...d5 and ...b6 possible.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Nimzo-Indian: pin the knight so it cannot help e4.",
+            "7": "The Sämisch: White asks the bishop at once.",
+            "8": "Take: White gets doubled c-pawns.",
+            "9": "White takes back.",
+            "10": "...c5 holds the pawns in place, so c3 and c4 stay doubled.",
+            "11": "White backs up d4.",
+            "12": "Add pressure on d4.",
+            "13": "White develops.",
+            "14": "Castle.",
+            "15": "The knight goes to e2, ready for e4.",
+            "16": "Prepare ...Ba6 against the c4 pawn.",
+            "17": "White builds the center.",
+            "18": "Step back so ...f5 can fight e4. On e8 the knight also rules out a pin from Bg5."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "f3",
+                "d5",
+                "a3",
+                "Bxc3+",
+                "bxc3",
+                "c5"
+              ],
+              "note": "4.f3: White wants e4. Stop it with ...d5; take on c3 when a3 asks, then ...c5."
+            }
+          ],
+          "by": "claude"
+        },
+        "d16": {
+          "title": "Against 4.Nf3",
+          "chapters": [
+            {
+              "title": "The pin",
+              "fromPly": 1,
+              "toPly": 6,
+              "remember": "...Nf6, ...e6 and ...Bb4."
+            },
+            {
+              "title": "Against 4.Nf3",
+              "fromPly": 7,
+              "toPly": 14,
+              "remember": "...c5, castle, ...d5 and ...Nc6: back in Line 1."
+            }
+          ],
+          "notes": {
+            "1": "White's queen pawn.",
+            "2": "Develop and keep an eye on e4.",
+            "3": "White takes more space.",
+            "4": "...e6 opens the bishop and keeps both ...d5 and ...b6 possible.",
+            "5": "White develops and gets ready for e4.",
+            "6": "The Nimzo-Indian: pin the knight so it cannot help e4.",
+            "7": "White develops.",
+            "8": "Hit d4 at once.",
+            "9": "White backs up d4.",
+            "10": "Castle.",
+            "11": "White develops.",
+            "12": "Take a share of the center.",
+            "13": "White castles.",
+            "14": "The same position as Line 1 after 7...Nc6."
+          },
+          "deviations": [
+            {
+              "atPly": 7,
+              "moves": [
+                "Bd2",
+                "O-O",
+                "Nf3",
+                "d5",
+                "e3",
+                "c5"
+              ],
+              "note": "4.Bd2: castle, then ...d5 and ...c5."
+            },
+            {
+              "atPly": 7,
+              "moves": [
+                "Bg5",
+                "h6",
+                "Bh4",
+                "c5",
+                "d5",
+                "d6"
+              ],
+              "note": "4.Bg5: ask the bishop with ...h6, then ...c5. After 6.d5 keep the center closed with ...d6."
+            },
+            {
+              "atPly": 5,
+              "moves": [
+                "Nf3",
+                "d5",
+                "Nc3",
+                "Be7"
+              ],
+              "note": "3.Nf3: the Nimzo is not possible, so play ...d5. After 4.Nc3 Be7 you are in the Queen's Gambit Declined."
+            }
+          ],
+          "by": "claude"
+        }
+      }
     },
     "n-pirc-defense": {
       "overview": {
