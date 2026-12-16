@@ -614,3 +614,7 @@ input[type=text],input[type=number],textarea,select{border-radius:3px;background
 .nextchip{background:var(--ink);color:var(--leaf)}
 .op-who{text-transform:none;letter-spacing:0;font-style:italic;font-weight:400;font-size:13px}
 :root[data-theme=dark] .summary.full::before,:root[data-theme=dark] .summary.quick::before{display:none}
+
+/* Study book, opening pages: the board's own Next is a plain ink button, so the page keeps one red action */
+.op-overview .gm-btn.primary{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.op-overview .gm-btn.primary:hover:not(:disabled){color:var(--answer);border-color:var(--answer)}

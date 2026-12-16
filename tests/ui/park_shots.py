@@ -52,7 +52,7 @@ def main():
                 for _ in range(5):
                     page.get_by_role('button', name='Next move').click(); page.wait_for_timeout(150)
                 page.wait_for_timeout(500); shot(page, f'opening-line-{tag}')
-                page.locator('.op-chips button[aria-label="3...Nd5"]').click(); page.wait_for_timeout(200)
+                page.locator('.op-chips button[aria-label="4...cxd4"]').click(); page.wait_for_timeout(200)
                 page.locator('.op-dev').first.click(); page.wait_for_timeout(500); shot(page, f'opening-deviation-{tag}')
                 go('opening', "{groupId:'w-e4-c5',page:'test'}"); page.wait_for_selector('.gm-optest svg.cm-chessboard'); page.wait_for_timeout(1200); shot(page, f'opening-test-{tag}')
                 for name, scr, params in (('train', 'train', '{}'), ('lesson', 'lesson', "{moduleId:'m1',from:'home'}"), ('progress', 'progress', '{}'),

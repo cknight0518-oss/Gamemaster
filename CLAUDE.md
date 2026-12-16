@@ -72,6 +72,7 @@ Current direction "Study book" (light and dark), built 2026-12-14: an old printe
 deeper-park directions. Design doc: `docs/superpowers/specs/2026-12-14-study-book-design.md` (it replaced "Park table",
 `2026-11-18-park-table-design.md`). Light: page `#EEF0EC`, ink `#1A1A1A`, one red `#C8102E` for the primary action,
 misses and hints. Dark ("Dark B"): page `#1B1F24`, a dark board with grey hatching, black pieces outlined. PT Serif.
+Keep one red button per screen: secondary buttons are ink outlines (e.g. the opening Overview board's Next, `.op-overview .gm-btn.primary`).
 Where the styling lives:
 
 - `src/ui/styles.css`: the only set of colour tokens (CSS variables on `:root` and `:root[data-theme=dark]`; Park and
