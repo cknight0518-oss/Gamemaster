@@ -1,6 +1,6 @@
 // Figurine notation for display: "Nf3" -> "♘f3". Outline figurines for both sides, as chess books print them.
 // Pawn moves, castling and promotions are left as they are. Needs a font with the figurines: the UI's .fig class
-// sets Archivo with Noto Sans Symbols 2 as the fallback.
+// sets PT Serif with Noto Sans Symbols 2 as the fallback.
 const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
 
 /** One SAN move in figurines. */

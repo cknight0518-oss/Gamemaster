@@ -209,7 +209,11 @@ export function createApp({ root, store, hooks = {} }) {
   function drawNav() {
     clear(nav);
     nav.append(h('span', { class: 'wordmark' }, 'Gamemaster'));
-    for (const [id, label] of NAV) {
+    const g = app.game();
+    const tools = (g && g.tools) || [];
+    for (const [id, label0] of NAV) {
+      if (id === 'review' && !tools.length) continue; // a game without review tools has no Review page
+      const label = id === 'review' && tools.length === 1 ? tools[0].title : label0;
       const cur = app.screen === id || (id === 'train' && (app.screen === 'lesson' || app.screen === 'placement' || app.screen === 'motif' || app.screen === 'concept' || app.screen === 'play' || app.screen === 'practice' || app.screen === 'opening' || app.screen === 'openings')) ||
         (id === 'rush' && app.screen === 'session' && app.params.kind === 'rush');
       nav.append(h('button', { 'aria-current': cur ? 'page' : null, onClick: () => app.nav(id) }, label));
@@ -249,6 +253,8 @@ export function createApp({ root, store, hooks = {} }) {
   };
   app.learningLength = () => { const gs = store.gameState(app.game().id); return ((gs.settings || {}).sessionLength || {}).learning || 20; };
   app.placementDone = game => { const gs = store.gameState(game.id); return !!(gs.placement && gs.placement.done); };
+  /** A game that declares a placement test (game.placement) and hasn't taken it yet. */
+  app.needsPlacement = game => !!(game && game.placement) && !app.placementDone(game);
   /**
    * Quick session. opts: {tag, length, dueOnly, first}. `tag` practises one pattern (only drills with that tag);
    * `dueOnly` serves due reviews only; `first` is a drill id to start with. See core buildQueue.
@@ -256,7 +262,7 @@ export function createApp({ root, store, hooks = {} }) {
   app.startQuick = (moduleId, opts = {}) => {
     const game = app.game(); if (!game || !app.requireLibs(game)) return;
     // placement first for open-ended sessions; a pattern practice or warm-up does what its button says (default band)
-    if (game.id === 'chess' && !app.placementDone(game) && !opts.tag && !opts.first && !opts.dueOnly) return app.go('placement');
+    if (app.needsPlacement(game) && !opts.tag && !opts.first && !opts.dueOnly) return app.go('placement');
     const params = { kind: 'quick', moduleId: moduleId || null, length: opts.length || app.quickLength() };
     if (opts.tag) params.tag = opts.tag;
     if (opts.dueOnly) params.dueOnly = true;
@@ -265,7 +271,7 @@ export function createApp({ root, store, hooks = {} }) {
   };
   app.startRush = () => {
     const game = app.game(); if (!game || !app.requireLibs(game)) return;
-    if (game.id === 'chess' && !app.placementDone(game)) return app.go('placement');
+    if (app.needsPlacement(game)) return app.go('placement');
     tutorial.withTutorial(app, 'rush', () => app.go('session', { kind: 'rush' }));
   };
   /** Play drills from the user's own games: {first, length}. No placement gate: these are the user's own positions. */

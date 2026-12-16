@@ -1,43 +1,35 @@
 :root{
-  /* Park table (light). Values from the implementation brief; keep in sync with TOKENS.light in src/chess/css.js. */
-  --bg-top:#E6E4DE;--bg-bottom:#D3D0C8;--bg:#DDDAD3;--surface:#FBFAF7;--frame:#FAF9F6;
-  --ink:#1C1F1E;--ink2:#3E4441;--muted:#4E5552;--line:#E5E2DA;--track:#BDB9B0;--trackCard:#E2DFD7;
-  --green:#1F6B3B;--greenDark:#134A27;--greenInk:#FFFFFF;--greenSub:#D7EBDD;--link:#1F6B3B;--linkHover:#134A27;
-  --red:#D23A2A;--chalk:#F4D23E;--pen:#2340A8;--redpen:#C42B20;--struck:#6C7290;--print:#5A605D;--rule:#D9DCE3;
-  --clip:#A07E58;--clipTop:#ECEFEF;--clipBottom:#A3A9A9;--paper:#FFFFFF;
+  /* Study book (light): a printed problem book. Board colours live here too; src/chess/css.js reads them as var(--…). */
+  --page:#EEF0EC;--leaf:#FFFFFF;--ink:#1A1A1A;--ink2:#3A3F44;--muted:#5E646A;--rule:#C9CDD1;
+  --answer:#C8102E;--answerInk:#FFFFFF;--good:#1F6B3B;--warn:#A8650A;
+  --sqLight:#FFFFFF;--sqDark:#FFFFFF;--hatch:#1A1A1A;--halo:#FFFFFF;--pieceEdge:transparent;--boardEdge:#1A1A1A;--coord:#5E646A;
+  --mark:#1A1A1A;--markSoft:rgba(26,26,26,.16);
+  --display:"PT Serif",Georgia,"Times New Roman",serif;--sym:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;--r:4px;
+  /* the Rush timer and scoresheet keep their own names until they are restyled */
   --clock:#1E1F1F;--lcd:#B7C2A2;--lcdInk:#1A2016;--lever:#2B2C2C;--lampOn:#FF4A3A;--lampOff:#4A4C4B;--caseLabel:#B9BFBC;--lcdGlow:none;
-  --shadow-card:0 1px 2px rgba(20,30,20,.10),0 10px 22px rgba(20,30,20,.12),0 26px 44px -16px rgba(20,30,20,.24);
-  --shadow-board:0 1px 2px rgba(20,30,20,.12),0 12px 24px rgba(20,30,20,.14),0 34px 60px -14px rgba(20,30,20,.32);
-  --shadow-icon:0 1px 2px rgba(20,30,20,.12),0 6px 14px rgba(20,30,20,.14);
-  --shadow-btn:0 1px 2px rgba(10,40,20,.25),0 10px 20px rgba(31,107,59,.30),0 24px 36px -14px rgba(31,107,59,.45);
-  --shadow-soft:0 1px 2px rgba(20,30,20,.12),0 8px 18px rgba(20,30,20,.14);
-  --shadow-clock:0 1px 2px rgba(0,0,0,.3),0 14px 26px rgba(20,25,20,.28),0 36px 60px -16px rgba(20,25,20,.40);
-  --ground:rgba(25,35,25,.32);
-  --blob1:rgba(78,122,74,.40);--blob2:rgba(96,138,84,.30);--blob3:rgba(255,238,170,.75);--blob4:rgba(78,122,74,.20);
-  --display:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--sym:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;
-  /* older names, kept as aliases */
-  --accent:var(--green);--accentInk:var(--link);--good:var(--green);--goodInk:var(--greenInk);--bad:var(--red);
-  --btnBg:var(--green);--btnInk:var(--greenInk);--pillBg:#ECEAE3;--goodLine:#B9D3C1;--badLine:#EBBDB5;
-  --serif:var(--display);--sans:var(--display);--r:18px;
+  --clip:#A07E58;--clipTop:#ECEFEF;--clipBottom:#A3A9A9;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  /* Park at night. Keep in sync with TOKENS.dark in src/chess/css.js. */
-  --bg-top:#1C2724;--bg-bottom:#111816;--bg:#172120;--surface:#222D2A;--frame:#2A3532;
-  --ink:#ECEFEA;--ink2:#C3CBC6;--muted:#9AA59F;--line:#34413D;--track:#34413D;--trackCard:#34413D;
-  --green:#4CAF73;--greenDark:#3E9862;--greenInk:#0B1A10;--greenSub:#183A24;--link:#6FCB92;--linkHover:#9BE0B4;
-  --red:#FF6B57;--paper:#F2F0EA;--clip:#8E6E4C;--clipTop:#E2E5E5;--clipBottom:#8F9595;--rule:#D6D8DD;
+  /* Study book (dark, "Dark B"): dark page, dark board with grey hatching, black pieces outlined. */
+  --page:#1B1F24;--leaf:#22272D;--ink:#E4E6E3;--ink2:#C4C9CE;--muted:#9AA1A8;--rule:#3A4148;
+  --answer:#F0646A;--answerInk:#1B1F24;--good:#6FCB92;--warn:#E3A24A;
+  --sqLight:#2A3037;--sqDark:#22272D;--hatch:#7E868E;--halo:#22272D;--pieceEdge:#9AA1A8;--boardEdge:#7E868E;--coord:#9AA1A8;
+  --mark:#E4E6E3;--markSoft:rgba(228,230,227,.16);
   --clock:#1A1B1B;--lcd:#C6D9A0;--lcdInk:#16200F;--lever:#3A3C3C;--lampOff:#3E403F;--lcdGlow:0 0 18px rgba(190,225,130,.28);
-  --shadow-card:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.3),0 12px 24px rgba(0,0,0,.30),0 28px 48px -16px rgba(0,0,0,.5);
-  --shadow-board:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 14px 26px rgba(0,0,0,.35),0 36px 64px -14px rgba(0,0,0,.6);
-  --shadow-icon:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.35);
-  --shadow-btn:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.4),0 10px 22px rgba(76,175,115,.22),0 26px 40px -14px rgba(0,0,0,.6);
-  --shadow-soft:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.35);
-  --shadow-clock:inset 0 0 0 1px rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.5),0 16px 28px rgba(0,0,0,.45),0 40px 64px -16px rgba(0,0,0,.7);
-  --ground:rgba(0,0,0,.6);
-  --blob1:rgba(60,100,68,.40);--blob2:rgba(52,88,62,.34);--blob3:rgba(255,190,105,.42);--blob4:rgba(255,190,105,.16);
-  --pillBg:#2B3734;--goodLine:#2F5A40;--badLine:#5A3530;
+  --clip:#8E6E4C;--clipTop:#E2E5E5;--clipBottom:#8F9595;
   color-scheme:dark;
+}
+:root,:root[data-theme=dark]{
+  /* older names (Walnut, then Park), kept as aliases of the Study book tokens */
+  --bg-top:var(--page);--bg-bottom:var(--page);--bg:var(--page);--surface:var(--leaf);--frame:var(--leaf);--paper:var(--leaf);
+  --line:var(--rule);--track:var(--rule);--trackCard:var(--rule);
+  --green:var(--ink);--greenDark:var(--ink2);--greenInk:var(--leaf);--greenSub:var(--page);--link:var(--ink);--linkHover:var(--answer);
+  --red:var(--answer);--chalk:var(--ink);--pen:var(--ink);--redpen:var(--answer);--struck:var(--muted);--print:var(--muted);
+  --accent:var(--ink);--accentInk:var(--ink);--goodInk:var(--leaf);--bad:var(--answer);
+  --btnBg:var(--ink);--btnInk:var(--leaf);--pillBg:var(--page);--goodLine:var(--rule);--badLine:var(--answer);
+  --serif:var(--display);--sans:var(--display);
+  --shadow-card:none;--shadow-board:none;--shadow-icon:none;--shadow-btn:none;--shadow-soft:none;--shadow-clock:none;--ground:transparent;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg-bottom)}
@@ -503,3 +495,126 @@ details.routine>summary{cursor:pointer;min-height:44px;display:flex;align-items:
 .openstats .linestat{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
 .openstats .linestat .mt{font-weight:600;font-size:14px}
 @media (max-width:520px){.meter{grid-template-columns:110px 1fr}}
+
+
+/* ===== Study book (2026-12-14): flat print. Overrides the Park rules above; folded into them in a later clean-up. ===== */
+.bokeh-layer{display:none}
+.lift::after{display:none}
+body{background:var(--page);font:400 17px/1.5 var(--display)}
+h1,h2,h3{font-family:var(--display);font-stretch:100%;letter-spacing:0}
+h1{font-weight:700;font-size:30px;line-height:1.12}
+h2{font-weight:700;font-size:22px;line-height:1.2}
+h3{font-weight:700;font-size:18px}
+.eyebrow{font-stretch:100%;font-style:italic;font-weight:400;font-size:13px;letter-spacing:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+.card,.dialog,.warm-result,.errpanel,.note,.fatigue{border-radius:var(--r);box-shadow:none;border:1px solid var(--rule)}
+.btn,.chip,.pill,.seg,.seg button,.op-tab,.op-chip,.nextchip,.toast,.iconbtn{border-radius:3px}
+.btn{box-shadow:none;border:1px solid var(--ink);background:transparent;font-weight:700;font-stretch:100%}
+.btn:hover:not(:disabled){color:var(--answer);border-color:var(--answer)}
+.btn.primary{background:var(--answer);border-color:var(--answer);color:var(--answerInk);font-stretch:100%}
+.btn.primary:hover:not(:disabled){background:var(--answer);color:var(--answerInk);filter:brightness(1.08)}
+.btn.primary .sub{color:var(--answerInk);opacity:.85;font-stretch:100%}
+.btn.ghost{border-color:transparent}
+.iconbtn{box-shadow:none;background:transparent;border:1px solid var(--rule)}
+.iconbtn.flat{border-color:transparent}
+.chip,.op-tab{box-shadow:none;border:1px solid var(--rule);background:transparent}
+.chip[aria-pressed=true],.op-tab[aria-current=page],.op-chip[aria-current=true],.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--leaf)}
+.pill{box-shadow:none;background:transparent;border:1px solid var(--rule);color:var(--ink)}
+.toast{background:var(--ink);color:var(--leaf)}
+.overlay{background:rgba(20,22,24,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+.wordmark{font-weight:700;font-stretch:100%;letter-spacing:0;font-size:22px}
+@media (min-width:900px){
+  .topnav{border-radius:0;box-shadow:none;background:transparent;border-bottom:1px solid var(--ink);margin:16px 28px 0;padding:6px 0}
+  .topnav button{border-radius:3px}
+  .topnav button[aria-current=page]{background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+}
+/* progress marks: ink, not green; misses in the answer red */
+.bar,.mbar{height:4px;border-radius:0;background:var(--rule)}
+.bar>i,.mbar i{border-radius:0;background:var(--ink)}
+.segs i{height:4px;border-radius:0;background:var(--rule)}
+.segs i.ok{background:var(--ink)}
+.segs i.no{background:var(--answer)}
+.switch::before{border-radius:3px}
+.switch::after{border-radius:2px;box-shadow:none;background:var(--leaf);border:1px solid var(--ink)}
+input[type=text],input[type=number],textarea,select{border-radius:3px;background:var(--leaf)}
+
+/* home: a contents page */
+.home-head h1{font-size:34px;line-height:1.08}
+.home-head .sub{font-style:italic}
+.rows{border:0;background:transparent;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.rows .row{font:400 18px var(--display);padding:0 2px;min-height:52px}
+.rows .row+.row,.rows .start-row:not([hidden])+.row{border-top:1px solid var(--rule)}
+.rows .row:first-child,.rows .row:last-child{border-radius:0}
+.rows .row .fact{font-stretch:100%;font-style:italic;font-size:15px}
+.rows .row:hover{color:var(--answer)}
+.primary-pill{min-height:60px;font-size:19px}
+.warm-static{border-radius:0}
+
+/* the puzzle: a numbered diagram with a caption */
+.sess-head .crumb,.sess-head .count{font-weight:400}
+.sess-head .count{font-style:italic;color:var(--muted)}
+.diagno{font-size:14px;color:var(--answer);margin-bottom:2px}
+.diagno:empty{display:none}
+.sess-title h1{font-size:28px}
+.sess-title p{font-style:italic}
+.feedback{border:0;border-top:2px solid var(--ink);border-radius:0;background:transparent;padding:12px 2px}
+.feedback .ic{font-stretch:100%;font-weight:700;font-size:40px}
+.feedback.ok .ic{color:var(--good)}
+.feedback.no .ic,.feedback.no .ft{color:var(--answer)}
+.feedback .fx{font-family:var(--display),var(--sym)}
+.why{border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent;padding:10px 2px}
+.sess-actions .btn{background:var(--leaf)}
+.sess-actions .btn.primary{background:var(--answer)}
+.warm-result.ok .mark{color:var(--good)}
+.warm-result.no .mark{color:var(--answer)}
+.rows{border-radius:0}
+/* the sticky answer bar on a phone sits on the page colour, so text scrolling under it never shows through */
+.sess-actions{background:var(--page);padding-top:8px;margin-top:-8px}
+@media (min-width:900px){:root{--r:4px}.sess-actions{background:transparent;padding-top:0;margin-top:0}}
+
+/* Rush: a printed timer (the Park chess clock's markup, restyled) */
+.rushclock .lever-row{display:none}
+.rushclock .case{background:none;background-image:none;border-radius:0;box-shadow:none;padding:10px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);gap:6px 16px}
+.rushclock .lcd,.rushclock .lcd.you,:root:not([data-theme=dark]) .rushclock .lcd.you{background:none;background-image:none;box-shadow:none;border-radius:0;padding:0;color:var(--ink)}
+.rushclock .lcd.rec{opacity:1;color:var(--muted);text-align:right;align-items:flex-end}
+.rushclock .lcd-l{font-size:14px;font-weight:400;font-style:italic;color:var(--muted)}
+.rushclock .digits{font-family:var(--display);font-stretch:100%;font-weight:700;letter-spacing:0;font-size:56px;line-height:1}
+.rushclock .clock.low{color:var(--answer)}
+.rushclock .timebar{grid-column:1 / span 2;height:3px;background:var(--rule)}
+.rushclock .timebar i{display:block;height:100%;background:var(--answer);transition:width .25s linear}
+.rushclock .case-foot{font-size:13px;font-weight:400;font-stretch:100%;letter-spacing:0;color:var(--muted);font-style:italic}
+.rushclock .pips i{width:11px;height:11px;border-radius:0;background:transparent;border:1.5px solid var(--ink)}
+.rushclock .pips i.on{background:var(--answer);border-color:var(--answer);box-shadow:none}
+.sess.rush .crumb{font-stretch:100%;letter-spacing:0}
+.sess.rush .sess-title h1{letter-spacing:0}
+
+/* summary: the scoresheet as an answers page (the solutions at the back of the book) */
+.clipboard{background:none;box-shadow:none;border-radius:0;padding:0}
+.clipboard .clip{display:none}
+.scoresheet{background:var(--leaf);color:var(--ink);border-radius:0;box-shadow:none;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.scoresheet .field{border-bottom-color:var(--rule)}
+.scoresheet .head,.scoresheet th{font:italic 400 13px var(--display);font-stretch:100%;letter-spacing:0;color:var(--muted)}
+.scoresheet thead tr{border-top:0;border-bottom:1px solid var(--ink)}
+.scoresheet td.no{font:italic 400 14px var(--display);font-stretch:100%}
+.scoresheet td.mark{font:700 20px var(--display);font-stretch:100%}
+.sumcard h1{letter-spacing:0;font-stretch:100%}
+@media (min-width:900px){.sum-grid .clipboard{transform:none;padding:0}.sumcard h1{letter-spacing:0}}
+.blocks .col i{border-radius:0;background:var(--ink)}
+.mbar i{background:var(--muted)}
+.mbar i.gain{background:var(--ink)}
+.missed button{border-radius:var(--r);box-shadow:none;border:1px solid var(--rule)}
+.missed .mini{border-radius:0}
+.trophy{color:var(--ink)}
+.trophy svg{filter:none}
+.gm-motif .gm-look{border-left-color:var(--ink);border-radius:0;box-shadow:none;background:transparent}
+.gm-motif .gm-stepbox{box-shadow:none;border:1px solid var(--rule);border-radius:var(--r)}
+.op-remember{background:var(--page);border-left:3px solid var(--ink);border-radius:0}
+.op-dots i{border-radius:0}
+.op-dots i.on{background:var(--ink)}
+.nextchip{background:var(--ink);color:var(--leaf)}
+.op-who{text-transform:none;letter-spacing:0;font-style:italic;font-weight:400;font-size:13px}
+:root[data-theme=dark] .summary.full::before,:root[data-theme=dark] .summary.quick::before{display:none}
+
+/* Study book, opening pages: the board's own Next is a plain ink button, so the page keeps one red action */
+.op-overview .gm-btn.primary{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.op-overview .gm-btn.primary:hover:not(:disabled){color:var(--answer);border-color:var(--answer)}

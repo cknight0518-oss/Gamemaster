@@ -40,6 +40,17 @@ export function ensureHosts(deps) {
     mk.innerHTML = MARKERS_SVG;
     document.body.appendChild(mk);
   }
+  // the hatching for dark squares (a printed diagram): CSS fill can't take a gradient, so it's an SVG pattern that every
+  // board's squares reference with fill:url(#gm-hatch). Its colours come from the board CSS, so it follows the theme.
+  if (!document.getElementById('gm-board-defs')) {
+    const defs = document.createElement('div');
+    defs.id = 'gm-board-defs';
+    defs.setAttribute('aria-hidden', 'true');
+    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    defs.innerHTML = '<svg width="0" height="0" focusable="false"><defs><pattern id="gm-hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)">'
+      + '<rect class="gm-hatch-bg" width="4" height="4"/><rect class="gm-hatch-ln" width="1" height="4"/></pattern></defs></svg>';
+    document.body.appendChild(defs);
+  }
 }
 
 const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';

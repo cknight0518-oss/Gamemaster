@@ -18,7 +18,7 @@ const LINE_AUTOPLAY = 6;     // "Show the better line" plays this many half-move
 const LINE_STEP_MS = 1000;   // pause between autoplayed moves
 
 const REVIEW_CSS = `
-.gm-ana{margin:14px 0;padding:14px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
+.gm-ana{margin:14px 0;padding:14px 16px;border:0;border-radius:4px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
 .gm-ana h4{margin:0 0 6px;font:800 17px/1.2 var(--display,sans-serif);font-stretch:112%}
 .gm-ana p{margin:4px 0;font-size:14px;line-height:1.5}
 .gm-ana .gm-bar{height:10px;border-radius:6px;background:var(--trackCard,#e2dfd7);overflow:hidden;margin:8px 0}
@@ -35,11 +35,11 @@ span.gm-mvref{cursor:default}
 .gm-mv.f-inaccuracy:not(.cur){color:#8a6d00}
 .gm-mv.f-mistake:not(.cur){color:#a85a10}
 .gm-mv.f-blunder:not(.cur){color:var(--bad,#9b3b2e)}
-.gm-verdict{margin:10px 0;padding:10px 14px;border-left:4px solid var(--line,#ccc);background:var(--surface,#fff);border-radius:0 14px 14px 0;box-shadow:var(--shadow-soft,none);font-size:14px;line-height:1.5}
+.gm-verdict{margin:10px 0;padding:10px 14px;border-left:4px solid var(--line,#ccc);background:var(--surface,#fff);border-radius:0;box-shadow:none;font-size:14px;line-height:1.5}
 .gm-verdict.f-inaccuracy{border-left-color:#c9a227}.gm-verdict.f-mistake{border-left-color:#d9822b}.gm-verdict.f-blunder{border-left-color:var(--bad,#9b3b2e)}
 .gm-verdict .gm-vh{font-weight:700}
 .gm-verdict .gm-pv{font-variant-numeric:tabular-nums;margin:4px 0}
-.gm-verdict .gm-flag{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:var(--pillBg,#ecebe3);color:var(--ink,#1c1f1e);vertical-align:1px}
+.gm-verdict .gm-flag{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:4px;font-size:13px;font-weight:700;background:var(--pillBg,#ecebe3);color:var(--ink,#1c1f1e);vertical-align:1px}
 .gm-verdict.f-inaccuracy .gm-flag{background:#F6EBC4;color:#5E4A00}
 .gm-verdict.f-mistake .gm-flag{background:#F8DEC4;color:#6E3A06}
 .gm-verdict.f-blunder .gm-flag{background:#F6D3CE;color:#7E1E12}
@@ -52,7 +52,7 @@ span.gm-mvref{cursor:default}
 .gm-rv-board,.gm-rv-side{min-width:0}
 .gm-rv-board>.gm-ctrls{margin-top:12px}
 .gm-rv-side{display:flex;flex-direction:column;gap:14px}
-.gm-rv-move,.gm-rv-tabs{border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
+.gm-rv-move,.gm-rv-tabs{border-radius:4px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none)}
 .gm-rv-move{padding:14px 16px}
 .gm-rv-move .gm-verdict{margin:0 0 12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px}
 .gm-rv-move .gm-verdict .gm-vh{font-size:18px;font-weight:800;margin-bottom:4px}
@@ -73,7 +73,7 @@ span.gm-mvref{cursor:default}
 }
 @media (max-width:899px){.gm-rv-keys{display:none}}
 .gm-credit{margin:14px 2px 0;font-size:12px;color:var(--muted,#4e5552)}
-.gm-drillbox{margin:12px 0;padding:14px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none);font-size:14px;line-height:1.5}
+.gm-drillbox{margin:12px 0;padding:14px 16px;border:0;border-radius:4px;background:var(--surface,#fff);box-shadow:var(--shadow-card,none);font-size:14px;line-height:1.5}
 .gm-drillbox h4{margin:0 0 4px;font:800 17px/1.2 var(--display,sans-serif);font-stretch:112%}
 .gm-drillbox p{margin:4px 0}
 .gm-drillbox label{display:block;margin:8px 0 2px;font-weight:600}
@@ -110,6 +110,7 @@ export function reviewTool(game) {
   return {
     id: 'review',
     title: 'Review a game',
+    fact: 'Paste a PGN', // the Home row's right-hand text
     render(container, ctx = {}) {
       const deps = game.deps;
       if (!deps) throw new Error('chess: init(deps) has not been called');

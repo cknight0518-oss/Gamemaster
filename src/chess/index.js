@@ -135,6 +135,8 @@ export function createChessGame(content) {
     renderOpeningTest(container, opts) { return renderOpeningTest(game, container, opts); },
     /** What the session header calls one item ("Puzzle 3 of 10"). */
     itemNoun: 'Puzzle',
+    // a placement test before open-ended sessions and Rush; `band` adds the puzzle-rating band to Settings
+    placement: { minutes: 8, band: true },
     /** 'White' or 'Black': the side the user plays in this drill (puzzles: the side after the opponent's set-up move). */
     solverName(drill) {
       const p = (drill && drill.payload) || {};

@@ -1,4 +1,4 @@
-// Home (Park table): the wordmark and settings, a heading that is the warm-up itself, the warm-up board (playable in
+// Home (Study book, a contents page): the wordmark and settings, a heading that is the warm-up itself, the warm-up board (playable in
 // place), one primary pill and one floating card of rows. The module map lives at the top of Progress.
 import { h, clear, plural, moduleShort } from '../util.js';
 import { icon } from '../icons.js';
@@ -36,7 +36,7 @@ function currentModule(app, game, gs) {
 
 /** "10 puzzles, 4 of them reviews": counted from a preview queue with the same parameters as Start session. */
 function startSubtitle(app, game, gs, now) {
-  if (game.id === 'chess' && !app.placementDone(game)) return 'Placement, 15 puzzles, about 8 minutes';
+  if (app.needsPlacement(game)) return `Placement, ${plural(app.core.SCHED.placement.count, (game.itemNoun || 'item').toLowerCase())}, about ${game.placement.minutes || 8} minutes`;
   const n = app.quickLength();
   const noun = (game.itemNoun || 'item').toLowerCase();
   let reviews = 0;
@@ -144,7 +144,7 @@ export function homeScreen(app, params, host) {
     let pct = 0; try { pct = Math.round(core.moduleMastery(game, gs, cur.id).pct || 0); } catch (e) { /* */ }
     rows.append(row('Learning session', `${moduleShort(cur)}, ${pct}% mastered`, () => app.go('train')));
   } else rows.append(row('Learning session', '', () => app.go('train')));
-  if ((game.tools || []).length || game.id === 'chess') rows.append(row('Review a game', 'Paste a PGN', () => app.go('review')));
+  for (const t of game.tools || []) rows.append(row(t.title, t.fact || '', () => app.go('review')));
   const own = app.ownModule(game);
   if (own) {
     let list = []; try { list = core.liveUserDrills(gs).filter(d => d.moduleId === own.id); } catch (e) { list = []; }

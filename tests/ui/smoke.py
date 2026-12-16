@@ -333,6 +333,16 @@ def run_functional(browser, vp):
     page.get_by_role('switch', name='Show test game').click()
     page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     page.get_by_role('button', name='Coin flip').click(); page.wait_for_selector('.home')
+    # multi-game fixes (Study book, 2026-12-14): placement, the Review row and the Puzzle band come from the game
+    cf = page.evaluate("""()=>({rows:[...document.querySelectorAll('.home .rows .row')].map(r=>r.textContent),
+      start:(document.querySelector('.home .primary-pill')||{}).textContent||'',
+      nav:[...document.querySelectorAll('.topnav button')].map(b=>b.textContent)})""")
+    check(P + 'coin flip: no Review row, no placement, no Review in the top bar',
+          not any('Review' in r or 'PGN' in r for r in cf['rows']) and 'Placement' not in cf['start'] and 'Review a game' not in cf['nav'], str(cf))
+    page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings')
+    check(P + 'coin flip: Settings has no Puzzle band or Redo placement',
+          page.get_by_text('Puzzle band').count() == 0 and page.get_by_role('button', name='Redo placement').count() == 0)
+    page.evaluate("window.__gm.app.go('home')"); page.wait_for_selector('.home')
     page.get_by_role('button', name='Start session').first.click()
     page.wait_for_selector('.sess button:has-text("Heads")', timeout=5000)
     page.get_by_role('button', name='Heads').click()
@@ -1342,16 +1352,16 @@ def run_park(browser, vp, scheme):
     page = new_page(ctx, errors)
     page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
     ff = css(page, 'body', 'fontFamily') or ''
-    check(P + 'body font is Archivo', ff.replace('"', '').startswith('Archivo'), ff)
-    check(P + 'background layer present once', page.locator('.bokeh-layer').count() == 1)
+    check(P + 'body font is PT Serif', ff.replace('"', '').startswith('PT Serif'), ff)
+    check(P + 'park background layer hidden', page.locator('.bokeh-layer').count() <= 1 and css(page, '.bokeh-layer', 'display') in (None, 'none'))
     pb = css(page, '.btn.primary', 'backgroundColor')
-    check(P + 'primary button is park green', pb == ('rgb(76, 175, 115)' if dark else 'rgb(31, 107, 59)'), pb)
+    check(P + 'primary button is the answer red', pb == ('rgb(240, 100, 106)' if dark else 'rgb(200, 16, 46)'), pb)
     if dark:
         ink = css(page, '.btn.primary', 'color')
-        check(P + 'night primary ink is #0B1A10', ink == 'rgb(11, 26, 16)', ink)
+        check(P + 'dark primary ink is the page colour #1B1F24', ink == 'rgb(27, 31, 36)', ink)
     page.evaluate("window.__gm.app.go('settings')"); page.wait_for_selector('.settings .card')
     cbg, cfg = css(page, '.settings .card', 'backgroundColor'), css(page, '.settings .card', 'color')
-    want = ('rgb(34, 45, 42)', 'rgb(236, 239, 234)') if dark else ('rgb(251, 250, 247)', 'rgb(28, 31, 30)')
+    want = ('rgb(34, 39, 45)', 'rgb(228, 230, 227)') if dark else ('rgb(255, 255, 255)', 'rgb(26, 26, 26)')
     check(P + 'card surface and text colours', (cbg, cfg) == want, f'{cbg} / {cfg}')
     check(P + 'settings: no sideways scroll', no_sideways(page))
     check(P + 'Settings has no Subtle texture row', page.locator('.setrow', has_text='Subtle texture').count() == 0)
