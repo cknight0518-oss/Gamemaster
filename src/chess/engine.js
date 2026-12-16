@@ -84,9 +84,12 @@ export function createEngine({ url = 'engine/stockfish.js', workerFactory = null
       const inf = parseInfo(line);
       if (!inf) return;
       const prev = j.lines[inf.multipv];
-      // keep the deepest line per multipv; ignore bound-only updates when we already hold an exact one at that depth
-      if (inf.bound && prev && !prev.bound && prev.depth >= inf.depth) return;
-      if (!prev || inf.depth >= prev.depth) j.lines[inf.multipv] = inf;
+      // keep the deepest exact line per multipv. A lowerbound/upperbound line has only a bound for a score and a
+      // cut-short PV, so it never replaces an exact line, at any depth; it is kept only until the first exact line
+      // arrives (an exact line replaces a bound one whatever its depth; a deeper bound replaces a shallower bound).
+      if (!prev) j.lines[inf.multipv] = inf;
+      else if (inf.bound) { if (prev.bound && inf.depth >= prev.depth) j.lines[inf.multipv] = inf; }
+      else if (prev.bound || inf.depth >= prev.depth) j.lines[inf.multipv] = inf;
     } else if (line.startsWith('bestmove')) {
       finish(j, line);
     }

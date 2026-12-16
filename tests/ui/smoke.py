@@ -1053,6 +1053,8 @@ def run_c_features(browser, vp):
     ctx.close()
 
 # ===== builder B: in-app game review (engine analysis + coach panel) =====
+# Every opening has lines since 2026-12-15, so tests of the no-line state empty the Dutch's lines in the page
+BLANK_DUTCH = "window.__gm.app.game().openingGroups.find(g => g.id === 'n-dutch-defense').lineIds = []"
 REVIEW_BLUNDER_PGN = '[Event "t"]\n[White "Chris"]\n[Black "Opp"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0'   # 3...Nf6?? allows mate in 1 (checked with the real engine)
 REVIEW_GAME40 = '[White "Chris"]\n[Black "Opponent"]\n\n1. b4 h6 2. e4 d5 3. Qe2 e6 4. f4 Nc6 5. c3 dxe4 6. Qxe4 Nf6 7. Qe2 Bd6 8. d4 O-O 9. Qe4 Nxe4 10. Bc4 f5 11. Nd2 Be7 12. Nxe4 fxe4 13. Nh3 Kh7 14. O-O a5 15. b5 Na7 16. Nf2 a4 17. g3 e3 18. Bxe3 Bd6 19. d5 b6 20. Nd3 Nxb5 21. Ne5 Na3 22. Bd3+ Kg8 23. Be4 Bxe5 24. fxe5 Nc4 25. Bd4 Rxf1+ 26. Rxf1 exd5 27. Bd3 Be6 28. Rf2 c5 29. Bxc4 dxc4 30. Be3 a3 31. h3 Qd7 32. Rf1 Bxh3 33. Rf2 Kh7 34. Kh2 Bf5 35. e6 Qxe6 36. g4 Bxg4 37. Bf4 b5 38. Bxh6 Qxh6+ 39. Kg1 Qc1+ 40. Kh2 Qxc3 *'
 COACH_STUB = """(()=>{window.__tool=null;window.__calls=[];
@@ -1647,6 +1649,7 @@ def run_practice(browser, vp):
     check(P + 'Play on: the engine takes over, flag gone, one event', len(ev) == 1 and ev[0]['type'] == 'deviate' and ev[0]['bookSan'] == 'd5' and page.locator('#pgtest .gm-bookflag:not([hidden])').count() == 0, str(ev))
     page.evaluate("window.__pg.destroy(); document.getElementById('pgtest').remove()")
     # ---- the screen
+    page.evaluate(BLANK_DUTCH)
     page.evaluate("window.__gm.app.go('train')")
     page.wait_for_selector('.playcta')
     check(P + 'Train has a Practice an opening card', page.get_by_role('button', name='Practice an opening').count() == 1)
@@ -1693,6 +1696,7 @@ def run_openings(browser, vp):
     page = new_page(ctx, errors)
     page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
     skip_placement(page)
+    page.evaluate(BLANK_DUTCH)
     page.evaluate("window.__gm.app.go('train')"); page.wait_for_selector('.playcta')
     page.get_by_role('button', name='Browse the openings').click()
     page.wait_for_selector('.openings .motifrow')
@@ -1749,27 +1753,28 @@ def run_openings(browser, vp):
     check(P + 'the chapter changes between ply 3 and ply 4', 'Part 1 of 3' in ch3 and 'Part 2 of 3' in ch4 and 'Remember' in ch4, f'{ch3!r} / {ch4!r}')
     page.keyboard.press('ArrowLeft'); page.wait_for_timeout(150)
     check(P + 'ArrowLeft goes back one move', page.locator('.op-where').inner_text() == 'Move 3 of 9')
-    page.locator('.op-chips button[aria-label="3...Nd5"]').click(); page.wait_for_timeout(200)
+    page.locator('.op-chips button[aria-label="4...cxd4"]').click(); page.wait_for_timeout(200)
     dev = page.locator('.op-dev').first
-    check(P + 'the note at 3...Nd5 offers If 3...Ne4 instead', dev.count() == 1 and dev.inner_text().startswith('If 3...') and dev.inner_text().endswith('e4 instead'), dev.inner_text() if dev.count() else 'none')
+    check(P + 'the note at 4...cxd4 offers If 4...e6 instead', dev.count() == 1 and dev.inner_text().startswith('If 4...') and dev.inner_text().endswith('e6 instead'), dev.inner_text() if dev.count() else 'none')
     dev.click(); page.wait_for_timeout(300)
-    check(P + 'the deviation replaces the chips and offers Back to the line', page.locator('.op-backline').count() == 1 and page.locator('.op-chips [aria-current=true]').get_attribute('aria-label') == '3...Ne4' and 'mistake' in page.locator('.op-note').inner_text())
+    check(P + 'the deviation replaces the chips and offers Back to the line', page.locator('.op-backline').count() == 1 and page.locator('.op-chips [aria-current=true]').get_attribute('aria-label') == '4...e6' and 'French' in page.locator('.op-note').inner_text())
     page.get_by_role('button', name='Next move').click(); page.wait_for_timeout(150)
-    check(P + 'the arrows step inside the deviation', page.locator('.op-chips [aria-current=true]').get_attribute('aria-label') == '4.d3')
+    check(P + 'the arrows step inside the deviation', page.locator('.op-chips [aria-current=true]').get_attribute('aria-label') == '5.Nf3')
     page.locator('.op-backline').click(); page.wait_for_timeout(200)
-    check(P + 'Back to the line returns to the deviation\'s move', page.locator('.op-backline').count() == 0 and page.locator('.op-chips [aria-current=true]').get_attribute('aria-label') == '3...Nd5')
+    check(P + 'Back to the line returns to the deviation\'s move', page.locator('.op-backline').count() == 0 and page.locator('.op-chips [aria-current=true]').get_attribute('aria-label') == '4...cxd4')
     check(P + 'the line page ends with Next: Line 3', page.get_by_role('button', name='Next: Line 3').count() == 1)
     shot(page, f'openings-line-{vp}')
     # a stale page key falls back to the Overview
     page.evaluate("window.__gm.app.go('opening',{groupId:'w-e4-c5',page:'w99'})"); page.wait_for_selector('.opening .op-tabs')
     check(P + 'a stale page key opens the Overview', page.locator('.op-tabs [aria-current=page]').inner_text() == 'Overview')
-    # an unwritten opening (the French, as White)
+    # an unwritten opening: every opening is written since 2026-12-14, so the French (as White) is blanked in the page
+    page.evaluate("window.__gm.app.game().openingLessons.openings['w-e4-e6']={overview:{},wikibooks:null,lines:{}}")
     page.evaluate("window.__gm.app.go('opening',{groupId:'w-e4-e6',from:'openings'})"); page.wait_for_selector('.opening .op-tabs')
     check(P + 'an unwritten overview reads Not written yet, with no footer', page.locator('.op-overview .notwritten').count() == 2 and not page.locator('.opening .op-foot').is_visible())
     page.locator('.op-tabs button', has_text='Line 1').click(); page.wait_for_selector('.op-line .op-chips')
     page.get_by_role('button', name='Next move').click(); page.wait_for_timeout(200)
     check(P + 'an unwritten line still steps, says Not written yet and has no chapter bar', 'Not written yet' in page.locator('.op-note').inner_text() and page.locator('.op-chapter').count() == 0 and page.locator('.op-where').inner_text().startswith('Move 1 of'))
-    # a group with no lines
+    # a group with no lines (the Dutch, emptied in the page at the start)
     page.evaluate("window.__gm.app.go('opening',{groupId:'n-dutch-defense',from:'openings'})"); page.wait_for_selector('.opening .op-tabs')
     check(P + 'a group with no lines has only the Overview, says No lines yet and offers no line', page.locator('.op-tabs button').all_inner_texts() == ['Overview'] and 'No lines yet' in page.locator('.opening').inner_text() and page.get_by_role('button', name='Start with line 1').count() == 0)
     # the Test: wrong move, hint, right move; starting it marks the opening taught
