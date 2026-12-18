@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Park table screenshots for review (not a test): every main screen at 390 x 844 and 1280 x 860, light and dark.
-Run after `npm run build`: .venv/Scripts/python.exe tests/ui/park_shots.py  -> shots/park-<screen>-<phone|desktop>-<light|dark>.png"""
+"""Study book screenshots for review (not a test): every main screen at 390 x 844 and 1280 x 860, light and dark.
+Run after `npm run build`: .venv/Scripts/python.exe tests/ui/study_shots.py  -> shots/study-<screen>-<phone|desktop>-<light|dark>.png"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import smoke
@@ -13,7 +13,7 @@ only = sys.argv[1:] or None
 
 def shot(page, name):
     page.wait_for_timeout(500)
-    page.screenshot(path=os.path.join(smoke.SHOTS, f'park-{name}.png'), full_page=True)
+    page.screenshot(path=os.path.join(smoke.SHOTS, f'study-{name}.png'), full_page=True)
 
 def main():
     srv = smoke.serve()

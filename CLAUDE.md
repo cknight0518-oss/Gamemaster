@@ -77,8 +77,9 @@ Where the styling lives:
 
 - `src/ui/styles.css`: the only set of colour tokens (CSS variables on `:root` and `:root[data-theme=dark]`; Park and
   Walnut names are aliases in the `:root,:root[data-theme=dark]` block). Flat print: no shadows, the `.bokeh-layer` and
-  `.lift` ground shadows are hidden. The Study book rules sit in a block at the end that overrides the older Park rules
-  (fold them together in a clean-up). The Rush timer keeps the clock's class names (`.rushclock`, `.lcd`, `.pips`) with
+  `.lift` ground shadows are hidden. Study book values were folded into the older rules (2026-12-18); the block at the
+  end holds only rules with no earlier counterpart, plus `h1`-`h3`, `.rows`, `.feedback` and `.mbar i`, which must stay
+  last to beat later rules of equal specificity. Check a CSS reshuffle by comparing computed styles, not screenshots. The Rush timer keeps the clock's class names (`.rushclock`, `.lcd`, `.pips`) with
   a red time bar (`.timebar`); the scoresheet keeps `.clipboard` / `.scoresheet` but reads as an answers page.
   PT Serif and Noto Sans Symbols 2 load from Google Fonts in `build.mjs`.
 - `src/chess/css.js`: board and drill UI (`.gm-*`). `VARS` maps every colour to `var(--token, light fallback)`; there
@@ -95,10 +96,9 @@ Where the styling lives:
   The board starts from the user's side (`userSide` in `src/chess/moveref.js`: the side that isn't "Computer (…)", or the
   profile name). Coach replies show "14...Nxe5" as "your move 14, ♘xe5" (`splitMoveRefs`, `.gm-mvref`; game moves jump the board).
 - Figurines: `src/chess/figurine.js` (`game.formatMove` / `game.formatLine` for the shell; `.fig` for the font).
-- Review screenshots: `.venv/Scripts/python.exe tests/ui/park_shots.py` (all screens, phone and desktop, light and
-  dark, into `shots/park-*`; the name is older than the look), `tests/ui/study_board.py` (the hatched board, both piece
-  sets, both themes) and `tests/ui/park_pieces.py` (white pieces on light squares).
-- Smoke checks for the look are in `run_park` (`tests/ui/smoke.py run_park` runs just that group).
+- Review screenshots: `.venv/Scripts/python.exe tests/ui/study_shots.py` (all screens, phone and desktop, light and
+  dark, into `shots/study-*`) and `tests/ui/study_board.py` (the hatched board, both piece sets, both themes).
+- Smoke checks for the look are in `run_study` (`tests/ui/smoke.py run_study` runs just that group).
 - Multi-game: a game declares a placement test with `game.placement` (`{minutes, band}`; `app.needsPlacement`) and its
   review tools with `game.tools` (`{title, fact, render}`); Home and the top bar build their rows from them. Nothing in
   `src/ui/` checks `game.id === 'chess'`. The coin-flip test game (`src/ui/dummyGame.js`) must show neither.
