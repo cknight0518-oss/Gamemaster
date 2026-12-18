@@ -49,11 +49,8 @@ export function boardCss(theme) { // eslint-disable-line no-unused-vars
 .cm-chessboard.gm .coordinates .coordinate{font-family:${FONT};font-style:italic;font-weight:400;cursor:default}
 .cm-chessboard.gm .coordinates .coordinate.black{fill:${t.coordOnDark}}
 .cm-chessboard.gm .coordinates .coordinate.white{fill:${t.coordOnLight}}
-/* white pieces get a faint dark edge so they read on the pale squares (brief: white pieces easy to see) */
-/* printed-diagram cut-away: a halo in the dark square's ground colour, so hatching never runs into a piece */
-.cm-chessboard.gm .pieces g[data-piece]{filter:drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}
-/* dark board: black pieces get a crisp 1px light-grey outline (four unblurred shadows), then the same cut-away */
-:root[data-theme=dark] .cm-chessboard.gm .pieces g[data-piece^="b"],:root[data-theme=dark] .cm-chessboard-draggable-piece[data-piece^="b"]{filter:drop-shadow(1px 0 0 ${t.pieceEdge}) drop-shadow(-1px 0 0 ${t.pieceEdge}) drop-shadow(0 1px 0 ${t.pieceEdge}) drop-shadow(0 -1px 0 ${t.pieceEdge}) drop-shadow(0 0 1px ${t.halo}) drop-shadow(0 0 1.5px ${t.halo})}
+/* printed-diagram cut-away: a halo in the dark square's ground colour (and on the dark board a light edge on black
+   pieces) is drawn into the piece sprite by addPieceHalos in board.js. Not CSS filters: those made piece moves choppy on phones. */
 .cm-chessboard-draggable-piece{z-index:30;touch-action:none}
 .cm-chessboard-accessibility.visually-hidden{width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
