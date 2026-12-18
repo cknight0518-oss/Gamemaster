@@ -103,9 +103,11 @@ export function homeScreen(app, params, host) {
     }
   }
 
-  else if (libsOk) {
+  let learnFirst = false;
+  if (at.mode === 'none' && libsOk) {
     // nothing taught can be drilled: point at the next lesson instead of an empty board
     const learn = app.firstUnlearned();
+    learnFirst = !!learn;
     if (learn) left.append(h('div', { class: 'home-head' }, h('h1', null, 'Time to learn something new.'), h('p', { class: 'sub' }, `Next up: ${learn.title}. Drills open once you have learned a concept.`)),
       h('div', { class: 'card learnfirst' }, h('button', { class: 'btn primary block', onClick: () => app.teach(learn.id, { then: { kind: 'quick', moduleId: learn.moduleId, length: 10 } }) }, `Start the lesson: ${learn.title}`)));
   }
@@ -126,7 +128,7 @@ export function homeScreen(app, params, host) {
       const mm = readMeta();
       pill = h('button', { class: 'btn primary big stack block primary-pill', onClick: () => app.resume() },
         mm && mm.sessionId === sess.id && mm.openEnded ? `Resume session (${sess.index} done)` : `Resume session (${Math.min(sess.index + 1, sess.total)} of ${sess.total})`);
-    } else pill = startBtn('btn primary big stack block primary-pill');
+    } else pill = startBtn(learnFirst ? 'btn big stack block primary-pill' : 'btn primary big stack block primary-pill'); // one red button: the lesson card's, when a lesson comes first
     pillSlot.replaceChildren(pill);
     // with something to resume, Start session moves into the rows card
     startRowSlot.replaceChildren(...(ap || sess ? [startBtn('row')] : []));

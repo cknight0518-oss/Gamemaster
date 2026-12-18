@@ -113,9 +113,9 @@ def solve_puzzle(page, mobile):
         tap(page, mobile, u[:2]); page.wait_for_timeout(150); tap(page, mobile, u[2:4])
         if len(u) == 5:
             page.wait_for_timeout(300)
-            pr = page.locator('.cm-chessboard [data-piece], .promotion-dialog [data-square]').first
-            try: pr.click(timeout=1500)
-            except Exception: pass
+            # pick the piece in cm-chessboard's dialog, as tests/chess/browser/smoke.py does (the board's own pieces also
+            # carry data-piece, so clicking the first [data-piece] could hit a board piece instead)
+            page.evaluate("(p) => { const g = [...document.querySelectorAll('.promotion-dialog-button-group')].find(e => e.dataset.piece.endsWith(p)); if (g) g.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true, button: 0})); }", u[4])
         page.wait_for_timeout(900)
     page.wait_for_selector('.feedback.ok:not([hidden])', timeout=5000)
 
@@ -154,6 +154,7 @@ def run_concepts(browser, vp):
     try: page.wait_for_selector('.learnfirst', timeout=8000)
     except Exception: pass
     check(P + 'Home offers the next lesson on a fresh profile', page.locator('.learnfirst').count() == 1 and page.locator('.warmboard').count() == 0 and 'learn something new' in page.locator('.home-head h1').inner_text().lower(), page.locator('.home').inner_text()[:200])
+    check(P + 'one red button: the lesson is primary and Start session is an outline', page.locator('.home .btn.primary').count() == 1 and page.locator('.primary-pill:not(.primary)').count() == 1, str(page.locator('.home .btn.primary').count()))
     skip_placement(page)
     # no queue serves anything untaught
     bad = page.evaluate("""()=>{const {app,core,store}=window.__gm;const g=app.game(),gs=store.gameState('chess');
