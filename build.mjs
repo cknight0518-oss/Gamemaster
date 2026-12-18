@@ -38,7 +38,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <title>Gamemaster</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E6E4DE">
+<meta name="theme-color" content="#EEF0EC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1F24" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">

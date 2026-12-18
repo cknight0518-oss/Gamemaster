@@ -8,7 +8,7 @@ export function applyTheme(prefs) {
   const r = document.documentElement;
   r.dataset.theme = t;
   r.dataset.calm = prefs.calm ? '1' : '0';
-  const m = document.querySelector('meta[name=theme-color]');
-  if (m) m.setAttribute('content', t === 'dark' ? '#1B1F24' : '#EEF0EC');
+  // build.mjs writes one tag per colour scheme so the first paint is right; once a theme is chosen both carry it
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', t === 'dark' ? '#1B1F24' : '#EEF0EC'));
   return t;
 }

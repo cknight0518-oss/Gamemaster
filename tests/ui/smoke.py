@@ -1345,8 +1345,8 @@ def css(page, sel, prop):
 def no_sideways(page):
     return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
-def run_park(browser, vp, scheme):
-    P = f'park {vp}-{scheme}: '
+def run_study(browser, vp, scheme):
+    P = f'study {vp}-{scheme}: '
     dark = scheme == 'dark'
     errors = []
     ctx = new_ctx(browser, vp, scheme)
@@ -1354,7 +1354,7 @@ def run_park(browser, vp, scheme):
     page.goto(URL); page.wait_for_selector('.home'); wait_libs(page)
     ff = css(page, 'body', 'fontFamily') or ''
     check(P + 'body font is PT Serif', ff.replace('"', '').startswith('PT Serif'), ff)
-    check(P + 'park background layer hidden', page.locator('.bokeh-layer').count() <= 1 and css(page, '.bokeh-layer', 'display') in (None, 'none'))
+    check(P + 'Study book hides the old background layer', page.locator('.bokeh-layer').count() <= 1 and css(page, '.bokeh-layer', 'display') in (None, 'none'))
     pb = css(page, '.btn.primary', 'backgroundColor')
     check(P + 'primary button is the answer red', pb == ('rgb(240, 100, 106)' if dark else 'rgb(200, 16, 46)'), pb)
     if dark:
@@ -1877,11 +1877,11 @@ def main():
                 try: run_openings(browser, vp)
                 except Exception as e:
                     check(f'{vp}: run_openings crashed', False, repr(e)[:300]); traceback.print_exc()
-        if only in ('all', 'run_park'):
+        if only in ('all', 'run_study'):
             for vp, scheme in (('phone', 'light'), ('phone', 'dark'), ('desktop', 'light'), ('desktop', 'dark')):
-                try: run_park(browser, vp, scheme)
+                try: run_study(browser, vp, scheme)
                 except Exception as e:
-                    check(f'park {vp}-{scheme} crashed', False, repr(e)[:300]); traceback.print_exc()
+                    check(f'study {vp}-{scheme} crashed', False, repr(e)[:300]); traceback.print_exc()
         if only in ('all', 'run_shots'):
             for vp in ('phone', 'desktop'):
                 for scheme in ('light', 'dark'):
