@@ -1,6 +1,7 @@
 // Entry point. Paints from local storage first, loads CDN libs without blocking, then connects the account.
 import * as core from './core/index.js';
 import { createChessGame } from './chess/index.js';
+import { addPieceHalos } from './chess/board.js';
 import { createDummyGame } from './ui/dummyGame.js';
 import { createApp } from './ui/app.js';
 
@@ -58,7 +59,7 @@ function boot() {
   spriteHost.setAttribute('style', 'position:absolute;transform:scale(0)');
   spriteHost.setAttribute('aria-hidden', 'true');
   document.body.appendChild(spriteHost);
-  const setSprite = name => { spriteHost.innerHTML = readText(name === 'classic' ? 'gm-sprite-classic' : 'gm-sprite-staunty'); };
+  const setSprite = name => { spriteHost.innerHTML = readText(name === 'classic' ? 'gm-sprite-classic' : 'gm-sprite-staunty'); addPieceHalos(spriteHost); };
 
   const hooks = {
     claudeUse,

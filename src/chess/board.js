@@ -53,6 +53,36 @@ export function ensureHosts(deps) {
   }
 }
 
+/**
+ * Draw the printed-diagram cut-away into the piece sprite: under each piece, a copy of its shapes stroked wide in
+ * var(--halo) (the dark square's ground colour, so hatching never runs into a piece), and for black pieces a narrower
+ * copy in var(--pieceEdge) (the dark board's light outline; transparent on the light board).
+ * This used to be stacked CSS drop-shadow filters on every piece, which made the browser re-rasterise each filtered
+ * piece on every animation frame: about 8x the raster work, and visibly choppy piece moves on phones.
+ * Call it after the sprite's SVG is put in `root`. Safe to call again: pieces that have a halo are skipped.
+ */
+export function addPieceHalos(root, haloWidth = 6.5, edgeWidth = 3.6) {
+  if (!root || !root.querySelectorAll) return;
+  const layer = (piece, cls, color, width) => {
+    const g = piece.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', cls);
+    g.setAttribute('aria-hidden', 'true');
+    for (const ch of [...piece.childNodes]) if (ch.nodeType === 1 && !ch.classList.contains('gm-halo') && !ch.classList.contains('gm-edge')) g.appendChild(ch.cloneNode(true));
+    for (const el of g.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line')) {
+      el.removeAttribute('id');
+      el.setAttribute('style', `fill:${color};stroke:${color};stroke-width:${width}px;stroke-linejoin:round;stroke-linecap:round;opacity:1;fill-opacity:1;stroke-opacity:1`);
+    }
+    for (const el of g.querySelectorAll('[id]')) el.removeAttribute('id');
+    return g;
+  };
+  for (const piece of root.querySelectorAll('g[id]')) {
+    if (!/^[wb][kqrbnp]$/.test(piece.id) || piece.querySelector(':scope > .gm-halo')) continue;
+    const halo = layer(piece, 'gm-halo', 'var(--halo,#FFFFFF)', haloWidth);
+    if (piece.id[0] === 'b') piece.insertBefore(layer(piece, 'gm-edge', 'var(--pieceEdge,transparent)', edgeWidth), piece.firstChild);
+    piece.insertBefore(halo, piece.firstChild);
+  }
+}
+
 const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
 export class GmBoard {
